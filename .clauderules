@@ -1,0 +1,58 @@
+# The Learning Store — Project Rules
+# Next.js (App Router) + TypeScript + Tailwind, WordPress/WooCommerce headless backend
+# Replacing the live WordPress shop of The Learning Store
+
+## 0. Common
+- Internal notes/guides/backups (MD, PDF, ZIP) go to .gitignore in the same step. Only src/ and public/ are committed.
+- Backend (WordPress) changes: NEVER add any file for them inside this Next.js project (no backend-notes/, no plugin PHP/ZIP). Write the WP code in the chat and tell the user what to upload. Only the Next.js side lives here.
+- No git push / history rewrite, no deleting files you haven't looked at, no writes to the LIVE WordPress without an explicit yes.
+- Secrets: never commit .env*, never paste keys in chat. No prefix = server only; NEXT_PUBLIC_ = browser.
+- Ask only when the answer changes the work; otherwise pick a default and say which. Finish end to end (code + loading state + types). Report what was verified and what was not.
+
+## P. Facts
+- WP_URL in .env.local. Keep SAME URLs as live (trailing slash setting in next.config.ts must match live); 301 anything that changes.
+- Priority: 1 Shop 2 Product 3 Cart 4 rest. (Confirm and update in THELEARNING-CONTEXT.md.)
+
+## S. Data + speed
+- Product lists/search = one fast source (Typesense if the live shop has it, else WP REST). GraphQL = product detail, menus, page content. Store API = cart. Never GraphQL for big lists; never a search index for cart / final price+stock.
+- Never fetch all products; 16–24 per page; no generateStaticParams for the whole catalog (top ~100–200 only). Filters/sort/page live in URL params.
+- MUST: 1 page = 1 backend call per source, as few as possible - never call per item/category/level. Several lookups on the same data = ONE cached list read in memory. Different sources run in parallel with Promise.all. Components get props; only page/layout/lib/hooks fetch.
+- Server Components by default; "use client" only at small leaves. Heavy/below-fold UI via dynamic import. No big libs for small jobs.
+- Images: next/image only, always `sizes`, width/height or fill (no layout shift), first row priority, WP thumbnail sizes.
+- Budget (mobile 4G): LCP ≤ 2.5s, CLS ≤ 0.05, INP ≤ 200ms, JS/route ≤ ~150KB gz. Measure before optimising.
+
+## C. Caching (Cache Components ON - see next.config.ts)
+- Every WP/search read lives in a lib function with `"use cache: remote"` (shared across serverless instances; plain `"use cache"` is per-instance memory and is lost on Vercel), a `cacheLife(...)` and `cacheTag(...)`.
+- cacheLife: `"weeks"` for content (menus, footer, ACF pages, vehicles); `"hours"` for category + product data (catalog, categoryIndex, productDetail, related, discounts). Per-user data (cart, account, checkout) is NEVER cached; use `await connection()` before `Date.now()` / per-request data, and `export const instant = false` on logged-in routes.
+- FAILED reads: do not throw inside a cached function (one 429 at build would fail the build) and never cache an empty answer for weeks. Return a fallback and use `cacheLife("failed")` (custom profile in next.config.ts). Never use `cacheLife("seconds")` for this: under 5 minutes = short-lived = page turns dynamic.
+- Tags: every cached read gets a tag from src/lib/cacheTags.ts (add the new tag there in the same step). Products also get the shared PRODUCTS_TAG. One page of cache = one tag family, so a WP change can be cleared precisely.
+- Because lifetimes are long, WP changes show only after `/api/revalidate/?secret=<REVALIDATE_SECRET>&tag=<tag>` (`tag=all` = everything, `&mode=max` = keep serving old copy while refreshing, use on live). Keep the tag list in the header comment of src/app/api/revalidate/route.ts up to date.
+- Not cleared by revalidate: sitemap CDN copy, optimized images (31 days, next.config.ts), WP/CDN own cache. Mention this when a "change not showing" issue comes up.
+- Never fake slowness (no setTimeout, no disabled caching). In dev, a hard reload skips cache - clear by URL only.
+
+## B. Code quality
+- Max 200 lines per file (split into components / lib / hooks).
+- First line of every file = path comment: `// src/components/shop/ProductCard.tsx`
+- Comments: simple English, one line, WHY not WHAT.
+- Folders: app/ routes only · components/<feature>/ · lib/ pure (no React) · hooks/ · store/ · types/.
+- One component per file (PascalCase.tsx); hooks useXxx.ts; lib camelCase.ts. Tailwind utilities only.
+- page.tsx is thin. No `any` (use unknown + narrowing); types in src/types/. Same data needed twice → one helper in lib/.
+- Accessibility: semantic HTML, alt text, focus states, labels. Mobile first (375px). Handle empty / error / out-of-stock explicitly.
+
+## I. Loading states
+- Every route has loading.tsx (same commit). Skeleton mirrors the real layout, uses shared <Skeleton />, role="status" + aria-label.
+- A click never looks ignored: no blank screen, no "No products" before data loaded. Buttons that start work show pending + disable, without changing width.
+
+## D. Design
+- Match the live site; all colors/radius/fonts are tokens in src/app/globals.css (no raw hex in components).
+
+## A. Architecture
+- WordPress owns pricing, tax, stock, coupons, orders. Next.js only displays. Checkout = own headless page `/checkout/`, order placed through the Store API. Card data only inside Stripe/PayPal iframes; never handled in our code or server.
+- Content (menus, banners, footer) comes from WP; pure UI labels may live in code.
+- SEO: generateMetadata per page, Product JSON-LD, split sitemaps, robots blocks cart/checkout/account.
+- Any new WP route/GraphQL field → one-line note in THELEARNING-CONTEXT.md only (no backend file in this project).
+
+## W. WordPress plugins (headless)
+- Any new WP code for the Next.js site = a NEW separate plugin, never an edit of existing plugins/theme functions.
+- Plugin name always ends with "(Headless)", e.g. "TLS Category Configs (Headless)". Author header: KGKrunch Solutions. Folder/slug: tls-<what>-headless, one main file with the standard plugin header.
+- Do NOT save plugin files in this project: give the code in the chat. Routes are read-only, return ONE bulk JSON (not one call per item), and need a one-line note in THELEARNING-CONTEXT.md.
