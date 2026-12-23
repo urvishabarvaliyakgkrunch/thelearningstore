@@ -1,0 +1,335 @@
+{
+ "hero": {
+  "image": "/wp-content/uploads/2026/07/covered.webp",
+  "title": [
+   "Teachers",
+   "& Parents"
+  ],
+  "tagline": "We got you covered!",
+  "buttons": [
+   {
+    "title": "Creche Owners",
+    "href": "/"
+   },
+   {
+    "title": "Class Teachers",
+    "href": "/"
+   },
+   {
+    "title": "School Secretary",
+    "href": "/"
+   }
+  ],
+  "tiles": [
+   {
+    "href": "/product-category/special-offers/",
+    "image": "/wp-content/uploads/2026/07/special-offer2-copy.webp",
+    "alt": "Special Offers"
+   },
+   {
+    "href": "/product-category/shop-by-category/craft-ideas/",
+    "image": "/wp-content/uploads/2026/07/craft-ideas-copy.webp",
+    "alt": "Craft Ideas"
+   }
+  ]
+ },
+ "categories": [
+  {
+   "name": "New Products",
+   "href": "/product-category/shop-by-category/new-products/",
+   "image": "/wp-content/uploads/2026/07/new-in-300x300.webp"
+  },
+  {
+   "name": "Arts & Crafts & Adhesives",
+   "href": "/product-category/shop-by-category/arts-and-crafts-and-adhesives/",
+   "image": "/wp-content/uploads/2026/07/Arts-300x300.jpg"
+  },
+  {
+   "name": "Maths & Numeracy",
+   "href": "/product-category/shop-by-category/maths-and-numeracy/",
+   "image": "/wp-content/uploads/2026/07/Math-300x300.jpg"
+  },
+  {
+   "name": "Literacy & Language",
+   "href": "/product-category/shop-by-category/literacy-and-language/",
+   "image": "/wp-content/uploads/2026/07/L-and-M-300x300.jpg"
+  },
+  {
+   "name": "Educational Toys & Games",
+   "href": "/product-category/shop-by-category/educational-toys-and-games/",
+   "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp"
+  },
+  {
+   "name": "Sensory & Multisensory Learning",
+   "href": "/product-category/shop-by-category/sensory-and-multisensory-learning/",
+   "image": "/wp-content/uploads/2026/07/Sensory-300x300.jpg"
+  },
+  {
+   "name": "STEM & Science",
+   "href": "/product-category/shop-by-category/stem-and-science/",
+   "image": "/wp-content/uploads/2026/07/STEM-image-300x300.jpg"
+  },
+  {
+   "name": "Classroom Resources",
+   "href": "/product-category/shop-by-category/classroom-resources/",
+   "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp"
+  },
+  {
+   "name": "Playtime & Construction",
+   "href": "/product-category/shop-by-category/playtime-and-construction/",
+   "image": "/wp-content/uploads/2026/07/CPYTPP-300x300.jpg"
+  },
+  {
+   "name": "Physical Education & Motor Skills",
+   "href": "/product-category/shop-by-category/physical-education-and-motor-skills/",
+   "image": "/wp-content/uploads/2026/07/MotorSkills.jpg"
+  },
+  {
+   "name": "Stationery",
+   "href": "/product-category/shop-by-category/stationery/",
+   "image": "/wp-content/uploads/2026/07/Stationary.jpg"
+  },
+  {
+   "name": "Seasonal Products",
+   "href": "/product-category/shop-by-category/seasonal-products/",
+   "image": "/wp-content/uploads/2026/07/seasons.jpg"
+  },
+  {
+   "name": "Social, Emotional, Regulation & Wellbeing",
+   "href": "/product-category/shop-by-category/social-emotional-regulation-and-wellbeing/",
+   "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp"
+  },
+  {
+   "name": "Learning Resources",
+   "href": "/product-category/shop-by-category/learning-resources/",
+   "image": "/wp-content/uploads/2026/07/sunflower-parachuteedsp-1-2648-300x300.jpg"
+  },
+  {
+   "name": "Teacher Resources",
+   "href": "/product-category/shop-by-category/teacher-resources/",
+   "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp"
+  },
+  {
+   "name": "Big Value Bundles",
+   "href": "/product-category/shop-by-category/big-value-bundles/",
+   "image": "/wp-content/uploads/2026/07/Polish_20250807_1618116691-300x300.jpg"
+  },
+  {
+   "name": "Card & Papers",
+   "href": "/product-category/shop-by-category/card-and-papers/",
+   "image": "/wp-content/uploads/2026/07/A4-Paper-Stack-Pack-300x300.jpg"
+  }
+ ],
+ "topSellers": [
+  {
+   "id": 22836,
+   "name": "Pony Beads Pearl Effect",
+   "href": "/product/pony-beads-pearl-effect/",
+   "image": "/wp-content/uploads/2026/07/IMG_0125-300x300.jpeg",
+   "price": "€9.95",
+   "sku": "43bl04",
+   "inStock": true,
+   "isNew": false,
+   "description": "<p>Pack of 1000 beads.</p>\n<p>Standard bead size (6 x 9mm)- with a big threading hole.</p>\n<p>Ideal for enhancing fine motor skills and hand-eye coordination.</p>\n<p>Perfect for making necklaces, key chains, and much more!</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0125.jpeg",
+   "priceMinor": 995
+  },
+  {
+   "id": 22959,
+   "name": "Paper Clips 50mm 100`s",
+   "href": "/product/paper-clips-50mm-100s/",
+   "image": "/wp-content/uploads/2026/07/KF01318Q_01-300x300.webp",
+   "price": "€1.99",
+   "sku": "570583013186",
+   "inStock": true,
+   "isNew": false,
+   "description": "<p>Paper Clips Large 50mm length</p>",
+   "fullImage": "/wp-content/uploads/2026/07/KF01318Q_01.webp",
+   "priceMinor": 199
+  },
+  {
+   "id": 23044,
+   "name": "Drywipe Whiteboard Markers Assorted Box of 12 Xpert",
+   "href": "/product/drywipe-whiteboard-markers-assorted-box-of-12-xpert/",
+   "image": "/wp-content/uploads/2026/07/IMG_0615-300x300.jpeg",
+   "price": "€5.95",
+   "sku": "IS41674",
+   "inStock": true,
+   "isNew": false,
+   "description": "<p>Pack of 12 assorted Xpert drywipe whiteboard markers in red, blue, black and green. Ideal for classrooms, offices, presentations and study spaces.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0615.jpeg",
+   "priceMinor": 595
+  },
+  {
+   "id": 23160,
+   "name": "Crystal Gems- Circle Set (Assorted)",
+   "href": "/product/crystal-gems-circle-set-assorted/",
+   "image": "/wp-content/uploads/2026/07/IMG_0697-300x300.jpeg",
+   "price": "€1.50",
+   "sku": "",
+   "inStock": false,
+   "isNew": false,
+   "description": "<p>Assorted colour self-adhesive circle crystal gems for crafts, card making and decoration. Easy-stick design ideal for classrooms, scrap booking and creative projects. Product Code ABS-158CAS.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0697.jpeg",
+   "priceMinor": 150
+  },
+  {
+   "id": 23218,
+   "name": "Jumbo Half Colour Pencils",
+   "href": "/product/jumbo-half-colour-pencils/",
+   "image": "/wp-content/uploads/2026/07/IMG_0796-300x300.png",
+   "price": "€2.65",
+   "sku": "CP-1090",
+   "inStock": true,
+   "isNew": false,
+   "description": "<p>Pack of 12 jumbo colour pencils designed for young children. Ideal for colouring, drawing, fine motor development and creative classroom activities.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0796.png",
+   "priceMinor": 265
+  },
+  {
+   "id": 23324,
+   "name": "Round Letter Beads",
+   "href": "/product/round-letter-beads/",
+   "image": "/wp-content/uploads/2026/07/IMG_0857-300x300.png",
+   "price": "€4.95",
+   "sku": "43BL14",
+   "inStock": true,
+   "isNew": false,
+   "description": "<p>Pack of 500 round letter beads for jewellery making, spelling activities and personalised crafts. Ideal for classrooms, literacy learning and creative projects.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0857.png",
+   "priceMinor": 495
+  },
+  {
+   "id": 46341,
+   "name": "Pavo Glue Stick Single",
+   "href": "/product/pavo-glue-stick-single/",
+   "image": "/wp-content/uploads/2026/07/IMG_0918-300x300.jpeg",
+   "price": "€1.19",
+   "sku": "",
+   "inStock": false,
+   "isNew": false,
+   "description": "<p>PAVO 21g glue stick with clean application, solvent-free formula and washable design. Ideal for schools, offices, crafts and everyday sticking tasks.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0918.jpeg",
+   "priceMinor": 119
+  },
+  {
+   "id": 46399,
+   "name": "Double Hole Electric Sharpener",
+   "href": "/product/double-hole-electric-sharpener/",
+   "image": "/wp-content/uploads/2026/07/IMG_0958-300x300.jpeg",
+   "price": "€11.95",
+   "sku": "IS39497ES",
+   "inStock": true,
+   "isNew": false,
+   "description": "<p>Rechargeable double hole electric pencil sharpener with USB charging cable and safety clip. Suitable for standard and jumbo pencils in schools, offices and home.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0958.jpeg",
+   "priceMinor": 1195
+  }
+ ],
+ "newProducts": [
+  {
+   "id": 46401,
+   "name": "Suspension File Tabs Clear",
+   "href": "/product/suspension-file-tabs-clear/",
+   "image": "/wp-content/uploads/2026/07/IMG_0961-300x300.jpeg",
+   "price": "€9.95",
+   "sku": "KF21002sf",
+   "inStock": true,
+   "isNew": true,
+   "description": "<p>Pack of 50 clear Q-Connect suspension file tabs for organising and labelling documents. Ideal for schools, offices and filing systems.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0961.jpeg",
+   "priceMinor": 995
+  },
+  {
+   "id": 46400,
+   "name": "Grip Clips 25mm",
+   "href": "/product/grip-clips-25mm/",
+   "image": "/wp-content/uploads/2026/07/IMG_0959-300x300.jpeg",
+   "price": "€9.95",
+   "sku": "KF01287",
+   "inStock": true,
+   "isNew": true,
+   "description": "<p>Pack of 10 Q-Connect 25mm black grip clips with durable metal construction. Ideal for organising paperwork, reports, filing and office documents.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0959.jpeg",
+   "priceMinor": 995
+  },
+  {
+   "id": 46399,
+   "name": "Double Hole Electric Sharpener",
+   "href": "/product/double-hole-electric-sharpener/",
+   "image": "/wp-content/uploads/2026/07/IMG_0958-300x300.jpeg",
+   "price": "€11.95",
+   "sku": "IS39497ES",
+   "inStock": true,
+   "isNew": true,
+   "description": "<p>Rechargeable double hole electric pencil sharpener with USB charging cable and safety clip. Suitable for standard and jumbo pencils in schools, offices and home.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0958.jpeg",
+   "priceMinor": 1195
+  },
+  {
+   "id": 46396,
+   "name": "Tagged Rainbow Laces for Threading",
+   "href": "/product/tagged-rainbow-laces-for-threading/",
+   "image": "/wp-content/uploads/2026/07/IMG_0957-300x300.jpeg",
+   "price": "€6.95",
+   "sku": "DLLA8940LACES",
+   "inStock": true,
+   "isNew": true,
+   "description": "<p>Pack of 10 durable threading laces for beads, lacing cards and fine motor activities. Ideal for early years, SEN classrooms and home learning.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0957.jpeg",
+   "priceMinor": 695
+  },
+  {
+   "id": 46395,
+   "name": "Opera Mask",
+   "href": "/product/opera-mask/",
+   "image": "/wp-content/uploads/2026/07/IMG_0956-300x300.jpeg",
+   "price": "€1.40",
+   "sku": "OPERAM1",
+   "inStock": true,
+   "isNew": true,
+   "description": "<p>Blank opera mask ready to decorate with paint, glitter and craft materials. Ideal for drama, role play, classroom art projects and themed celebrations.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0956.jpeg",
+   "priceMinor": 140
+  },
+  {
+   "id": 46394,
+   "name": "Mobilo Figure Heads Set 3",
+   "href": "/product/mobilo-figure-heads-set-3/",
+   "image": "/wp-content/uploads/2026/07/IMG_0955-300x300.jpeg",
+   "price": "€17.50",
+   "sku": "MOB128SET3",
+   "inStock": true,
+   "isNew": true,
+   "description": "<p>Set of 6 Mobilo figureheads for compatible Mobilo construction systems. Ideal for imaginative play, storytelling, STEM learning and classroom building activities.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0955.jpeg",
+   "priceMinor": 1750
+  },
+  {
+   "id": 46393,
+   "name": "1000 Assorted Pegs",
+   "href": "/product/1000-assorted-pegs/",
+   "image": "/wp-content/uploads/2026/07/IMG_0954-300x300.png",
+   "price": "€19.95",
+   "sku": "IP072659P",
+   "inStock": true,
+   "isNew": true,
+   "description": "<p>Pack of 1,000 colourful plastic pegs in 5 colours for peg boards, counting, sorting, pattern making and fine motor skill development.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0954.png",
+   "priceMinor": 1995
+  },
+  {
+   "id": 46391,
+   "name": "Halloween Stickers",
+   "href": "/product/halloween-stickers-2/",
+   "image": "/wp-content/uploads/2026/07/IMG_0949-300x300.jpeg",
+   "price": "€1.95",
+   "sku": "CP52HS",
+   "inStock": true,
+   "isNew": true,
+   "description": "<p>Pack of 3 sheets of assorted Halloween stickers. Perfect for classroom crafts, greeting cards, decorations, scrapbooking and seasonal creative activities.</p>",
+   "fullImage": "/wp-content/uploads/2026/07/IMG_0949.jpeg",
+   "priceMinor": 195
+  }
+ ]
+}

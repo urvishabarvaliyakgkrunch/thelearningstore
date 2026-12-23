@@ -1,0 +1,114 @@
+// src/components/quickview/QuickViewModal.tsx
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import CompareButton from "@/components/lists/CompareButton";
+import WishlistButton from "@/components/lists/WishlistButton";
+import { euro, exTax } from "@/lib/html";
+import { wpImage } from "@/lib/wpUrl";
+import { addToCart } from "@/store/cartStore";
+import { closeQuickView, getCurrent, getServerCurrent, subscribe } from "@/store/quickViewStore";
+import type { QuickViewData } from "@/types/shop";
+
+const Chevron = ({ up }: { up?: boolean }) => (
+  <svg viewBox="0 0 12 12" aria-hidden="true">
+    <path d={up ? "M2.5 7.5 6 4l3.5 3.5" : "M2.5 4.5 6 8l3.5-3.5"} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+function Content({ p }: { p: QuickViewData }) {
+  const [qty, setQty] = useState(1);
+  const [more, setMore] = useState(false);
+  return (
+    <section id="adfy-quick-view-modal-content" className="adfy-quick-view-modal-content" data-content_layout="default">
+      <div className="woocommerce single-product">
+        <div id={`product-${p.id}`} className={`product kg-qv-product type-product ${p.inStock ? "instock" : "outofstock"} product-type-simple`}>
+          <div className="kg-qv-top">
+            <div className="woocommerce-product-gallery woocommerce-product-gallery--with-images woocommerce-product-gallery--columns-4 images" style={{ opacity: 1 }}>
+              <div className="woocommerce-product-gallery__wrapper">
+                <div className="woocommerce-product-gallery__image" style={{ position: "relative", overflow: "hidden" }}>
+                  {p.image && (
+                    <Image className="wp-post-image" src={wpImage(p.image)} alt={p.name} width={600} height={600} sizes="320px" priority />
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="summary entry-summary">
+              <div className="summary-content">
+                <h1 className="product_title entry-title">{p.name}</h1>
+                {/* Trusted HTML from our own WordPress editor */}
+                <div className={`woocommerce-product-details__short-description${more ? "" : " kg-qv-desc--collapsed"}`} dangerouslySetInnerHTML={{ __html: p.description }} />
+                {p.description && (
+                  <span className="kg-qv-show-more" role="button" tabIndex={0} onClick={() => setMore((v) => !v)}>{more ? "Show Less" : "Show More"}</span>
+                )}
+                <div className={`kg-qv-stock ${p.inStock ? "in-stock" : "out-of-stock"}`}>
+                  <span className="kg-qv-stock__icon" aria-hidden="true" />
+                  <span className="kg-qv-stock__label">{p.inStock ? "IN STOCK" : "OUT OF STOCK"}</span>
+                </div>
+                <p className="price"><span className="woocommerce-Price-amount amount"><bdi>{euro(p.price)}</bdi></span></p>
+                <div className="kg-qv-ex-tax">
+                  <span className="kg-qv-ex-tax__label">Ex Tax:</span> <span className="kg-qv-ex-tax__value"><span className="woocommerce-Price-amount amount">{exTax(p.price)}</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="kg-qv-footer">
+            <form className="cart kg-qv-simple-cart" onSubmit={(e) => { e.preventDefault(); addToCart(p.id, qty); closeQuickView(); }}>
+              <div className="quantity">
+                <input type="number" className="input-text qty text" name="quantity" value={qty} min={1} step={1} aria-label="Quantity" onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} />
+                <div className="kg-qty-nav">
+                  <button type="button" className="kg-qty-nav__btn kg-qty-nav__btn--up" aria-label="Increase quantity" onClick={() => setQty((q) => q + 1)}><Chevron up /></button>
+                  <button type="button" className="kg-qty-nav__btn kg-qty-nav__btn--down" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))}><Chevron /></button>
+                </div>
+              </div>
+              {p.inStock && <button type="submit" className="button single_add_to_cart_button alt">Add to cart</button>}
+            </form>
+            <div className="kg-qv-actions">
+              <div className="kg-qv-actions__wishlist">
+                <WishlistButton productId={p.id} />
+              </div>
+              <div className="kg-qv-actions__compare">
+                <CompareButton productId={p.id} className="button addonify-cp-button addonify-cp-shortcode-button icon-position-left" />
+              </div>
+              <div className="kg-qv-actions__detail">
+                <Link className="kg-qv-detail-btn" href={p.path} aria-label="View Detail" onClick={closeQuickView}><span className="kg-qv-detail-btn__icon" aria-hidden="true" /></Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// One modal for the whole site (rendered in the layout); same markup as the Addonify plugin
+export default function QuickViewModal() {
+  const data = useSyncExternalStore(subscribe, getCurrent, getServerCurrent);
+
+  useEffect(() => {
+    if (!data) return;
+    document.body.classList.add("addonify-qvm-is-active");
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeQuickView();
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.classList.remove("addonify-qvm-is-active");
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [data]);
+
+  return (
+    <div id="addonify-quick-view-modal-wrapper" className={data ? "play-opening-animation" : ""} data-open_animation="fade-in" data-close_animation="none">
+      <div id="addonify-quick-view-modal" data-layout="default">
+        <button id="addonify-quick-view-modal-close" className="adfy-qv-button" onClick={closeQuickView}>
+          <span className="button-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12.0007 10.5865L16.9504 5.63672L18.3646 7.05093L13.4149 12.0007L18.3646 16.9504L16.9504 18.3646L12.0007 13.4149L7.05093 18.3646L5.63672 16.9504L10.5865 12.0007L5.63672 7.05093L7.05093 5.63672L12.0007 10.5865Z" /></svg>
+          </span>
+          <span className="button-label mobile">Close</span>
+        </button>
+        <div className="adfy-quick-view-model-inner" id="adfy-quick-view-model-inner">{data && <Content key={data.id} p={data} />}</div>
+      </div>
+    </div>
+  );
+}

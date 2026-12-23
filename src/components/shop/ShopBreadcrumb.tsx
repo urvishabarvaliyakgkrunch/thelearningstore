@@ -1,0 +1,20 @@
+// src/components/shop/ShopBreadcrumb.tsx
+import Link from "next/link";
+
+export type ShopCrumb = { name: string; href?: string };
+
+export default function ShopBreadcrumb({ crumbs }: { crumbs: ShopCrumb[] }) {
+  return (
+    <nav className="woocommerce-breadcrumb kg-shop-breadcrumb" aria-label="Breadcrumb">
+      <div className="kg-shop-breadcrumb__wrap">
+        <span className="kg-shop-breadcrumb__item"><Link href="/">Home</Link></span>
+        {crumbs.map((c) => (
+          <span key={c.name} style={{ display: "contents" }}>
+            <span className="kg-shop-breadcrumb__sep" aria-hidden="true"> →</span>
+            <span className="kg-shop-breadcrumb__item">{c.href ? <Link href={c.href}>{c.name}</Link> : c.name}</span>
+          </span>
+        ))}
+      </div>
+    </nav>
+  );
+}

@@ -1,0 +1,654 @@
+{
+ "index": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K",
+  "L",
+  "M",
+  "N",
+  "O",
+  "P",
+  "Q",
+  "R",
+  "S",
+  "T",
+  "U",
+  "V",
+  "X"
+ ],
+ "groups": [
+  {
+   "letter": "A",
+   "items": [
+    {
+     "href": "/brand/an-gum/",
+     "image": "/wp-content/uploads/2026/07/Gum-1.jpg",
+     "name": "An Gum"
+    },
+    {
+     "href": "/brand/anthony-peters/",
+     "image": "/wp-content/uploads/2026/07/AP-1.png",
+     "name": "Anthony Peters"
+    },
+    {
+     "href": "/brand/apple/",
+     "image": "/wp-content/uploads/2026/07/apple_logo-2.jpg",
+     "name": "Apple"
+    },
+    {
+     "href": "/brand/ark-therapeutic-products/",
+     "image": "/wp-content/uploads/2026/07/images-1.png",
+     "name": "ARK Therapeutic Products"
+    },
+    {
+     "href": "/brand/autopress-education/",
+     "image": "/wp-content/uploads/2026/07/autopress-education-1.jpg",
+     "name": "Autopress Education"
+    }
+   ]
+  },
+  {
+   "letter": "B",
+   "items": [
+    {
+     "href": "/brand/becks-plastilin/",
+     "image": "/wp-content/uploads/2026/07/Becks_Plastilin-1.png",
+     "name": "Becks Plastilin"
+    },
+    {
+     "href": "/brand/berol/",
+     "image": "/wp-content/uploads/2026/07/berol.jpg",
+     "name": "Berol"
+    },
+    {
+     "href": "/brand/bigjigs/",
+     "image": "/wp-content/uploads/2026/07/bigjigs.png",
+     "name": "BigJigs"
+    },
+    {
+     "href": "/brand/bostik/",
+     "image": "/wp-content/uploads/2026/07/bostik.jpg",
+     "name": "Bostik"
+    },
+    {
+     "href": "/brand/bright-ideas/",
+     "image": "/wp-content/uploads/2026/07/Ideas.jpg",
+     "name": "Bright Ideas"
+    }
+   ]
+  },
+  {
+   "letter": "C",
+   "items": [
+    {
+     "href": "/brand/canon/",
+     "image": "/wp-content/uploads/2026/07/canon_logo-1.jpg",
+     "name": "Canon"
+    },
+    {
+     "href": "/brand/carson-dellosa/",
+     "image": "/wp-content/uploads/2026/07/CARSON-DELLOSA.jpg",
+     "name": "Carson-Dellosa"
+    },
+    {
+     "href": "/brand/center-enterprises/",
+     "image": "/wp-content/uploads/2026/07/CENTER-ENTERPRISES.png",
+     "name": "Center Enterprises"
+    },
+    {
+     "href": "/brand/colorations/",
+     "image": "/wp-content/uploads/2026/07/Colorations.jpg",
+     "name": "Colorations"
+    },
+    {
+     "href": "/brand/commotion/",
+     "image": "/wp-content/uploads/2026/07/Commotion.png",
+     "name": "Commotion"
+    },
+    {
+     "href": "/brand/crayola/",
+     "image": "/wp-content/uploads/2026/07/image-crayola.png",
+     "name": "Crayola"
+    },
+    {
+     "href": "/brand/creall/",
+     "image": "/wp-content/uploads/2026/07/Creall.jpg",
+     "name": "Creall"
+    },
+    {
+     "href": "/brand/creativity-international/",
+     "image": "/wp-content/uploads/2026/07/rathpeacon-national-school-demorathpeacon-ns-3153-1.jpg",
+     "name": "Creativity International"
+    },
+    {
+     "href": "/brand/creativity-international-inspire/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Creativity International INSPIRE"
+    }
+   ]
+  },
+  {
+   "letter": "D",
+   "items": [
+    {
+     "href": "/brand/deli/",
+     "image": "/wp-content/uploads/2026/07/DeliLogo.jpg",
+     "name": "Deli"
+    },
+    {
+     "href": "/brand/double-a/",
+     "image": "/wp-content/uploads/2026/07/Double.jpg",
+     "name": "Double A"
+    },
+    {
+     "href": "/brand/dymo/",
+     "image": "/wp-content/uploads/2026/07/Dymo.png",
+     "name": "Dymo"
+    }
+   ]
+  },
+  {
+   "letter": "E",
+   "items": [
+    {
+     "href": "/brand/easyread/",
+     "image": "/wp-content/uploads/2026/07/Easy.jpg",
+     "name": "EasyRead"
+    },
+    {
+     "href": "/brand/edqu/",
+     "image": "/wp-content/uploads/2026/07/creall-poster-paint-5-litre-drum-5lrpaint-3016-1-1.jpg",
+     "name": "EDQU"
+    },
+    {
+     "href": "/brand/educational-colours/",
+     "image": "/wp-content/uploads/2026/07/EC-Logo-White.jpg",
+     "name": "Educational Colours"
+    },
+    {
+     "href": "/brand/educational-colours-anthonypeters/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Educational Colours ANTHONYPETERS"
+    },
+    {
+     "href": "/brand/eduk8-worldwide/",
+     "image": "/wp-content/uploads/2026/07/eduk8.jpg",
+     "name": "EDUK8 Worldwide"
+    },
+    {
+     "href": "/brand/edx-educational/",
+     "image": "/wp-content/uploads/2026/07/edx.jpg",
+     "name": "EDX educational"
+    },
+    {
+     "href": "/brand/essdee/",
+     "image": "/wp-content/uploads/2026/07/Essdee.png",
+     "name": "Essdee"
+    },
+    {
+     "href": "/brand/essentials-stationary/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Essentials Stationary"
+    },
+    {
+     "href": "/brand/exaclair-clairefontaine/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Exaclair/Clairefontaine"
+    },
+    {
+     "href": "/brand/exacompta/",
+     "image": "/wp-content/uploads/2026/07/Exacompta-Paris-Logo.jpg",
+     "name": "Exacompta"
+    },
+    {
+     "href": "/brand/excompta/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Excompta"
+    }
+   ]
+  },
+  {
+   "letter": "F",
+   "items": [
+    {
+     "href": "/brand/faber-castell/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Faber Castell"
+    },
+    {
+     "href": "/brand/fibracolor/",
+     "image": "/wp-content/uploads/2026/07/32-markers-with-fluorescent-ink-fine-tip-superwashable-available-online-only10550sw032ba-3330-2.jpg",
+     "name": "Fibracolor"
+    }
+   ]
+  },
+  {
+   "letter": "G",
+   "items": [
+    {
+     "href": "/brand/glass-liner-colour-tubes-6pk-arts-craft-3d-hs-7906b/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Glass, Liner, Colour, Tubes, 6pk, Arts, Craft, 3D, HS-7906B"
+    }
+   ]
+  },
+  {
+   "letter": "H",
+   "items": [
+    {
+     "href": "/brand/havo/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Havo"
+    },
+    {
+     "href": "/brand/henbea/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Henbea"
+    },
+    {
+     "href": "/brand/hewlett-packard/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Hewlett-Packard"
+    },
+    {
+     "href": "/brand/htc/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "HTC"
+    }
+   ]
+  },
+  {
+   "letter": "I",
+   "items": [
+    {
+     "href": "/brand/inspire/",
+     "image": "/wp-content/uploads/2026/07/copy-book-practice-book-blank-pages-pack-of-10is46020-286-1-scaled.jpg",
+     "name": "Inspire"
+    },
+    {
+     "href": "/brand/inspire-stationery/",
+     "image": "/wp-content/uploads/2026/07/A4-button-2.jpg",
+     "name": "Inspire Stationery"
+    },
+    {
+     "href": "/brand/instant/",
+     "image": "/wp-content/uploads/2026/07/InstantPlaycolor.jpg",
+     "name": "Instant"
+    }
+   ]
+  },
+  {
+   "letter": "J",
+   "items": [
+    {
+     "href": "/brand/jakar/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Jakar"
+    },
+    {
+     "href": "/brand/jordan-chalk/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Jordan Chalk"
+    },
+    {
+     "href": "/brand/jovi/",
+     "image": "/wp-content/uploads/2026/07/Jovi_Logo.png",
+     "name": "Jovi"
+    },
+    {
+     "href": "/brand/junior-learning/",
+     "image": "/wp-content/uploads/2026/07/Junior.png",
+     "name": "Junior Learning"
+    },
+    {
+     "href": "/brand/just-jigsaws/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Just Jigsaws"
+    },
+    {
+     "href": "/brand/just-rewards/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Just Rewards"
+    }
+   ]
+  },
+  {
+   "letter": "K",
+   "items": [
+    {
+     "href": "/brand/kangaro/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Kangaro"
+    },
+    {
+     "href": "/brand/korbo/",
+     "image": "/wp-content/uploads/2026/07/combowall170-1.webp",
+     "name": "Korbo"
+    }
+   ]
+  },
+  {
+   "letter": "L",
+   "items": [
+    {
+     "href": "/brand/learning-can-be-fun/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Learning Can Be Fun"
+    },
+    {
+     "href": "/brand/learning-resources/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Learning Resources"
+    },
+    {
+     "href": "/brand/learning-store/",
+     "image": "/wp-content/uploads/2026/07/learningstore.png",
+     "name": "LEARNING STORE"
+    },
+    {
+     "href": "/brand/lismore/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Lismore"
+    },
+    {
+     "href": "/brand/loctite/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Loctite"
+    },
+    {
+     "href": "/brand/love-writing-company/",
+     "image": "/wp-content/uploads/2026/07/LOVE-WRITING.jpg",
+     "name": "Love Writing Company"
+    }
+   ]
+  },
+  {
+   "letter": "M",
+   "items": [
+    {
+     "href": "/brand/medicare/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Medicare"
+    },
+    {
+     "href": "/brand/megaform/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Megaform"
+    },
+    {
+     "href": "/brand/melissa-doug/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Melissa & Doug"
+    },
+    {
+     "href": "/brand/miniland-educational/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Miniland Educational"
+    },
+    {
+     "href": "/brand/mobilo/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Mobilo"
+    }
+   ]
+  },
+  {
+   "letter": "N",
+   "items": [
+    {
+     "href": "/brand/nts/",
+     "image": "/wp-content/uploads/2026/07/NTS.png",
+     "name": "NTS"
+    }
+   ]
+  },
+  {
+   "letter": "O",
+   "items": [
+    {
+     "href": "/brand/ocolor/",
+     "image": "/wp-content/uploads/2026/07/o-color.png",
+     "name": "O’Color"
+    },
+    {
+     "href": "/brand/orchard-toys/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Orchard Toys"
+    }
+   ]
+  },
+  {
+   "letter": "P",
+   "items": [
+    {
+     "href": "/brand/pacon-creative-products/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Pacon Creative Products"
+    },
+    {
+     "href": "/brand/palm/",
+     "image": "/wp-content/uploads/2026/07/palm_logo-1.jpg",
+     "name": "Palm"
+    },
+    {
+     "href": "/brand/paper-pick/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Paper Pick"
+    },
+    {
+     "href": "/brand/pavo/",
+     "image": "/wp-content/uploads/2026/07/binding-covers-a4-clear-150-micron1401-2904-1.jpg",
+     "name": "Pavo"
+    },
+    {
+     "href": "/brand/plastic-craft/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Plastic & Craft"
+    },
+    {
+     "href": "/brand/polydron/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Polydron"
+    },
+    {
+     "href": "/brand/premier/",
+     "image": "/wp-content/uploads/2026/07/colorations-super-pack-foam-sheets-100chbiggy-3356-1.jpg",
+     "name": "PREMIER"
+    },
+    {
+     "href": "/brand/primo/",
+     "image": "/wp-content/uploads/2026/07/PrimoLogo.jpg",
+     "name": "Primo"
+    },
+    {
+     "href": "/brand/pritt/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Pritt"
+    }
+   ]
+  },
+  {
+   "letter": "Q",
+   "items": [
+    {
+     "href": "/brand/q-connect/",
+     "image": "/wp-content/uploads/2026/07/q.jpg",
+     "name": "Q-Connect"
+    }
+   ]
+  },
+  {
+   "letter": "R",
+   "items": [
+    {
+     "href": "/brand/rainbow-eco-play/",
+     "image": "/wp-content/uploads/2026/07/RainbowEcoProducts.jpg",
+     "name": "Rainbow Eco Play"
+    },
+    {
+     "href": "/brand/rey/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Rey"
+    },
+    {
+     "href": "/brand/richard-noonan/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Richard Noonan"
+    }
+   ]
+  },
+  {
+   "letter": "S",
+   "items": [
+    {
+     "href": "/brand/scolaquip/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Scolaquip"
+    },
+    {
+     "href": "/brand/senco/",
+     "image": "/wp-content/uploads/2026/07/Senco.png",
+     "name": "Senco"
+    },
+    {
+     "href": "/brand/smart-play/",
+     "image": "/wp-content/uploads/2026/07/RGS-Smartplay-Logo-8-768x355-2.png",
+     "name": "Smart Play"
+    },
+    {
+     "href": "/brand/smartfab/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Smartfab"
+    },
+    {
+     "href": "/brand/smarty-cat-games/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Smarty Cat Games"
+    },
+    {
+     "href": "/brand/snowpake/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Snowpake"
+    },
+    {
+     "href": "/brand/sony/",
+     "image": "/wp-content/uploads/2026/07/sony_logo-1.jpg",
+     "name": "Sony"
+    },
+    {
+     "href": "/brand/spraoi/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Spraoi"
+    },
+    {
+     "href": "/brand/staedtler/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Staedtler"
+    },
+    {
+     "href": "/brand/superstickers/",
+     "image": "/wp-content/uploads/2026/07/superstickers-1.png",
+     "name": "SuperStickers"
+    },
+    {
+     "href": "/brand/supreme-stationary/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Supreme Stationary"
+    }
+   ]
+  },
+  {
+   "letter": "T",
+   "items": [
+    {
+     "href": "/brand/the-green-board-games-co/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "The Green Board Games Co."
+    },
+    {
+     "href": "/brand/the-learning-journey/",
+     "image": "/wp-content/uploads/2026/07/learning-journey-1.jpg",
+     "name": "The Learning Journey"
+    },
+    {
+     "href": "/brand/the-learning-journey-international/",
+     "image": "/wp-content/uploads/2026/07/learning-journey-2.jpg",
+     "name": "The Learning Journey International"
+    },
+    {
+     "href": "/brand/the-little-architect/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "The Little Architect"
+    },
+    {
+     "href": "/brand/the-sticker-factory/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "The Sticker Factory"
+    },
+    {
+     "href": "/brand/thien-long-group/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Thien Long Group"
+    },
+    {
+     "href": "/brand/tickit/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "TickiT"
+    },
+    {
+     "href": "/brand/top-class-products/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Top Class Products"
+    },
+    {
+     "href": "/brand/trend-enterprises/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "TREND enterprises"
+    }
+   ]
+  },
+  {
+   "letter": "U",
+   "items": [
+    {
+     "href": "/brand/udar/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Udar"
+    },
+    {
+     "href": "/brand/usborne/",
+     "image": "/wp-content/uploads/2026/07/usborne.png",
+     "name": "Usborne"
+    }
+   ]
+  },
+  {
+   "letter": "V",
+   "items": [
+    {
+     "href": "/brand/viga-toys/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Viga Toys"
+    }
+   ]
+  },
+  {
+   "letter": "X",
+   "items": [
+    {
+     "href": "/brand/xstamper/",
+     "image": "/wp-content/uploads/woocommerce-placeholder-300x300.webp",
+     "name": "Xstamper"
+    }
+   ]
+  }
+ ]
+}

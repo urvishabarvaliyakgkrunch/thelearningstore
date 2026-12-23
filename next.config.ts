@@ -12,6 +12,8 @@ const hosts = [
 ];
 
 const nextConfig: NextConfig = {
+  // Same URLs as WordPress (/slug/)
+  trailingSlash: true,
   cacheComponents: true,
   cacheLife: {
     // For a FAILED WordPress read (cacheLife("failed") in src/lib): retried after a minute.
@@ -36,14 +38,6 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 2678400,
     deviceSizes: [640, 720, 1080, 1320, 1920],
     imageSizes: [128, 160, 256, 512],
-  },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
   },
   async headers() {
     return [

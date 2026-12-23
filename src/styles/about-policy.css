@@ -1,0 +1,494 @@
+/* src/styles/about-policy.css - WP kg-custom.css: About Us + Policy templates */
+/* ========== TLS About Us ========== */
+
+.tls-about-us {
+	max-width: 100% !important;
+	width: 100%;
+	padding: 0 !important;
+	margin: 0 !important;
+	background-color: rgba(248, 248, 248, 1);
+	font-family: 'Ubuntu', sans-serif;
+	font-weight: 400;
+	font-size: 16px;
+	line-height: 1.5;
+	color: rgba(51, 51, 51, 1);
+}
+
+.tls-about-us .tls-about-us__wrapper {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	flex-grow: 1;
+	max-width: 100%;
+	margin: 0 auto;
+}
+
+/* ----- Page title ----- */
+.tls-about-us .tls-about-us__wrapper .tls-about-us__title {
+	position: relative;
+	display: block;
+	width: 100%;
+	margin: 30px auto;
+	padding: 0;
+	line-height: 1.2;
+	font-family: 'Ubuntu', sans-serif;
+	font-weight: 400;
+	font-size: 30px;
+	color: rgba(51, 51, 51, 1);
+	border-width: 0;
+	border-bottom-width: 1px;
+	border-style: solid;
+	border-color: rgba(226, 226, 226, 1);
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__title .tls-about-us__title-text {
+	position: relative;
+	z-index: 2;
+	display: block;
+	margin: 0 auto;
+	max-width: 1320px;
+	padding-left: 20px;
+	padding-right: 20px;
+	background: inherit;
+	color: inherit;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__title .tls-about-us__title-text::after {
+	content: '';
+	display: block;
+	position: relative;
+	margin-top: 10px;
+	width: 100px;
+	height: 1px;
+	background-color: rgba(255, 166, 22, 1);
+}
+
+/* ----- Breadcrumbs ----- */
+.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs {
+	position: relative;
+	display: flex;
+	align-items: center;
+	order: -1;
+	min-height: auto;
+	padding-top: 0;
+	padding-bottom: 0;
+	background-color: rgba(255, 255, 255, 1);
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs .tls-about-us__breadcrumb {
+	position: relative;
+	z-index: 2;
+	display: block;
+	width: 100%;
+	max-width: 1320px;
+	margin: 0 auto;
+	padding: 10px 20px;
+	list-style: none;
+	background-color: transparent;
+	border-radius: 0;
+	text-align: left;
+	white-space: nowrap;
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs .tls-about-us__breadcrumb .tls-about-us__breadcrumb-item {
+	position: relative;
+	display: inline-block;
+	margin-top: 0;
+	word-break: break-all;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs .tls-about-us__breadcrumb .tls-about-us__breadcrumb-item+.tls-about-us__breadcrumb-item::before {
+	content: '→';
+	padding: 0 5px;
+	color: rgba(105, 105, 115, 1);
+	position: relative;
+	top: 1px;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs .tls-about-us__breadcrumb .tls-about-us__breadcrumb-item .tls-about-us__breadcrumb-link {
+	color: rgba(105, 105, 115, 1);
+	font-size: 13px;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs .tls-about-us__breadcrumb .tls-about-us__breadcrumb-item .tls-about-us__breadcrumb-link:hover,
+.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs .tls-about-us__breadcrumb .tls-about-us__breadcrumb-item .tls-about-us__breadcrumb-link:focus {
+	color: rgba(105, 105, 115, 1);
+	text-decoration: none;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs .tls-about-us__breadcrumb .tls-about-us__breadcrumb-item:last-of-type {
+	pointer-events: none;
+	text-decoration: none;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs .tls-about-us__breadcrumb .tls-about-us__breadcrumb-item:last-of-type .tls-about-us__breadcrumb-link {
+	color: rgba(105, 105, 115, 1);
+	text-decoration: none;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs .tls-about-us__breadcrumb .tls-about-us__breadcrumb-item .tls-about-us__breadcrumb-link .fa-home {
+	display: inline-flex;
+	align-items: center;
+	font-size: 13px;
+	color: inherit;
+	line-height: 1;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs .tls-about-us__breadcrumb .tls-about-us__breadcrumb-item .tls-about-us__sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* ----- Container / body ----- */
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container {
+	width: 100%;
+	max-width: 1320px;
+	margin: 0 auto;
+	padding: 0 20px 20px;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row {
+	display: flex;
+	flex-wrap: wrap;
+	flex-grow: 1;
+	margin: 0;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col {
+	width: 100%;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col .tls-about-us__body {
+	flex: 1;
+	display: block;
+	text-align: left;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col .tls-about-us__body .tls-about-us__heading {
+	font-family: 'Ubuntu', sans-serif;
+	font-weight: 400;
+	font-size: 36px;
+	line-height: 1.1;
+	color: rgba(51, 51, 51, 1);
+	margin: 15px 0 20px;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col .tls-about-us__body h3 {
+	font-family: 'Ubuntu', sans-serif;
+	font-weight: 400;
+	font-size: 24px;
+	line-height: 1.2;
+	color: rgba(51, 51, 51, 1);
+	margin: 0 0 15px;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col .tls-about-us__body h4 {
+	font-family: 'Ubuntu', sans-serif;
+	font-weight: 400;
+	font-size: 18px;
+	line-height: 1.1;
+	color: rgba(51, 51, 51, 1);
+	margin: 20px 0 10px;
+	text-transform: uppercase;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col .tls-about-us__body p {
+	margin: 0 0 15px;
+	font-size: 16px;
+	line-height: 1.5;
+	color: rgba(51, 51, 51, 1);
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col .tls-about-us__body .tls-about-us__image-wrap {
+	margin: 0 0 15px;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col .tls-about-us__body .tls-about-us__image-wrap .tls-about-us__image {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	border: 0;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col .tls-about-us__body a {
+	color: rgba(255, 166, 22, 1);
+	text-decoration: underline;
+	display: inline-block;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col .tls-about-us__body a:hover,
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col .tls-about-us__body a:focus {
+	color: rgba(255, 166, 22, 1);
+	text-decoration: none;
+}
+
+.tls-about-us .tls-about-us__wrapper .tls-about-us__container .tls-about-us__row .tls-about-us__col .tls-about-us__body strong {
+	font-weight: 700;
+}
+
+@media (max-width: 760px) {
+	.tls-about-us .tls-about-us__wrapper .tls-about-us__title {
+		font-size: 26px;
+		margin-top: 20px;
+		margin-bottom: 20px;
+	}
+
+	.tls-about-us .tls-about-us__wrapper .tls-about-us__title .tls-about-us__title-text {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+
+	.tls-about-us .tls-about-us__wrapper .tls-about-us__breadcrumbs .tls-about-us__breadcrumb {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+
+	.tls-about-us .tls-about-us__wrapper .tls-about-us__container {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+}
+
+@media screen and (max-width: 359px) {
+	.tls-about-us .tls-about-us__wrapper .tls-about-us__title .tls-about-us__title-text {
+		font-size: 16px;
+	}
+}
+
+/* ========== TLS Policy (Delivery / Privacy / Terms) ========== */
+
+.tls-policy {
+	max-width: 100% !important;
+	width: 100%;
+	padding: 0 !important;
+	margin: 0 !important;
+	background-color: rgba(248, 248, 248, 1);
+	font-family: 'Ubuntu', sans-serif;
+	font-weight: 400;
+	font-size: 16px;
+	line-height: 1.5;
+	color: rgba(51, 51, 51, 1);
+}
+
+.tls-policy .tls-policy__wrapper {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	flex-grow: 1;
+	max-width: 100%;
+	margin: 0 auto;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__title {
+	position: relative;
+	display: block;
+	width: 100%;
+	margin: 30px auto;
+	padding: 0;
+	line-height: 1.2;
+	font-family: 'Ubuntu', sans-serif;
+	font-weight: 400;
+	font-size: 30px;
+	color: rgba(51, 51, 51, 1);
+	border-width: 0;
+	border-bottom-width: 1px;
+	border-style: solid;
+	border-color: rgba(226, 226, 226, 1);
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__title .tls-policy__title-text {
+	position: relative;
+	z-index: 2;
+	display: block;
+	margin: 0 auto;
+	max-width: 1320px;
+	padding-left: 20px;
+	padding-right: 20px;
+	background: inherit;
+	color: inherit;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__title .tls-policy__title-text::after {
+	content: '';
+	display: block;
+	position: relative;
+	margin-top: 10px;
+	width: 100px;
+	height: 1px;
+	background-color: rgba(255, 166, 22, 1);
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__breadcrumbs {
+	position: relative;
+	display: flex;
+	align-items: center;
+	order: -1;
+	min-height: auto;
+	padding-top: 0;
+	padding-bottom: 0;
+	background-color: rgba(255, 255, 255, 1);
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__breadcrumbs .tls-policy__breadcrumb {
+	position: relative;
+	z-index: 2;
+	display: block;
+	width: 100%;
+	max-width: 1320px;
+	margin: 0 auto;
+	padding: 10px 20px;
+	list-style: none;
+	background-color: transparent;
+	border-radius: 0;
+	text-align: left;
+	white-space: nowrap;
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__breadcrumbs .tls-policy__breadcrumb .tls-policy__breadcrumb-item {
+	position: relative;
+	display: inline-block;
+	margin-top: 0;
+	word-break: break-all;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__breadcrumbs .tls-policy__breadcrumb .tls-policy__breadcrumb-item+.tls-policy__breadcrumb-item::before {
+	content: '→';
+	padding: 0 5px;
+	color: rgba(105, 105, 115, 1);
+	position: relative;
+	top: 1px;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__breadcrumbs .tls-policy__breadcrumb .tls-policy__breadcrumb-item .tls-policy__breadcrumb-link {
+	color: rgba(105, 105, 115, 1);
+	font-size: 13px;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__breadcrumbs .tls-policy__breadcrumb .tls-policy__breadcrumb-item .tls-policy__breadcrumb-link:hover,
+.tls-policy .tls-policy__wrapper .tls-policy__breadcrumbs .tls-policy__breadcrumb .tls-policy__breadcrumb-item .tls-policy__breadcrumb-link:focus {
+	color: rgba(105, 105, 115, 1);
+	text-decoration: none;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__breadcrumbs .tls-policy__breadcrumb .tls-policy__breadcrumb-item:last-of-type {
+	pointer-events: none;
+	text-decoration: none;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__breadcrumbs .tls-policy__breadcrumb .tls-policy__breadcrumb-item:last-of-type .tls-policy__breadcrumb-link {
+	color: rgba(105, 105, 115, 1);
+	text-decoration: none;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__breadcrumbs .tls-policy__breadcrumb .tls-policy__breadcrumb-item .tls-policy__breadcrumb-link .fa-home {
+	display: inline-flex;
+	align-items: center;
+	font-size: 13px;
+	color: inherit;
+	line-height: 1;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__breadcrumbs .tls-policy__breadcrumb .tls-policy__breadcrumb-item .tls-policy__sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__container {
+	width: 100%;
+	max-width: 1320px;
+	margin: 0 auto;
+	padding: 0 20px 20px;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__container .tls-policy__row {
+	display: flex;
+	flex-wrap: wrap;
+	flex-grow: 1;
+	margin: 0;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__container .tls-policy__row .tls-policy__col {
+	width: 100%;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__container .tls-policy__row .tls-policy__col .tls-policy__body {
+	flex: 1;
+	display: block;
+	text-align: left;
+	margin-top: 15px;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__container .tls-policy__row .tls-policy__col .tls-policy__body p {
+	margin: 0 0 15px;
+	font-size: 16px;
+	line-height: 1.5;
+	color: rgba(51, 51, 51, 1);
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__container .tls-policy__row .tls-policy__col .tls-policy__body a {
+	color: rgba(255, 166, 22, 1);
+	text-decoration: underline;
+	display: inline-block;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__container .tls-policy__row .tls-policy__col .tls-policy__body a:hover,
+.tls-policy .tls-policy__wrapper .tls-policy__container .tls-policy__row .tls-policy__col .tls-policy__body a:focus {
+	color: rgba(255, 166, 22, 1);
+	text-decoration: none;
+}
+
+.tls-policy .tls-policy__wrapper .tls-policy__container .tls-policy__row .tls-policy__col .tls-policy__body strong,
+.tls-policy .tls-policy__wrapper .tls-policy__container .tls-policy__row .tls-policy__col .tls-policy__body b {
+	font-weight: 700;
+}
+
+@media (max-width: 760px) {
+	.tls-policy .tls-policy__wrapper .tls-policy__title {
+		font-size: 22px;
+		margin-top: 30px;
+		margin-bottom: 20px;
+	}
+}
+
+@media (max-width: 359px) {
+	.tls-policy .tls-policy__wrapper .tls-policy__title {
+		font-size: 16px;
+	}
+}
+
