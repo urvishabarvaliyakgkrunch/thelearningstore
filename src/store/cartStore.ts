@@ -8,9 +8,11 @@ import type { VariationPick } from "@/types/shop";
 // notice = product just added (drives the top-right "added to cart" popup); seq changes on every add, so a repeat add shows again
 export type CartNotice = { seq: number; name: string; path: string; image: string | null };
 // addingKey = which button is waiting for "add to cart" (product id as text, or "variations"): only that button shows a spinner
-export type CartState = { cart: Cart; ready: boolean; busy: boolean; addingKey: string | null; notice: CartNotice | null; error: string | null };
+// addError = an add to cart that WooCommerce refused (e.g. not enough stock): shown top-right where the visitor clicked, not only on the cart page
+export type AddError = { seq: number; message: string };
+export type CartState = { cart: Cart; ready: boolean; busy: boolean; addingKey: string | null; notice: CartNotice | null; addError: AddError | null; error: string | null };
 
-let state: CartState = { cart: api.emptyCart, ready: false, busy: false, addingKey: null, notice: null, error: null };
+let state: CartState = { cart: api.emptyCart, ready: false, busy: false, addingKey: null, notice: null, addError: null, error: null };
 const listeners = new Set<() => void>();
 
 const set = (patch: Partial<CartState>) => {
@@ -24,21 +26,22 @@ export const subscribe = (l: () => void) => {
 };
 export const getState = () => state;
 // Must be the same object every call (React compares by reference)
-const serverState: CartState = { cart: api.emptyCart, ready: false, busy: false, addingKey: null, notice: null, error: null };
+const serverState: CartState = { cart: api.emptyCart, ready: false, busy: false, addingKey: null, notice: null, addError: null, error: null };
 export const getServerState = () => serverState;
 
 let noticeSeq = 0;
 
 // add = { key, id }: key marks the waiting button, id is the product to show in the popup once it is in the cart
 async function run(job: () => Promise<Cart>, add?: { key: string; id: number }) {
-  set({ busy: true, addingKey: add?.key ?? null, error: null });
+  set({ busy: true, addingKey: add?.key ?? null, error: null, ...(add ? { addError: null } : {}) });
   try {
     const cart = await job();
     saveCart(cart);
     const item = add ? cart.items.find((i) => i.id === add.id) : undefined;
     set({ cart, ready: true, busy: false, addingKey: null, ...(item ? { notice: { seq: ++noticeSeq, name: item.name, path: item.path, image: item.image } } : {}) });
   } catch (e) {
-    set({ busy: false, addingKey: null, ready: true, error: e instanceof Error ? e.message : "Cart error" });
+    const message = e instanceof Error ? e.message : "Cart error";
+    set({ busy: false, addingKey: null, ready: true, error: message, ...(add ? { addError: { seq: ++noticeSeq, message } } : {}) });
   }
 }
 
@@ -57,7 +60,7 @@ export const loadCart = () => {
   return p;
 };
 export const addToCart = (id: number, qty = 1) => run(() => api.addItem(id, qty), { key: String(id), id });
-export const hideNotice = () => set({ notice: null });
+export const hideNotice = () => set({ notice: null, addError: null });
 export const setQuantity = (key: string, qty: number) => run(() => (qty <= 0 ? api.removeItem(key) : api.updateItem(key, qty)));
 export const removeFromCart = (key: string) => run(() => api.removeItem(key));
 export const addCoupon = (code: string) => run(() => api.applyCoupon(code));

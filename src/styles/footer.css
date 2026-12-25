@@ -578,3 +578,31 @@
 	width: 14px;
 	height: 14px;
 }
+
+/* Newsletter on phones: email box full width, Send button on its own line below (like the WP site) */
+@media (max-width: 575px) {
+	.tls-site-footer .tls-main-footer__col--newsletter .tls-main-footer__input-group,
+	.tls-site-footer .tls-main-footer__col--newsletter .tls-main-footer__input-group p {
+		display: block !important;
+		width: 100% !important;
+		max-width: 100% !important;
+		flex: none !important;
+	}
+	.tls-site-footer .tls-main-footer__col--newsletter .tls-main-footer__input-group p label {
+		display: block;
+		width: 100%;
+	}
+	.tls-site-footer .tls-main-footer__col--newsletter .tls-main-footer__input-group .wpcf7-form-control-wrap {
+		display: block;
+		width: 100%;
+	}
+	.tls-site-footer .tls-main-footer__col--newsletter .tls-main-footer__input-group input.wpcf7-email {
+		width: 100%;
+		border: 1px solid var(--tls-border);
+		border-radius: 3px;
+		box-sizing: border-box;
+	}
+	.tls-site-footer .tls-main-footer__col--newsletter .tls-main-footer__input-group input.wpcf7-submit {
+		margin: 8px 0 0;
+	}
+}

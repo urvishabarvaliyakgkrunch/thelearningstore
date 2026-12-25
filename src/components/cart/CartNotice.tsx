@@ -10,7 +10,7 @@ import { hideNotice } from "@/store/cartStore";
 
 // Top-right "Success: You have added ... to your shopping cart!" card after every add to cart (same as the WP shop, kg-cart-notice)
 export default function CartNotice() {
-  const { notice } = useCart();
+  const { notice, addError } = useCart();
   const [shown, setShown] = useState<number | null>(null); // seq of the notice that is faded in
 
   useEffect(() => {
@@ -25,6 +25,20 @@ export default function CartNotice() {
     };
   }, [notice]);
 
+  // A refused add (not enough stock ...): same corner, red card, stays a bit longer
+  const [errShown, setErrShown] = useState<number | null>(null);
+  useEffect(() => {
+    if (!addError) return;
+    const show = requestAnimationFrame(() => setErrShown(addError.seq));
+    const timer = setTimeout(() => setErrShown(null), 9000);
+    const clear = setTimeout(hideNotice, 9300);
+    return () => {
+      cancelAnimationFrame(show);
+      clearTimeout(timer);
+      clearTimeout(clear);
+    };
+  }, [addError]);
+
   const close = () => {
     setShown(null);
     setTimeout(hideNotice, 280);
@@ -32,6 +46,17 @@ export default function CartNotice() {
 
   return (
     <div id="kg-cart-notice-root" aria-live="polite">
+      {addError ? (
+        <div key={`e${addError.seq}`} className={`kg-cart-notice kg-cart-notice--error${errShown === addError.seq ? " is-visible" : ""}`} role="alert">
+          <button type="button" className="kg-cart-notice__close" aria-label="Close" onClick={close}>
+            <i className="fa-solid fa-xmark" aria-hidden="true" />
+          </button>
+          <div className="kg-cart-notice__main">
+            <i className="fa-solid fa-circle-exclamation kg-cart-notice__erricon" aria-hidden="true" />
+            <p className="kg-cart-notice__msg">{addError.message}</p>
+          </div>
+        </div>
+      ) : null}
       {notice ? (
         <div key={notice.seq} className={`kg-cart-notice${shown === notice.seq ? " is-visible" : ""}`} role="status">
           <button type="button" className="kg-cart-notice__close" aria-label="Close" onClick={close}>

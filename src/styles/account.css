@@ -1484,3 +1484,19 @@ body.admin-bar #kg-wish-notice-root {
 
 /* Same row height as WordPress (image box 48px + 15px padding) so a long list passes the 500px max-height and scrolls */
 .aws-search-result .aws_results .aws_result_item .aws_result_image { display: block; float: left; min-height: 48px; }
+
+/* Add to cart refused (e.g. not enough stock): red card in the same corner */
+.kg-cart-notice--error {
+	border-top: 4px solid #b81c23;
+	margin-bottom: 10px;
+}
+.kg-cart-notice--error .kg-cart-notice__main {
+	align-items: flex-start;
+	padding-right: 24px;
+}
+.kg-cart-notice__erricon {
+	flex: 0 0 auto;
+	margin-top: 3px;
+	color: #b81c23;
+	font-size: 18px;
+}

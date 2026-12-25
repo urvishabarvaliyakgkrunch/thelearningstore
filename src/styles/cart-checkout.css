@@ -673,8 +673,22 @@
 		flex-wrap: wrap;
 	}
 
-	.woocommerce-cart .coupon {
+	.woocommerce-cart .coupon,
+	.woocommerce-cart .kg-gv-form .kg-gv-field,
+	.woocommerce-cart .kg-gv-field {
 		flex-direction: column !important;
+	}
+
+	.woocommerce-cart .kg-gv-field .input-text,
+	.woocommerce-cart .kg-gv-field input[type="text"] {
+		border-radius: 3px !important;
+		margin-bottom: 8px !important;
+	}
+
+	.woocommerce-cart .kg-gv-field button,
+	.woocommerce-cart .kg-gv-field .button {
+		width: 100% !important;
+		min-width: 0;
 	}
 
 	.woocommerce-cart .coupon .input-text {
