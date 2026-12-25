@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         {children}
         <Footer />
-        <QuickViewModal />
+        <Suspense fallback={null}><QuickViewModal /></Suspense>
         <Suspense fallback={null}><CompareDock /></Suspense>
         <CartNotice />
         <WishlistSync />

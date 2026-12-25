@@ -1,4 +1,5 @@
 // src/components/layout/Header.tsx
+import { Suspense } from "react";
 import { getCategoryPanels } from "@/lib/wpCategoryMenu";
 import { getGlobal } from "@/lib/wpGlobal";
 import { getMenus } from "@/lib/wpMenus";
@@ -18,7 +19,7 @@ export default async function Header() {
         <HeaderMenuBar panels={panels} rightMenu={right} />
       </div>
       <MobileHeader panels={panels} rightMenu={right} logo={logo} />
-      <HeaderBehavior />
+      <Suspense fallback={null}><HeaderBehavior /></Suspense>
     </header>
   );
 }
