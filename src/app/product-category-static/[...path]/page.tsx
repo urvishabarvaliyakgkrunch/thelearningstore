@@ -11,7 +11,7 @@ import { ancestors } from "@/lib/categoryTree";
 import { getCategories } from "@/lib/wc";
 import { categoryMetadata, splitCategoryPath } from "@/components/shop/categoryMeta";
 
-// Built at deploy: the root + its sub-categories + their sub-categories (3 levels, ~85 pages), so the first visitor of those
+// Built at deploy: the root + its sub-categories (2 levels, ~25 pages), so the first visitor of those
 // does not wait for WordPress. Deeper categories are built on their first visit. WP down at build = root only.
 export async function generateStaticParams() {
   const root = [{ path: ["shop-by-category"] }];
@@ -20,7 +20,7 @@ export async function generateStaticParams() {
     const ok = cats.filter((c) => c.count > 0 && !["uncategorized", "discount-allowed", "paint-adhesives"].includes(c.slug));
     const paths = ok
       .map((c) => [...ancestors(cats, c).map((a) => a.slug)])
-      .filter((segs) => segs[0] === "shop-by-category" && segs.length <= 3);
+      .filter((segs) => segs[0] === "shop-by-category" && segs.length <= 2);
     return paths.length ? paths.map((path) => ({ path })) : root;
   } catch {
     return root;
