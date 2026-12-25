@@ -3,6 +3,7 @@
 // Per-request copy: only reached when the URL has a filter. A plain URL is rewritten to /color-static/ (next.config.ts).
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { COLOR_TAXONOMY, colorMetadata, splitColorPath } from "@/components/shop/colorMeta";
 
@@ -19,7 +20,7 @@ async function Inner({ params, searchParams }: ColorProps) {
 
 export default function Page(props: ColorProps) {
   return (
-    <Suspense>
+    <Suspense fallback={<ShopSkeleton sidebar={false} />}>
       <Inner {...props} />
     </Suspense>
   );

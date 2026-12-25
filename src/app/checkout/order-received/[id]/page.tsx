@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import CartShell from "@/components/cart/CartShell";
 import OrderReceived from "@/components/checkout/OrderReceived";
+import { OrderSkeleton } from "@/components/skeletons/CartSkeletons";
 import { wpFetch } from "@/lib/wpFetch";
 
 export const metadata: Metadata = { title: "Order received", robots: { index: false, follow: false } };
@@ -28,7 +29,7 @@ async function Order({ params, searchParams }: PageProps<"/checkout/order-receiv
 export default function Page(props: PageProps<"/checkout/order-received/[id]">) {
   return (
     <CartShell title="Order received" bodyClass="woocommerce-order-received">
-      <Suspense fallback={<div role="status" aria-label="Loading your order" style={{ minHeight: 320 }} />}><Order {...props} /></Suspense>
+      <Suspense fallback={<OrderSkeleton />}><Order {...props} /></Suspense>
     </CartShell>
   );
 }

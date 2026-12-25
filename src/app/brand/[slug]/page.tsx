@@ -3,6 +3,7 @@
 // /brand-static/<slug>/ (next.config.ts), which the CDN serves without a function call.
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { brandMetadata } from "@/components/shop/brandMeta";
 
@@ -15,5 +16,5 @@ async function Inner({ params, searchParams }: PageProps<"/brand/[slug]">) {
 }
 
 export default function Page(props: PageProps<"/brand/[slug]">) {
-  return <Suspense><Inner {...props} /></Suspense>;
+  return <Suspense fallback={<ShopSkeleton sidebar={false} />}><Inner {...props} /></Suspense>;
 }

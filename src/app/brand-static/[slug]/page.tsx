@@ -3,6 +3,7 @@
 // Params only, no searchParams: built once per brand, then served from the CDN. Opened directly it redirects to /brand/<slug>/.
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { brandMetadata, firstBrandSlug } from "@/components/shop/brandMeta";
 
@@ -19,5 +20,5 @@ async function Inner({ params }: PageProps<"/brand-static/[slug]">) {
 }
 
 export default function Page(props: PageProps<"/brand-static/[slug]">) {
-  return <Suspense><Inner {...props} /></Suspense>;
+  return <Suspense fallback={<ShopSkeleton sidebar={false} />}><Inner {...props} /></Suspense>;
 }

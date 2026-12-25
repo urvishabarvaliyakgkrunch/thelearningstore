@@ -1,5 +1,6 @@
 // src/app/brand/[slug]/page/[n]/page.tsx
 import { Suspense } from "react";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 
 async function Inner({ params, searchParams }: PageProps<"/brand/[slug]/page/[n]">) {
@@ -8,5 +9,5 @@ async function Inner({ params, searchParams }: PageProps<"/brand/[slug]/page/[n]
 }
 
 export default function Page(props: PageProps<"/brand/[slug]/page/[n]">) {
-  return <Suspense><Inner {...props} /></Suspense>;
+  return <Suspense fallback={<ShopSkeleton sidebar={false} />}><Inner {...props} /></Suspense>;
 }

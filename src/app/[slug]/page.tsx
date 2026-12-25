@@ -4,11 +4,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BlogPostPage from "@/components/pages/BlogPostPage";
-import { getBlogPost, getBlogPosts } from "@/lib/wpBlog";
+import { getBlogPost } from "@/lib/wpBlog";
 
-export async function generateStaticParams() {
-  return (await getBlogPosts()).map((p) => ({ slug: p.slug }));
-}
+// No generateStaticParams, same as mcgautostyling-next: no post is built at deploy. Every post renders on its first visit
+// (WP data cached by `"use cache: remote"`, tag blog-post-<slug>).
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;

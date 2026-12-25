@@ -3,6 +3,7 @@
 // /product-category-static/ (next.config.ts), which the CDN serves without a function call.
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { categoryMetadata, splitCategoryPath } from "@/components/shop/categoryMeta";
 
@@ -19,7 +20,7 @@ async function Inner({ params, searchParams }: PageProps<"/product-category/[...
 
 export default function Page(props: PageProps<"/product-category/[...path]">) {
   return (
-    <Suspense>
+    <Suspense fallback={<ShopSkeleton />}>
       <Inner {...props} />
     </Suspense>
   );

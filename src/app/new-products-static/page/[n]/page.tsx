@@ -2,6 +2,7 @@
 // STATIC COPY of /new-products/page/N/ for URLs without a filter (see ../../page.tsx). Params only, no searchParams.
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { pageMetadata } from "@/lib/wpPageTitle";
 
@@ -17,5 +18,5 @@ async function Inner({ params }: PageProps<"/new-products-static/page/[n]">) {
 }
 
 export default function Page(props: PageProps<"/new-products-static/page/[n]">) {
-  return <Suspense><Inner {...props} /></Suspense>;
+  return <Suspense fallback={<ShopSkeleton />}><Inner {...props} /></Suspense>;
 }

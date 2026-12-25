@@ -5,6 +5,7 @@
 // Opened directly, /product-category-static/... redirects to the real URL (next.config.ts), so it is never indexed.
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { categoryMetadata, splitCategoryPath } from "@/components/shop/categoryMeta";
 
@@ -24,7 +25,7 @@ async function Inner({ params }: PageProps<"/product-category-static/[...path]">
 
 export default function Page(props: PageProps<"/product-category-static/[...path]">) {
   return (
-    <Suspense>
+    <Suspense fallback={<ShopSkeleton />}>
       <Inner {...props} />
     </Suspense>
   );

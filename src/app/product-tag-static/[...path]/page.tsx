@@ -4,6 +4,7 @@
 // Opened directly it redirects to /product-tag/....
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { firstTagSlug, splitTagPath, tagMetadata } from "@/components/shop/tagMeta";
 
@@ -24,7 +25,7 @@ async function Inner({ params }: TagProps) {
 
 export default function Page(props: TagProps) {
   return (
-    <Suspense>
+    <Suspense fallback={<ShopSkeleton />}>
       <Inner {...props} />
     </Suspense>
   );

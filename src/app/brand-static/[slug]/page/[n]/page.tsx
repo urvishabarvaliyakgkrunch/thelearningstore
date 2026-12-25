@@ -1,6 +1,7 @@
 // src/app/brand-static/[slug]/page/[n]/page.tsx
 // STATIC COPY of /brand/<slug>/page/N/ for URLs without a filter (see ../../page.tsx). Params only, no searchParams.
 import { Suspense } from "react";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { firstBrandSlug } from "@/components/shop/brandMeta";
 
@@ -14,5 +15,5 @@ async function Inner({ params }: PageProps<"/brand-static/[slug]/page/[n]">) {
 }
 
 export default function Page(props: PageProps<"/brand-static/[slug]/page/[n]">) {
-  return <Suspense><Inner {...props} /></Suspense>;
+  return <Suspense fallback={<ShopSkeleton sidebar={false} />}><Inner {...props} /></Suspense>;
 }

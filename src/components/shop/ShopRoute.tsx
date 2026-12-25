@@ -9,7 +9,7 @@ type Props = { segments: string[] | null; page: number; searchParams: Promise<{ 
 export default function ShopRoute({ segments, page, searchParams, bodyClass, mode }: Props) {
   return (
     <div className={`woocommerce woocommerce-page ${bodyClass}`}>
-      <Suspense fallback={<ShopSkeleton />}>
+      <Suspense fallback={<ShopSkeleton sidebar={!(mode?.brandSlug || mode?.attr)} />}>
         <ShopPage segments={segments} page={page} searchParams={searchParams} mode={mode} />
       </Suspense>
     </div>

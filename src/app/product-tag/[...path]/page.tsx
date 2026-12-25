@@ -3,6 +3,7 @@
 // Per-request copy: only reached when the URL has a filter. A plain URL is rewritten to /product-tag-static/ (next.config.ts).
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { splitTagPath, tagMetadata } from "@/components/shop/tagMeta";
 
@@ -19,7 +20,7 @@ async function Inner({ params, searchParams }: TagProps) {
 
 export default function Page(props: TagProps) {
   return (
-    <Suspense>
+    <Suspense fallback={<ShopSkeleton />}>
       <Inner {...props} />
     </Suspense>
   );

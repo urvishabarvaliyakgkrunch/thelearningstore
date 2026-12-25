@@ -4,6 +4,7 @@
 // Opened directly it redirects to /color/....
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { COLOR_TAXONOMY, colorMetadata, splitColorPath } from "@/components/shop/colorMeta";
 import { firstAttrTermSlug } from "@/lib/wpAttrTerms";
@@ -25,7 +26,7 @@ async function Inner({ params }: ColorProps) {
 
 export default function Page(props: ColorProps) {
   return (
-    <Suspense>
+    <Suspense fallback={<ShopSkeleton sidebar={false} />}>
       <Inner {...props} />
     </Suspense>
   );

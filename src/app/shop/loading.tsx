@@ -1,4 +1,3 @@
-// src/app/shop/loading.tsx
 import ShopSkeleton from "@/components/shop/ShopSkeleton";
 
 export default function Loading() {
