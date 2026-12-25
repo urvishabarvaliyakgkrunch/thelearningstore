@@ -7,10 +7,24 @@ import { loadMoreProducts } from "@/app/actions/shop";
 import type { ShopInput } from "./ShopView";
 import ShopPagination from "./ShopPagination";
 
-// Pages already loaded in this visit: coming back to a category (or scrolling again) shows them without a server call
-const pageCache = new Map<string, ReactNode>();
+// Pages already loaded (or loading) in this visit: coming back to a category (or scrolling again) shows them without a server call
+const pageCache = new Map<string, Promise<ReactNode | null>>();
 
-type Props ={ input: ShopInput; base: string; query: string; totalPages: number; children: ReactNode };
+// One shared promise per page: the scroll and the "one page ahead" prefetch never ask the server twice
+function fetchPage(input: ShopInput, page: number) {
+  const key = JSON.stringify({ ...input, page });
+  let p = pageCache.get(key);
+  if (!p) {
+    p = loadMoreProducts({ ...input, page }).then(
+      (n) => (n ? n : (pageCache.delete(key), null)),
+      (e) => (pageCache.delete(key), Promise.reject(e)),
+    );
+    pageCache.set(key, p);
+  }
+  return p;
+}
+
+type Props = { input: ShopInput; base: string; query: string; totalPages: number; children: ReactNode };
 
 export default function ShopInfinite({ input, base, query, totalPages, children }: Props) {
   const [more, setMore] = useState<ReactNode[]>([]);
@@ -30,12 +44,12 @@ export default function ShopInfinite({ input, base, query, totalPages, children 
         io.disconnect();
         setLoading(true);
         const next = page + 1;
-        const key = JSON.stringify({ ...input, page: next });
-        const cached = pageCache.get(key);
-        (cached ? Promise.resolve(cached) : loadMoreProducts({ ...input, page: next }).then((n) => (n && pageCache.set(key, n), n)))
+        fetchPage(input, next)
           .then((node) => {
             if (stop) return;
             if (node) {
+              // start the page after this one now, so the next scroll finds it ready
+              if (next < totalPages) fetchPage(input, next + 1).catch(() => {});
               setMore((m) => [...m, <ShopPageChunk key={next}>{node}</ShopPageChunk>]);
               setPage(next);
             } else setFailed(true);
@@ -43,14 +57,14 @@ export default function ShopInfinite({ input, base, query, totalPages, children 
           .catch(() => !stop && setFailed(true))
           .finally(() => !stop && setLoading(false));
       },
-      { rootMargin: "400px 0px", threshold: 0 },
+      { rootMargin: "1200px 0px", threshold: 0 },
     );
     io.observe(el);
     return () => {
       stop = true;
       io.disconnect();
     };
-  }, [page, end, input]);
+  }, [page, end, input, totalPages]);
 
   return (
     <>
