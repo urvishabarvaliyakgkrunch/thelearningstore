@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { Navigation, Pagination } from "swiper/modules";
 import Swiper from "swiper";
-import { wpImage } from "@/lib/wpUrl";
+import { wpImageOr } from "@/lib/wpUrl";
 
 export type SliderCat = { id: number; name: string; path: string; image: string | null; desc: string };
 
@@ -59,7 +59,7 @@ export default function CategorySlider({ intro, cats }: { intro: string; cats: S
               <div key={c.id} className="swiper-slide">
                 <Link className="kg-category-slider__card" href={c.path}>
                   <span className="kg-category-slider__image">
-                    {c.image && <Image src={wpImage(c.image)} alt="" width={300} height={300} sizes="300px" />}
+                    <Image src={wpImageOr(c.image)} alt="" width={300} height={300} sizes="300px" />
                   </span>
                   <button type="button" className="kg-category-slider__view-all">View all</button>
                   <span className="kg-category-slider__body">

@@ -1,0 +1,26 @@
+HTTP/1.1 200 OK
+date: Fri, 25 Dec 2026 07:23:53 GMT
+server: Apache
+x-powered-by: PHP/8.4.29
+x-robots-tag: noindex
+link: <https://thelearningstore-ie.stackstaging.com/wp-json/>; rel="https://api.w.org/"
+x-content-type-options: nosniff
+access-control-expose-headers: X-WP-Total, X-WP-TotalPages, Link, Cart-Token
+access-control-allow-headers: Authorization, X-WP-Nonce, Content-Disposition, Content-MD5, Content-Type, Cart-Token, Nonce
+nonce: 443f00972f
+nonce-timestamp: 1798183433
+user-id: 0
+cache-control: no-store
+cart-token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8xMTRlM2EzOGIwOWRhOGU2M2U2YzQ3ZTUyZTVmNGUiLCJleHAiOjE3OTgzNTYyMzMsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5ODE4MzQzM30.sGCUiVBPGPAdzz3KNP3bpFo3ZufSJYtiGC_HAjYPprI
+cart-hash: 
+allow: GET
+access-control-allow-methods: OPTIONS, GET, POST, PUT, PATCH, DELETE
+vary: Origin,Accept-Encoding
+x-provided-by: StackCDN
+content-type: application/json; charset=UTF-8
+x-origin-cache-status: MISS
+x-via: LHR4
+x-cdn-node-is-at-origin: 1
+x-cdn-cache-status: MISS
+transfer-encoding: chunked
+

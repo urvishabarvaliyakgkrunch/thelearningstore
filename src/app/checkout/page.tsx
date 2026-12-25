@@ -1,14 +1,18 @@
 // src/app/checkout/page.tsx
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/wpPageTitle";
 import CartShell from "@/components/cart/CartShell";
-import CheckoutClient from "@/components/cart/CheckoutClient";
+import CheckoutClient from "@/components/checkout/CheckoutClient";
+import { getCheckoutConfig } from "@/lib/checkoutConfig";
+import { getPageTitle } from "@/lib/wpPageTitle";
 
-export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("checkout", { robots: { index: false } });
 
-export default function Page() {
+export default async function Page() {
+  const config = await getCheckoutConfig();
   return (
-    <CartShell title="Checkout" bodyClass="woocommerce-checkout">
-      <CheckoutClient />
+    <CartShell title={await getPageTitle("checkout")} bodyClass="woocommerce-checkout">
+      <CheckoutClient config={config} />
     </CartShell>
   );
 }

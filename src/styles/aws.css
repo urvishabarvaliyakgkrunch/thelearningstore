@@ -108,3 +108,13 @@ body.aws-overlay{overflow:hidden!important;position:fixed;width:100%}
 .aws-search-result .aws_result_title .advanced-woo-labels:last-child{margin-bottom:0!important}
 .aws-search-result .aws_result_title .aws_result_labels{display:flex;margin:0!important;flex-wrap:wrap;flex-direction:row;text-align:left;justify-content:flex-start}
 .theme-flatsome .searchform-wrapper .aws-container .aws-show-clear .aws-search-field{color:#313131!important}
+
+/* Live result list sits under the form (the plugin JS places it with the mouse position; here plain CSS) */
+.aws-container .aws-search-form>.aws-search-result{position:absolute;top:100%;left:0;margin-top:-1px}
+.aws-search-result button.tls-aws-result__btn{border:0;cursor:pointer;padding:0}
+/* Mobile search panel is a fixed box with overflow:auto, which would clip the result list: let it hang out below the panel */
+.kg-site-header .kg-off-canvas.kg-off-canvas-top{overflow:visible}
+.kg-site-header .kg-off-canvas-top .aws-search-result .aws_result_scroll{max-height:calc(100vh - 200px)}
+
+/* The AWS rule above squares every element in the form: keep the add-to-cart spinner round */
+.aws-container .aws-search-form .aws-search-result .tls-atc-spin{border-radius:50%!important}

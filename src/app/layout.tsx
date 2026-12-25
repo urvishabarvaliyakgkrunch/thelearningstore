@@ -1,9 +1,15 @@
 // src/app/layout.tsx
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Ubuntu } from "next/font/google";
 import Footer from "@/components/layout/Footer";
 import CompareDock from "@/components/lists/CompareDock";
 import Header from "@/components/layout/Header";
+import CartNotice from "@/components/cart/CartNotice";
+import WishlistNotice from "@/components/lists/WishlistNotice";
+import WishlistSync from "@/components/lists/WishlistSync";
+import WishlistLoginPopup from "@/components/lists/WishlistLoginPopup";
+import CartSync from "@/components/cart/CartSync";
 import QuickViewModal from "@/components/quickview/QuickViewModal";
 import "./globals.css";
 
@@ -26,7 +32,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Footer />
         <QuickViewModal />
-        <CompareDock />
+        <Suspense fallback={null}><CompareDock /></Suspense>
+        <CartNotice />
+        <WishlistSync />
+        <WishlistNotice />
+        <WishlistLoginPopup />
+        <Suspense fallback={null}><CartSync /></Suspense>
       </body>
     </html>
   );

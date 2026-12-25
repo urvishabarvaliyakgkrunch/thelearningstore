@@ -6,6 +6,7 @@ export type ListStore = {
   getServer: () => number[];
   toggle: (id: number) => void;
   remove: (id: number) => void;
+  set: (ids: number[]) => void;
   has: (id: number) => boolean;
 };
 
@@ -48,6 +49,7 @@ export function createListStore(key: string, max: number): ListStore {
     getServer: () => EMPTY,
     has: (id) => read().includes(id),
     remove: (id) => write(read().filter((x) => x !== id)),
+    set: (ids) => write(ids.slice(-max)),
     toggle: (id) => {
       const ids = read();
       if (ids.includes(id)) write(ids.filter((x) => x !== id));

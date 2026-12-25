@@ -5,6 +5,7 @@ import type { MenuLink } from "@/types/global";
 import type { MenuPanel } from "@/types/home";
 import { wpImage } from "@/lib/wpUrl";
 import { MinusCircleIcon, PlusCircleIcon, SearchIcon, UserIcon } from "./Icons";
+import AuthLabel from "./AuthLabel";
 import MobileCartBadge from "./MobileCartBadge";
 import SearchForm from "./SearchForm";
 
@@ -24,7 +25,7 @@ export default function MobileHeader({ panels, rightMenu, logo }: { panels: Menu
           <div className="header-inner kg-top-bar__inner">
             <Link href="/my-account/" className="kg-top-bar__login">
               <span className="kg-top-bar__login-icon"><UserIcon /></span>
-              Login
+              <AuthLabel label="Login" />
             </Link>
           </div>
         </div>
@@ -32,7 +33,7 @@ export default function MobileHeader({ panels, rightMenu, logo }: { panels: Menu
           <div className="header-inner kg-mid-bar__inner">
             <div className="kg-logo-wrap">
               <Link href="/" className="kg-logo" title="The Learning Store">
-                <Image src={wpImage(logo.src)} alt={logo.alt} width={240} height={104} sizes="160px" />
+                {logo.src ? <Image src={wpImage(logo.src)} alt={logo.alt} width={240} height={104} sizes="240px" /> : <span>{logo.alt}</span>}
               </Link>
             </div>
             <div className="kg-mid-bar__actions">
@@ -106,7 +107,7 @@ export default function MobileHeader({ panels, rightMenu, logo }: { panels: Menu
             <li key={m.href} className="kg-mobile-nav__item"><Link href={m.href}>{m.name}</Link></li>
           ))}
           <li className="kg-mobile-nav__item"><Link href="/">School Account</Link></li>
-          <li className="kg-mobile-nav__item"><Link href="/my-account/">Login</Link></li>
+          <li className="kg-mobile-nav__item"><Link href="/my-account/"><AuthLabel label="Login" /></Link></li>
         </ul>
       </div>
       <div className="kg-off-canvas-overlay" data-kg-off-canvas-overlay />

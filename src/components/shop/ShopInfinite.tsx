@@ -1,0 +1,69 @@
+// src/components/shop/ShopInfinite.tsx
+"use client";
+// Infinite scroll like the WP theme (kg-custom.js): when the sentinel under the grid comes within 400px of the
+// screen, the next page is added to the same grid and the page numbers move on. Page links stay for no-JS / crawlers.
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { loadMoreProducts } from "@/app/actions/shop";
+import type { ShopInput } from "./ShopView";
+import ShopPagination from "./ShopPagination";
+
+type Props = { input: ShopInput; base: string; query: string; totalPages: number; children: ReactNode };
+
+export default function ShopInfinite({ input, base, query, totalPages, children }: Props) {
+  const [more, setMore] = useState<ReactNode[]>([]);
+  const [page, setPage] = useState(input.page);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const end = failed || page >= totalPages;
+
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || end) return;
+    let stop = false;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        setLoading(true);
+        const next = page + 1;
+        loadMoreProducts({ ...input, page: next })
+          .then((node) => {
+            if (stop) return;
+            if (node) {
+              setMore((m) => [...m, <ShopPageChunk key={next}>{node}</ShopPageChunk>]);
+              setPage(next);
+            } else setFailed(true);
+          })
+          .catch(() => !stop && setFailed(true))
+          .finally(() => !stop && setLoading(false));
+      },
+      { rootMargin: "400px 0px", threshold: 0 },
+    );
+    io.observe(el);
+    return () => {
+      stop = true;
+      io.disconnect();
+    };
+  }, [page, end, input]);
+
+  return (
+    <>
+      <ul className="products columns-3">
+        {children}
+        {more}
+      </ul>
+      <ShopPagination base={base} page={page} totalPages={totalPages} query={query} />
+      <div className="kg-shop-infinite" hidden={!loading && !end}>
+        {!end && <span className="kg-shop-infinite__spinner" aria-hidden="true" />}
+        <span className="kg-shop-infinite__text">{end ? "You have reached the end of the list." : "Loading more products..."}</span>
+      </div>
+      <div ref={sentinel} className="kg-shop-infinite-sentinel" aria-hidden="true" />
+    </>
+  );
+}
+
+// a fragment, so the cards stay direct children of the <ul>
+function ShopPageChunk({ children }: { children: ReactNode }) {
+  return <>{children}</>;
+}

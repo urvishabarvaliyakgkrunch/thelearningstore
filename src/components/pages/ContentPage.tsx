@@ -1,4 +1,5 @@
 // src/components/pages/ContentPage.tsx
+import { optimizeHtmlImages } from "@/lib/htmlImages";
 import Image from "next/image";
 import { wpImage } from "@/lib/wpUrl";
 import PageFrame from "./PageFrame";
@@ -19,7 +20,7 @@ export default function ContentPage({ slug, title, html, heading, image }: Props
           </p>
         )}
         {/* Trusted HTML from our own WordPress editor */}
-        <div className="content" dangerouslySetInnerHTML={{ __html: html }} />
+        <div className="content" dangerouslySetInnerHTML={{ __html: optimizeHtmlImages(html) }} />
       </div>
     </PageFrame>
   );

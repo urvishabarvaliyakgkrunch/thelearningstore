@@ -1,4 +1,5 @@
 // src/components/shop/ShopBreadcrumb.tsx
+import { Fragment } from "react";
 import Link from "next/link";
 
 export type ShopCrumb = { name: string; href?: string };
@@ -9,10 +10,10 @@ export default function ShopBreadcrumb({ crumbs }: { crumbs: ShopCrumb[] }) {
       <div className="kg-shop-breadcrumb__wrap">
         <span className="kg-shop-breadcrumb__item"><Link href="/">Home</Link></span>
         {crumbs.map((c) => (
-          <span key={c.name} style={{ display: "contents" }}>
+          <Fragment key={c.name}>
             <span className="kg-shop-breadcrumb__sep" aria-hidden="true"> →</span>
             <span className="kg-shop-breadcrumb__item">{c.href ? <Link href={c.href}>{c.name}</Link> : c.name}</span>
-          </span>
+          </Fragment>
         ))}
       </div>
     </nav>

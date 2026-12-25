@@ -3,17 +3,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { euro } from "@/lib/html";
-import { wpImage } from "@/lib/wpUrl";
+import { wpImageOr } from "@/lib/wpUrl";
 import { removeFromCart } from "@/store/cartStore";
 import { CartIcon } from "./Icons";
 
 // Cart pill in the blue bar + hover mini cart (live from the WP cart)
 export default function HeaderCart() {
   const { cart } = useCart();
+  // After a click on a link (also one to the page we are already on) the popup closes; it opens again on the next hover
+  const [closed, setClosed] = useState(false);
   return (
-    <div className="cart-wrap" id="tlsCartWrap">
+    <div className={`cart-wrap${closed ? " is-closed" : ""}`} id="tlsCartWrap" onMouseLeave={() => setClosed(false)} onClickCapture={(e) => { if ((e.target as HTMLElement).closest("a[href]:not([href=\"#remove\"])")) setClosed(true); }}>
       <Link href="/cart/" className="cart" title="View Cart" id="tlsCartToggle" aria-haspopup="true" aria-expanded="false">
         <span className="cart__meta">
           <span className="cart__count-text">{cart.count} item(s) - {euro(cart.total)}</span>
@@ -36,7 +39,7 @@ export default function HeaderCart() {
                       <tbody>
                         <tr>
                           <td className="text-center td-image">
-                            <Link href={i.path}>{i.image && <Image src={wpImage(i.image)} alt={i.name} width={60} height={60} sizes="60px" />}</Link>
+                            <Link href={i.path}><Image src={wpImageOr(i.image)} alt={i.name} width={60} height={60} sizes="60px" /></Link>
                           </td>
                           <td className="text-left td-name"><Link href={i.path}>{i.name}</Link></td>
                           <td className="text-right td-qty">x {i.quantity}</td>
@@ -52,12 +55,13 @@ export default function HeaderCart() {
               </ul>
               <div className="woocommerce-mini-cart__total total">
                 <div className="mini-cart-totals__row"><span>Subtotal:</span><span className="total-price">{euro(cart.subtotal)}</span></div>
-                {cart.tax > 0 && <div className="mini-cart-totals__row"><span>VAT:</span><span className="total-price">{euro(cart.tax)}</span></div>}
+                {cart.needsShipping && cart.shippingRates.length > 0 && <div className="mini-cart-totals__row"><span>Shipping:</span><span className="total-price">{cart.shipping > 0 ? euro(cart.shipping) : "Free"}</span></div>}
+                {cart.tax > 0 && <div className="mini-cart-totals__row"><span>{cart.taxLabel}:</span><span className="total-price">{euro(cart.tax)}</span></div>}
                 <div className="mini-cart-totals__row mini-cart-totals__row--total"><span>Total:</span><span className="total-price">{euro(cart.total)}</span></div>
               </div>
               <p className="woocommerce-mini-cart__buttons buttons">
                 <Link href="/cart/" className="button wc-forward kg-mini-cart__view-cart">View cart</Link>
-                <Link href="/checkout/" className="button checkout wc-forward kg-mini-cart__checkout">Checkout</Link>
+                <Link href="/checkout/" className="button checkout wc-forward kg-mini-cart__checkout">Checkout securely</Link>
               </p>
             </>
           )}

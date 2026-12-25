@@ -2,8 +2,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ShopRoute from "@/components/shop/ShopRoute";
+import { pageMetadata } from "@/lib/wpPageTitle";
 
-export const metadata: Metadata = { title: "Shop" };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("shop");
 
 async function Inner({ params, searchParams }: PageProps<"/shop/page/[n]">) {
   const { n } = await params;

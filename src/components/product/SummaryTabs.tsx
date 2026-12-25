@@ -1,19 +1,36 @@
 // src/components/product/SummaryTabs.tsx
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { optimizeHtmlImages } from "@/lib/htmlImages";
+import { useEffect, useState } from "react";
+import type { Reviews } from "@/lib/wpReviews";
+import type { ProductAttribute } from "@/types/shop";
+import ReviewForm from "./ReviewForm";
 
-type Props = { description: string; reviewCount: number; productName: string };
+type Props = { description: string; attributes: ProductAttribute[]; reviews: Reviews; productId: number; productName: string };
+type Tab = "description" | "additional" | "reviews";
 
-// "Description" / "Reviews" tabs at the top of the product summary
-export default function SummaryTabs({ description, reviewCount, productName }: Props) {
-  const [tab, setTab] = useState<"description" | "reviews">("description");
+// Pages that exist here: brands and colours (ATTR_ROUTES in lib/wpAttrTerms.ts has the same colour address)
+const termHref = (taxonomy: string, slug: string) => (!slug ? null : taxonomy === "pa_brand" ? `/brand/${slug}/` : taxonomy === "pa_color" ? `/color/${slug}/` : null);
+
+// "Description" / "Additional information" / "Reviews" tabs at the top of the product summary.
+// Additional information = the product's visible attributes (Color, Brand ...), like the WP product page; no attributes = no tab.
+export default function SummaryTabs({ description, attributes, reviews, productId, productName }: Props) {
+  const [tab, setTab] = useState<Tab>("description");
+  useEffect(() => {
+    const open = () => setTab("reviews");
+    window.addEventListener("kg-open-reviews", open);
+    return () => window.removeEventListener("kg-open-reviews", open);
+  }, []);
+  const tabs: Tab[] = attributes.length ? ["description", "additional", "reviews"] : ["description", "reviews"];
+  const label = (t: Tab) => (t === "description" ? "Description" : t === "additional" ? "Additional information" : `Reviews (${reviews.count})`);
   return (
     <div className="kg-sp-summary-tabs">
       <div className="kg-sp-summary-tabs__nav" role="tablist" aria-label="Product summary tabs">
-        {(["description", "reviews"] as const).map((t) => (
+        {tabs.map((t) => (
           <button key={t} type="button" className={`kg-sp-summary-tabs__btn${tab === t ? " is-active" : ""}`} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
-            {t === "description" ? "Description" : `Reviews (${reviewCount})`}
+            {label(t)}
           </button>
         ))}
       </div>
@@ -22,28 +39,57 @@ export default function SummaryTabs({ description, reviewCount, productName }: P
           <div className="woocommerce-Tabs-panel woocommerce-Tabs-panel--description">
             <h2>Description</h2>
             {/* Trusted HTML from our own WordPress editor */}
-            <div dangerouslySetInnerHTML={{ __html: description }} />
+            <div dangerouslySetInnerHTML={{ __html: optimizeHtmlImages(description) }} />
           </div>
         </div>
+        {attributes.length > 0 && (
+          <div className={`kg-sp-summary-tabs__panel${tab === "additional" ? " is-active" : ""}`} role="tabpanel" hidden={tab !== "additional"}>
+            <h2>Additional information</h2>
+            <table className="woocommerce-product-attributes shop_attributes" aria-label="Product Details">
+              <tbody>
+                {attributes.map((a) => (
+                  <tr key={a.taxonomy || a.name} className={`woocommerce-product-attributes-item woocommerce-product-attributes-item--attribute_${a.taxonomy}`}>
+                    <th className="woocommerce-product-attributes-item__label" scope="row">{a.name}</th>
+                    <td className="woocommerce-product-attributes-item__value">
+                      <p>
+                        {a.terms.map((t, i) => (
+                          <span key={t.slug || t.name}>
+                            {i > 0 && ", "}
+                            {/* same links as WP: brand -> /brand/<slug>/, colour -> /color/<slug>/; an attribute without a page is plain text */}
+                            {termHref(a.taxonomy, t.slug) ? <Link href={termHref(a.taxonomy, t.slug)!}>{t.name}</Link> : t.name}
+                          </span>
+                        ))}
+                      </p>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         <div className={`kg-sp-summary-tabs__panel${tab === "reviews" ? " is-active" : ""}`} role="tabpanel" hidden={tab !== "reviews"}>
           <div id="reviews" className="woocommerce-Reviews">
             <div id="comments">
-              <h2 className="woocommerce-Reviews-title">Reviews</h2>
-              <p className="woocommerce-noreviews">There are no reviews yet.</p>
+              <h2 className="woocommerce-Reviews-title">{reviews.count ? `${reviews.count} review${reviews.count > 1 ? "s" : ""} for ${productName}` : "Reviews"}</h2>
+              {reviews.count === 0 ? (
+                <p className="woocommerce-noreviews">There are no reviews yet.</p>
+              ) : (
+                <ol className="commentlist">
+                  {reviews.items.map((r) => (
+                    <li key={r.id} className="review">
+                      <div className="comment_container">
+                        <div className="comment-text">
+                          <div className="star-rating" role="img" aria-label={`Rated ${r.rating} out of 5`}><span style={{ width: `${r.rating * 20}%` }}>Rated {r.rating} out of 5</span></div>
+                          <p className="meta"><strong className="woocommerce-review__author">{r.author}</strong> <span className="woocommerce-review__dash">&ndash;</span> <time className="woocommerce-review__published-date">{r.date}</time></p>
+                          <div className="description"><p>{r.content}</p></div>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
             </div>
-            <div id="review_form_wrapper">
-              <div id="review_form">
-                <div id="respond" className="comment-respond">
-                  <span id="reply-title" className="comment-reply-title" role="heading" aria-level={3}>Be the first to review “{productName}”</span>
-                  <form className="comment-form" onSubmit={(e) => e.preventDefault()}>
-                    <p className="comment-form-comment"><label htmlFor="comment">Your review&nbsp;<span className="required">*</span></label><textarea id="comment" name="comment" cols={45} rows={8} required /></p>
-                    <p className="comment-form-author"><label htmlFor="author">Name&nbsp;<span className="required">*</span></label><input id="author" name="author" type="text" size={30} required /></p>
-                    <p className="comment-form-email"><label htmlFor="email">Email&nbsp;<span className="required">*</span></label><input id="email" name="email" type="email" size={30} required /></p>
-                    <p className="form-submit"><input name="submit" type="submit" id="submit" className="submit" value="Submit" /></p>
-                  </form>
-                </div>
-              </div>
-            </div>
+            <ReviewForm productId={productId} productName={productName} hasReviews={reviews.count > 0} />
             <div className="clear" />
           </div>
         </div>

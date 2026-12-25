@@ -2,11 +2,19 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ProductPage from "@/components/product/ProductPage";
-import { getProduct } from "@/lib/wc";
+import { getProducts } from "@/lib/wc";
+import { getProductBundle } from "@/lib/wpProductView";
+
+// Top 40 best sellers are built at deploy time; every other product is built on its first visit, then cached.
+// Cache Components needs at least one param: if WP does not answer at build time we return a placeholder (-> 404 page).
+export async function generateStaticParams() {
+  const { items } = await getProducts({ orderby: "popularity", perPage: 40 });
+  return items.length ? items.map((p) => ({ slug: p.slug })) : [{ slug: "__placeholder__" }];
+}
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const p = await getProduct(slug);
+  const { product: p } = await getProductBundle(slug); // never throws: a failed read = default title
   return p ? { title: p.name } : {};
 }
 

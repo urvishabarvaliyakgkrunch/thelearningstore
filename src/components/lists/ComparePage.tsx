@@ -2,11 +2,12 @@
 "use client";
 
 import Image from "next/image";
+import AddingLabel from "@/components/cart/AddingLabel";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useList, useListProducts } from "@/hooks/useList";
 import { euro } from "@/lib/html";
-import { wpImage } from "@/lib/wpUrl";
+import { wpImageOr } from "@/lib/wpUrl";
 import { addToCart } from "@/store/cartStore";
 import { compareStore } from "@/store/listStore";
 import type { ListProduct } from "@/types/lists";
@@ -30,6 +31,7 @@ function Row({ field, label, products, cell }: { field: string; label: ReactNode
 
 function Atc({ p }: { p: ListProduct }) {
   const [qty, setQty] = useState(1);
+  if (p.inStock && p.variable) return <Link className="button kg-atc__button" href={p.path}>Select options</Link>;
   if (!p.inStock) return <span className="button kg-atc__button kg-atc__button--oos" aria-disabled="true">Out of Stock</span>;
   return (
     <p className="product woocommerce add_to_cart_inline">
@@ -37,7 +39,7 @@ function Atc({ p }: { p: ListProduct }) {
         <span className="kg-atc__qty quantity">
           <input type="number" className="kg-atc__qty-input" value={qty} min={1} max={p.maxQty} step={1} inputMode="numeric" aria-label="Quantity" onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} />
         </span>
-        <button type="button" className="button kg-atc__button kg-atc__add" onClick={() => addToCart(p.id, qty)}>Add to cart</button>
+        <button type="button" className="button kg-atc__button kg-atc__add" onClick={() => addToCart(p.id, qty)}><AddingLabel addKey={p.id}>Add to cart</AddingLabel></button>
       </span>
     </p>
   );
@@ -48,7 +50,8 @@ export default function ComparePage() {
   const ids = useList(compareStore);
   const { products, loading } = useListProducts(ids);
 
-  if (ids.length === 0) return <div id="addonify-compare-products-comparison-table-on-page"><p>No products added for comparison.</p></div>;
+  // WP: none or a single product is not a comparison
+  if (ids.length < 2) return <div id="addonify-compare-products-comparison-table-on-page"><div className="kg-compare-info" role="status">More than one products required for comparison.</div></div>;
   if (loading && products.length === 0) return <div role="status" aria-label="Loading comparison" style={{ minHeight: 300 }} />;
 
   const dash = (v: string) => v || "-";
@@ -63,7 +66,7 @@ export default function ComparePage() {
             )} />
             <Row field="title" label="Title" products={products} cell={(p) => <Link className="product-title-link" href={p.path}>{p.name}</Link>} />
             <Row field="image" label="Image" products={products} cell={(p) => (
-              <Link href={p.path}>{p.image && <Image src={wpImage(p.image)} alt={p.name} width={150} height={150} sizes="150px" />}</Link>
+              <Link href={p.path}><Image src={wpImageOr(p.image)} alt={p.name} width={150} height={150} sizes="150px" /></Link>
             )} />
             <Row field="price" label="Price" products={products} cell={(p) => <span className="price"><span className="woocommerce-Price-amount amount">{euro(p.price)}</span></span>} />
             <Row field="description" label="Description" products={products} cell={(p) => dash(p.description)} />

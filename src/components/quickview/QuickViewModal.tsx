@@ -1,14 +1,17 @@
 // src/components/quickview/QuickViewModal.tsx
 "use client";
 
+import { optimizeHtmlImages } from "@/lib/htmlImages";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import CompareButton from "@/components/lists/CompareButton";
+import VariationPicker from "@/components/product/VariationPicker";
 import WishlistButton from "@/components/lists/WishlistButton";
-import { euro, exTax } from "@/lib/html";
-import { wpImage } from "@/lib/wpUrl";
-import { addToCart } from "@/store/cartStore";
+import { useVariations } from "@/hooks/useVariations";
+import { euro, exTax, salePercent } from "@/lib/html";
+import { wpImageOr } from "@/lib/wpUrl";
+import { addToCart, getState } from "@/store/cartStore";
 import { closeQuickView, getCurrent, getServerCurrent, subscribe } from "@/store/quickViewStore";
 import type { QuickViewData } from "@/types/shop";
 
@@ -20,18 +23,22 @@ const Chevron = ({ up }: { up?: boolean }) => (
 
 function Content({ p }: { p: QuickViewData }) {
   const [qty, setQty] = useState(1);
+  const max = p.maxQty ?? 9999; // stock for only 1: no quantity box (like WooCommerce)
+  const [added, setAdded] = useState(false);
   const [more, setMore] = useState(false);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const { rows } = useVariations(p.id, !!p.variable);
+  const sale = salePercent({ onSale: !!p.onSale, price: p.price, regularPrice: p.regularPrice ?? 0 });
   return (
     <section id="adfy-quick-view-modal-content" className="adfy-quick-view-modal-content" data-content_layout="default">
       <div className="woocommerce single-product">
-        <div id={`product-${p.id}`} className={`product kg-qv-product type-product ${p.inStock ? "instock" : "outofstock"} product-type-simple`}>
+        <div id={`product-${p.id}`} className={`product kg-qv-product type-product ${p.inStock ? "instock" : "outofstock"} product-type-${p.variable ? "variable" : "simple"}`}>
           <div className="kg-qv-top">
             <div className="woocommerce-product-gallery woocommerce-product-gallery--with-images woocommerce-product-gallery--columns-4 images" style={{ opacity: 1 }}>
+              {sale && <span className="onsale kg-qv-onsale">{sale}</span>}
               <div className="woocommerce-product-gallery__wrapper">
                 <div className="woocommerce-product-gallery__image" style={{ position: "relative", overflow: "hidden" }}>
-                  {p.image && (
-                    <Image className="wp-post-image" src={wpImage(p.image)} alt={p.name} width={600} height={600} sizes="320px" priority />
-                  )}
+                  <Image className="wp-post-image" src={wpImageOr(p.image)} alt={p.name} width={600} height={600} sizes="320px" priority />
                 </div>
               </div>
             </div>
@@ -39,7 +46,7 @@ function Content({ p }: { p: QuickViewData }) {
               <div className="summary-content">
                 <h1 className="product_title entry-title">{p.name}</h1>
                 {/* Trusted HTML from our own WordPress editor */}
-                <div className={`woocommerce-product-details__short-description${more ? "" : " kg-qv-desc--collapsed"}`} dangerouslySetInnerHTML={{ __html: p.description }} />
+                <div className={`woocommerce-product-details__short-description${more ? "" : " kg-qv-desc--collapsed"}`} dangerouslySetInnerHTML={{ __html: optimizeHtmlImages(p.description) }} />
                 {p.description && (
                   <span className="kg-qv-show-more" role="button" tabIndex={0} onClick={() => setMore((v) => !v)}>{more ? "Show Less" : "Show More"}</span>
                 )}
@@ -47,27 +54,40 @@ function Content({ p }: { p: QuickViewData }) {
                   <span className="kg-qv-stock__icon" aria-hidden="true" />
                   <span className="kg-qv-stock__label">{p.inStock ? "IN STOCK" : "OUT OF STOCK"}</span>
                 </div>
-                <p className="price"><span className="woocommerce-Price-amount amount"><bdi>{euro(p.price)}</bdi></span></p>
-                <div className="kg-qv-ex-tax">
-                  <span className="kg-qv-ex-tax__label">Ex Tax:</span> <span className="kg-qv-ex-tax__value"><span className="woocommerce-Price-amount amount">{exTax(p.price)}</span></span>
-                </div>
+                <p className="price">
+                  {sale ? (
+                    <>
+                      <del><span className="woocommerce-Price-amount amount"><bdi>{euro(p.regularPrice ?? 0)}</bdi></span></del>
+                      <ins><span className="woocommerce-Price-amount amount"><bdi>{euro(p.price)}</bdi></span></ins>
+                    </>
+                  ) : (
+                    <span className="woocommerce-Price-amount amount"><bdi>{euro(p.price)}</bdi></span>
+                  )}
+                </p>
+                {exTax(p.exTax) && (
+                  <div className="kg-qv-ex-tax">
+                    <span className="kg-qv-ex-tax__label">Ex Tax:</span> <span className="kg-qv-ex-tax__value"><span className="woocommerce-Price-amount amount">{exTax(p.exTax)}</span></span>
+                  </div>
+                )}
               </div>
+              {p.variable && (rows ? <VariationPicker rows={rows} inStock={p.inStock} cartSlot={slot} /> : <div role="status" aria-label="Loading options" style={{ minHeight: 120 }} />)}
             </div>
           </div>
           <div className="kg-qv-footer">
-            <form className="cart kg-qv-simple-cart" onSubmit={(e) => { e.preventDefault(); addToCart(p.id, qty); closeQuickView(); }}>
-              <div className="quantity">
-                <input type="number" className="input-text qty text" name="quantity" value={qty} min={1} step={1} aria-label="Quantity" onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} />
+            {p.variable && <div ref={setSlot} className="kg-qv-var-slot" />}
+            {!p.variable && <form className="cart kg-qv-simple-cart" onSubmit={async (e) => { e.preventDefault(); await addToCart(p.id, Math.min(qty, max)); /* like WP: the quick view stays open, the button shows a tick for a moment */ if (!getState().error) { setAdded(true); setTimeout(() => setAdded(false), 2500); } }}>
+              {max > 1 && <div className="quantity">
+                <input type="number" className="input-text qty text" name="quantity" value={qty} min={1} step={1} aria-label="Quantity" onChange={(e) => setQty(Math.min(max, Math.max(1, Number(e.target.value) || 1)))} />
                 <div className="kg-qty-nav">
-                  <button type="button" className="kg-qty-nav__btn kg-qty-nav__btn--up" aria-label="Increase quantity" onClick={() => setQty((q) => q + 1)}><Chevron up /></button>
+                  <button type="button" className="kg-qty-nav__btn kg-qty-nav__btn--up" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(max, q + 1))}><Chevron up /></button>
                   <button type="button" className="kg-qty-nav__btn kg-qty-nav__btn--down" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))}><Chevron /></button>
                 </div>
-              </div>
-              {p.inStock && <button type="submit" className="button single_add_to_cart_button alt">Add to cart</button>}
-            </form>
+              </div>}
+              {p.inStock && <button type="submit" className="button single_add_to_cart_button alt">Add to cart{added && <svg className="kg-qv-added-tick" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>}</button>}
+            </form>}
             <div className="kg-qv-actions">
               <div className="kg-qv-actions__wishlist">
-                <WishlistButton productId={p.id} />
+                <WishlistButton productId={p.id} name={p.name} image={p.image} />
               </div>
               <div className="kg-qv-actions__compare">
                 <CompareButton productId={p.id} className="button addonify-cp-button addonify-cp-shortcode-button icon-position-left" />

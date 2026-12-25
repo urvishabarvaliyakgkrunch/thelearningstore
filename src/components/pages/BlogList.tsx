@@ -1,13 +1,13 @@
 // src/components/pages/BlogList.tsx
 import Image from "next/image";
 import Link from "next/link";
-import posts from "@/data/posts.json";
-import { wpImage } from "@/lib/wpUrl";
+import { getBlogList } from "@/lib/wpBlog";
+import { wpImageOr } from "@/lib/wpUrl";
 import PageFrame from "./PageFrame";
+import ViewCount from "./ViewCount";
 
-const TITLE = "Craft Ideas & Latest Product News From The Learning Store";
-
-export default function BlogList() {
+export default async function BlogList() {
+  const { posts, title: TITLE } = await getBlogList(); // posts + page title: one WP call
   return (
     <PageFrame
       prefix="tls-blog"
@@ -30,14 +30,14 @@ export default function BlogList() {
                 <div className="tls-blog__image">
                   <Link href={href}>
                     <span className="tls-blog__date">{p.day} <em>{p.month}</em></span>
-                    <Image src={wpImage(p.image)} alt={p.title} width={300} height={225} sizes="300px" />
+                    <Image src={wpImageOr(p.image)} alt={p.title} width={300} height={225} sizes="300px" />
                   </Link>
                 </div>
                 <div className="tls-blog__caption">
                   <div className="tls-blog__stats">
                     <span className="tls-blog__author">{p.author}</span>
-                    <span className="tls-blog__comment">0</span>
-                    <span className="tls-blog__view">{p.views}</span>
+                    <span className="tls-blog__comment">{p.comments ?? 0}</span>
+                    <ViewCount slug={p.slug} className="tls-blog__view" />
                   </div>
                   <div className="tls-blog__name"><Link href={href}>{p.title}</Link></div>
                   <div className="tls-blog__description">{p.excerpt}</div>

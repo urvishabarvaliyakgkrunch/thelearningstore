@@ -5,8 +5,12 @@ import { wpFetch } from "@/lib/wpFetch";
 
 const ENDPOINT = `${process.env.WP_URL ?? ""}/graphql`;
 
-export async function wpQuery<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
+// Dev log name = the first field of the query, e.g. "graphql:globalHeaderFooter"
+const nameOf = (query: string) => `graphql:${/\{\s*(?:\w+\s*:\s*)?(\w+)/.exec(query)?.[1] ?? "query"}`;
+
+export async function wpQuery<T>(query: string, variables?: Record<string, unknown>, label?: string): Promise<T> {
   const res = await wpFetch(ENDPOINT, {
+    label: label ? `graphql:${label}` : nameOf(query),
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables }),

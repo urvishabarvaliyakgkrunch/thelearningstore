@@ -199,6 +199,13 @@
 	background: #005fa3 !important;
 }
 
+/* Nothing to update yet (like WP: faded until a quantity is changed) */
+.woocommerce-cart button[name="update_cart"]:disabled {
+	opacity: .5;
+	cursor: not-allowed;
+	background: #0074c8 !important;
+}
+
 /* When update sits in .actions (default Woo), keep icon look + left align */
 .woocommerce-cart .shop_table .actions {
 	padding: 14px !important;
@@ -222,7 +229,7 @@
 	width: 40px;
 	height: 40px;
 	min-width: 40px;
-	margin: 0 0 0 0;
+	margin: 0 0 0 4px;
 	padding: 0;
 	border: 0;
 	border-radius: 3px;
@@ -888,7 +895,7 @@
 }
 
 /* Gift Certificate form (at top, beside coupon — full width) */
-.woocommerce-checkout .kg-gv-form {
+.kg-gv-form {
 	display: flex !important;
 	flex-wrap: nowrap !important;
 	align-items: stretch !important;
@@ -902,7 +909,7 @@
 	clear: both;
 }
 
-.woocommerce-checkout .kg-gv-form .kg-gv-field,
+.kg-gv-form .kg-gv-field,
 .woocommerce-checkout .kg-gv-field {
 	display: flex !important;
 	flex: 1 1 auto !important;
@@ -914,7 +921,7 @@
 	min-width: 0;
 }
 
-.woocommerce-checkout .kg-gv-form input[type="text"],
+.kg-gv-form input[type="text"],
 .woocommerce-checkout .kg-gv-field input[type="text"] {
 	margin: 0 !important;
 	border: 1px solid #ddd !important;
@@ -928,13 +935,13 @@
 	width: 0 !important;
 }
 
-.woocommerce-checkout .kg-gv-form input[type="text"]:focus,
+.kg-gv-form input[type="text"]:focus,
 .woocommerce-checkout .kg-gv-field input[type="text"]:focus {
 	outline: none;
 	border: 1px solid #1375bc !important;
 }
 
-.woocommerce-checkout .kg-gv-form button,
+.kg-gv-form button,
 .woocommerce-checkout .kg-gv-field button {
 	height: auto !important;
 	margin: 0 !important;
@@ -948,7 +955,7 @@
 	text-transform: uppercase !important;
 }
 
-.woocommerce-checkout .kg-gv-form button:hover,
+.kg-gv-form button:hover,
 .woocommerce-checkout .kg-gv-field button:hover {
 	background: #ffa616 !important;
 }
@@ -1293,7 +1300,7 @@
 	accent-color: #1375bc;
 }
 
-.woocommerce-checkout #payment .payment_box {
+.woocommerce-checkout #payment div.payment_box {
 	background: #f9f9f9;
 	border: 1px solid #e5e5e5;
 	padding: 12px 16px;
@@ -1304,7 +1311,7 @@
 	border-radius: 0;
 }
 
-.woocommerce-checkout #payment .payment_box::before {
+.woocommerce-checkout #payment div.payment_box::before {
 	display: none;
 }
 
@@ -1416,29 +1423,29 @@
 		border-radius: 3px !important;
 	}
 
-	.woocommerce-checkout .kg-gv-form {
+	.kg-gv-form {
 		flex-wrap: wrap !important;
 	}
 
-	.woocommerce-checkout .kg-gv-form>h3 {
+	.kg-gv-form>h3 {
 		width: 100%;
 		border-radius: 3px 3px 0 0;
 	}
 
-	.woocommerce-checkout .kg-gv-form .kg-gv-field,
+	.kg-gv-form .kg-gv-field,
 	.woocommerce-checkout .kg-gv-field {
 		flex-wrap: wrap !important;
 		width: 100%;
 	}
 
-	.woocommerce-checkout .kg-gv-form input[type="text"],
+	.kg-gv-form input[type="text"],
 	.woocommerce-checkout .kg-gv-field input[type="text"] {
 		border: 1px solid #ddd !important;
 		border-radius: 0 !important;
 		width: 100% !important;
 	}
 
-	.woocommerce-checkout .kg-gv-form button,
+	.kg-gv-form button,
 	.woocommerce-checkout .kg-gv-field button {
 		width: 100% !important;
 		border-radius: 0 0 3px 3px !important;
@@ -1813,3 +1820,250 @@ body.addonify-compare-dock-is-visible #addonify-compare-products-table-wrapper .
 	}
 }
 
+
+/* Field error under a checkout / account input */
+.tls-field-error { display: block; margin-top: 4px; color: #b81c23; font-size: 13px; }
+.woocommerce-checkout .form-row.woocommerce-invalid input.input-text,
+.woocommerce-checkout .form-row.woocommerce-invalid select { border-color: #b81c23; }
+#place_order[disabled] { opacity: 0.6; cursor: progress; }
+
+/* Gift voucher box (copied from the KG Gift Vouchers plugin css) */
+.kg-gv-form {
+	margin: 1.5em 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+
+.kg-gv-form h3 {
+	margin: 0 0 0.75em;
+	font-size: 1.05em;
+}
+
+.kg-gv-field {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: nowrap;
+	gap: 0;
+	align-items: stretch;
+	width: 100%;
+}
+
+.kg-gv-field input[type="text"] {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: 100%;
+}
+
+.kg-gv-field .button {
+	flex: 0 0 auto;
+	white-space: nowrap;
+}
+
+.kg-gv-form {
+	margin-bottom: 2em;
+}
+
+@media (max-width: 600px) {
+	.kg-gv-field {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.kg-gv-field input[type="text"] {
+		border-right-width: 1px;
+		border-radius: 3px;
+		margin-bottom: 8px;
+	}
+
+	.kg-gv-field .button {
+		width: 100%;
+		border-radius: 3px;
+	}
+}
+
+/* Cart totals: "Change address" mini form (shipping calculator) */
+.woocommerce-cart .cart_totals .shipping-calculator-form {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 10px;
+}
+.woocommerce-cart .cart_totals .shipping-calculator-form select,
+.woocommerce-cart .cart_totals .shipping-calculator-form input[type="text"] {
+	width: 100%;
+	min-height: 36px;
+	padding: 5px 8px;
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	font-size: 14px;
+	box-sizing: border-box;
+}
+.woocommerce-cart .cart_totals .shipping-calculator-form .button {
+	align-self: flex-end;
+	padding: 8px 16px;
+	border: 0;
+	border-radius: 3px;
+	background: rgba(19, 117, 188, 1);
+	color: #fff;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+/* Change address selects: own arrow, text left, no overlap with the arrow */
+.woocommerce-cart .cart_totals .shipping-calculator-form select {
+	-webkit-appearance: none !important;
+	-moz-appearance: none !important;
+	appearance: none !important;
+	padding: 5px 34px 5px 10px !important;
+	text-align: left !important;
+	text-align-last: left;
+	cursor: pointer;
+	background-color: #fff !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23666' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: right 12px center !important;
+	background-size: 12px 12px !important;
+}
+
+/* Wrong coupon: message right of the button, like WP */
+.woocommerce-cart .coupon .kg-coupon-error {
+	align-self: center;
+	margin-left: 8px;
+	font-size: 16px;
+	color: #333;
+}
+
+/* Searchable select (Select2 look) for the cart "Change address" form */
+.kg-ss { position: relative; width: 100%; }
+.kg-ss__btn {
+	position: relative;
+	display: block;
+	width: 100%;
+	min-height: 36px;
+	padding: 5px 34px 5px 10px;
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23666' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 12px;
+	font-size: 14px;
+	color: #333;
+	text-align: left;
+	cursor: pointer;
+	box-sizing: border-box;
+}
+.kg-ss.is-open .kg-ss__btn { border-color: #1375bc; }
+.kg-ss__ph { color: #888; }
+.kg-ss__drop {
+	position: absolute;
+	z-index: 50;
+	top: 100%;
+	left: 0;
+	right: 0;
+	margin-top: 2px;
+	background: #fff;
+	border: 1px solid #1375bc;
+	border-radius: 3px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+}
+.kg-ss__search {
+	display: block;
+	width: calc(100% - 12px);
+	margin: 6px;
+	padding: 6px 8px;
+	border: 1px solid #ccc;
+	border-radius: 3px;
+	font-size: 14px;
+	box-sizing: border-box;
+}
+.kg-ss__list { max-height: 220px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.kg-ss__opt, .kg-ss__none { padding: 6px 10px; font-size: 14px; text-align: left; color: #333; cursor: pointer; }
+.kg-ss__none { color: #888; cursor: default; }
+.kg-ss__opt.is-sel { background: #eee; }
+.kg-ss__opt.is-hi { background: #1375bc; color: #fff; }
+.woocommerce-cart .cart_totals .kg-ss__btn:hover,
+.woocommerce-cart .cart_totals .kg-ss__btn:focus,
+.woocommerce-cart .cart_totals .kg-ss__btn:active {
+	background-color: #fff !important;
+	color: #333 !important;
+	border-color: #1375bc !important;
+	outline: 0;
+	box-shadow: none;
+}
+
+/* ---- Checkout: WP details (incl. tax notes, coupon messages, remove link) ---- */
+.woocommerce-checkout table.shop_table small.includes_tax {
+	font-size: 10px;
+	font-weight: 400;
+	color: #696973;
+}
+.woocommerce-checkout table.shop_table .order-total td small.includes_tax {
+	margin-left: 2px;
+}
+.woocommerce-checkout table.shop_table .woocommerce-shipping-methods li label small.includes_tax {
+	display: block;
+	margin-left: 0;
+}
+.woocommerce-checkout table.shop_table .woocommerce-remove-coupon {
+	color: #e02b20;
+	font-weight: 700;
+	text-decoration: underline;
+}
+.woocommerce-checkout .woocommerce-form-coupon-toggle .woocommerce-info {
+	display: flex;
+	align-items: center;
+}
+.woocommerce-checkout .woocommerce-message,
+.woocommerce-checkout .kg-gv-error {
+	margin: 0 0 10px;
+}
+.woocommerce-checkout .woocommerce-privacy-policy-text a {
+	color: #ffa616;
+	text-decoration: underline;
+}
+.woocommerce.woocommerce-checkout form .form-row label abbr.required {
+	visibility: visible;
+	color: #1375bc;
+	font-weight: 700;
+	text-decoration: none;
+}
+.woocommerce.woocommerce-checkout form .form-row label .optional {
+	color: #1375bc;
+	font-weight: 500;
+}
+.woocommerce.woocommerce-checkout form.checkout .woocommerce-additional-fields {
+	margin-top: 18px !important;
+}
+.woocommerce.woocommerce-checkout form.checkout .woocommerce-shipping-fields {
+	display: flow-root;
+}
+.woocommerce.woocommerce-checkout form.checkout h3#ship-to-different-address {
+	float: none;
+	clear: both;
+}
+
+/* Checkout: searchable country / county (SearchSelect) looks like the other fields */
+.woocommerce-checkout .form-row .kg-ss__btn {
+	height: 42px;
+	min-height: 42px;
+	padding: 0 34px 0 14px;
+	border: 1px solid #ddd;
+	border-radius: 5px;
+	background-color: #fff;
+	color: #555;
+	font-size: 14px;
+	text-transform: none;
+	box-shadow: none;
+}
+.woocommerce-checkout .form-row .kg-ss__btn:hover,
+.woocommerce-checkout .form-row .kg-ss__btn:focus { background-color: #fff; color: #555; }
+.woocommerce-checkout .form-row .kg-ss.is-open .kg-ss__btn { border-color: #1375bc; }
+.woocommerce-checkout .form-row .kg-ss { z-index: 20; }
+.woocommerce-checkout .form-row .kg-ss__search {
+	width: 100%;
+	height: 34px;
+	padding: 4px 10px;
+	border: 1px solid #ccc;
+	border-radius: 3px;
+	box-sizing: border-box;
+}

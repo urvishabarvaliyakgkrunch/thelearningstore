@@ -7,10 +7,15 @@
 //    Needed inside "use cache": Next gives a cache fill 50 s while it renders a page, a slower call fails the build.
 //  - "bad request" memory: a public GET answered 400/401/403/404/405/410 is remembered 10 min (see below)
 // Inside "use cache" no promise of another request may be awaited, so every waiter polls with its OWN timer.
+import { hideWpResponse } from "@/lib/hideWp";
+import { logWpCall } from "@/lib/wpLog";
 
 const MAX_TRIES = 5;
 const RETRY_READ_STATUS = new Set([500, 502, 504]);
 const MAX_PARALLEL = 3;
+// Connection-level failures worth asking again (reads only)
+const RETRY_NETWORK_CODES = new Set(["UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "ECONNRESET", "ETIMEDOUT", "ECONNREFUSED", "EAI_AGAIN"]);
+const MAX_NETWORK_TRIES = 3;
 const BLOCK_PAUSE_MS = 30_000;
 // Off only in `next dev`: its hang check reports a "use cache" call waiting on a slot held by another request as a deadlock
 const LIMIT_PARALLEL = process.env.NODE_ENV !== "development";
@@ -113,11 +118,13 @@ export function forgetBadAnswers(match?: string): void {
 
 // timeoutMs: time allowed for the request itself, counted from when it is SENT (a caller's AbortSignal.timeout would
 // already run out while the call waits for a slot). deadlineMs: time allowed for everything, waiting included.
-export type WpFetchInit = RequestInit & { timeoutMs?: number; deadlineMs?: number };
+// label: name of the call in the dev log (lib/wpLog.ts)
+// keepOrigin: leave WP links as they are (only for links the visitor must open on WP, e.g. file downloads)
+export type WpFetchInit = RequestInit & { timeoutMs?: number; deadlineMs?: number; label?: string; keepOrigin?: boolean };
 
 function sendInit(init: WpFetchInit | undefined, deadline: number): RequestInit | undefined {
   if (!init) return init;
-  const { timeoutMs, deadlineMs, ...rest } = init;
+  const { timeoutMs, deadlineMs, label: _label, keepOrigin: _keep, ...rest } = init; // eslint-disable-line @typescript-eslint/no-unused-vars
   const left = deadline - Date.now();
   if (deadlineMs && left <= 0) throw new WpDeadlineError();
   const limit = Math.min(timeoutMs || Infinity, deadlineMs ? left : Infinity);
@@ -126,7 +133,13 @@ function sendInit(init: WpFetchInit | undefined, deadline: number): RequestInit 
   return { ...rest, signal: rest.signal ? AbortSignal.any([rest.signal, timeout]) : timeout };
 }
 
+// Every answer has the WP address removed (hideWp.ts): cached data and pages never carry it to the browser
 export async function wpFetch(url: string, init?: WpFetchInit): Promise<Response> {
+  const res = await wpFetchRaw(url, init);
+  return init?.keepOrigin ? res : hideWpResponse(res);
+}
+
+async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
   const publicGet = isPublicGet(init);
   const method = (init?.method ?? "GET").toUpperCase();
   const isRead = method === "GET" || method === "HEAD";
@@ -138,17 +151,33 @@ export async function wpFetch(url: string, init?: WpFetchInit): Promise<Response
   for (let attempt = 1; ; attempt++) {
     await acquire(deadline);
     let res: Response;
+    let networkPause = 0;
     try {
+      const started = Date.now();
       res = await fetch(url, sendInit(init, deadline));
+      logWpCall(url, init?.label, res.status, started);
       // Set the cooldown before releasing the slot, including on the last try
       if (res.status === 429 && LIMIT_PARALLEL) blocked(res);
     } catch (err) {
       // Network/TLS failures arrive as a bare "fetch failed" with no URL: say which call it was
-      const cause = (err as { cause?: { code?: string } })?.cause;
-      console.error(`[wpFetch] FAILED ${url} - ${cause?.code ?? (err as Error)?.message ?? err}`);
-      throw err;
+      const code = (err as { cause?: { code?: string } })?.cause?.code;
+      // A busy / slow staging host often drops the connection once: a READ is asked again (never a POST, never a caller's own timeout)
+      const pause = Math.min(1000 * 2 ** (attempt - 1), 8000) + Math.random() * 500;
+      if (isRead && code && RETRY_NETWORK_CODES.has(code) && attempt < MAX_NETWORK_TRIES && Date.now() + pause <= deadline) {
+        console.warn(`[wpFetch] retry ${attempt}/${MAX_NETWORK_TRIES - 1} ${url} - ${code}`);
+        networkPause = pause;
+      } else {
+        // warn, not error: every caller catches this and shows its empty fallback (a red dev overlay would only alarm)
+        console.warn(`[wpFetch] FAILED ${url} - ${code ?? (err as Error)?.message ?? err}`);
+        throw err;
+      }
+      res = undefined as unknown as Response;
     } finally {
       release();
+    }
+    if (networkPause) {
+      await wait(networkPause);
+      continue;
     }
     // A POST (cart, order) must never be sent twice: only reads retry on 5xx
     const retry = res.status === 429 || res.status === 503 || (isRead && RETRY_READ_STATUS.has(res.status));

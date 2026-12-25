@@ -5,7 +5,7 @@ import CompareButton from "@/components/lists/CompareButton";
 import WishlistButton from "@/components/lists/WishlistButton";
 import QuickViewButton from "@/components/quickview/QuickViewButton";
 import AddToCartButton from "@/components/cart/AddToCartButton";
-import { wpImage } from "@/lib/wpUrl";
+import { wpImageOr } from "@/lib/wpUrl";
 import type { ProductCardData } from "@/types/home";
 
 const QuickViewIcon = () => (
@@ -30,6 +30,7 @@ export default function ProductCard({ p, showNew }: { p: ProductCardData; showNe
   const cart = p.inStock ? (
     <AddToCartButton
       productId={p.id}
+      options={p.variable ? { id: p.id, name: p.name, path: p.href, image: p.fullImage ?? p.image, price: p.priceMinor ?? 0, exTax: p.exTaxMinor, inStock: p.inStock, description: p.description ?? "", variable: true } : undefined}
       className="tls-product-card__cart add_to_cart_button ajax_add_to_cart"
       ariaLabel={`Add “${p.name}” to your cart`}
       label={showNew ? <><CartSmall /><span>Add to Cart</span></> : "Add to Cart"}
@@ -40,7 +41,7 @@ export default function ProductCard({ p, showNew }: { p: ProductCardData; showNe
   const actions = (
     <div className="tls-product-card__actions">
       <span className="tls-product-card__action" aria-label="Add to Wish List" data-tooltip="Add to Wish List">
-        <WishlistButton productId={p.id} />
+        <WishlistButton productId={p.id} name={p.name} image={p.image} />
       </span>
       <span className="tls-product-card__action" aria-label="Compare this Product" data-tooltip="Compare this Product">
         <CompareButton productId={p.id} className="button addonify-cp-button addonify-cp-shortcode-button" />
@@ -52,7 +53,7 @@ export default function ProductCard({ p, showNew }: { p: ProductCardData; showNe
     <article className="swiper-slide tls-product-card">
       <div className="tls-product-card__image">
         <span className="tls-product-card__quickview-wrap">
-          <QuickViewButton tooltip className="button adfy-quick-view-button addonify-qvm-button tls-product-card__quickview" data={{ id: p.id, name: p.name, path: p.href, image: p.fullImage ?? p.image, price: p.priceMinor ?? Math.round(Number(p.price.replace(/[^0-9.]/g, "")) * 100), inStock: p.inStock, description: p.description ?? "" }}>
+          <QuickViewButton tooltip className="button adfy-quick-view-button addonify-qvm-button tls-product-card__quickview" data={{ id: p.id, name: p.name, path: p.href, image: p.fullImage ?? p.image, price: p.priceMinor ?? Math.round(Number(p.price.replace(/[^0-9.]/g, "")) * 100), exTax: p.exTaxMinor, inStock: p.inStock, description: p.description ?? "", variable: p.variable }}>
             <span className="icon"><QuickViewIcon /></span>
           </QuickViewButton>
         </span>
@@ -61,7 +62,7 @@ export default function ProductCard({ p, showNew }: { p: ProductCardData; showNe
           <span className="tls-product-card__badges"><span className="tls-product-card__badge">New</span></span>
         )}
         <Link href={p.href}>
-          <Image src={wpImage(p.image)} alt={p.name} width={190} height={190} sizes="190px" />
+          <Image className="kg-thumb-crop" src={wpImageOr(p.fullImage || p.image)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 50vw, 300px" />
         </Link>
       </div>
       <div className="tls-product-card__body">

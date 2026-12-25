@@ -8,7 +8,8 @@ export type BlogPost = {
   heroImage: string;
   excerpt: string;
   author: string;
-  views: number;
+  views?: number; // from the TLS Headless view counter (plugin), hidden when the plugin is missing
+  comments?: number;
   category: [string, string] | never[];
   tags: { href: string; name: string }[];
   contentHtml: string;

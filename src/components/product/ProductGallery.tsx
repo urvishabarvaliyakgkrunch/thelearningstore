@@ -3,21 +3,24 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { wpImage } from "@/lib/wpUrl";
+import { PLACEHOLDER_IMAGE, wpImage } from "@/lib/wpUrl";
 import type { ProductImage } from "@/types/shop";
 
 // Main image + thumbnail strip (same class names as the Woo flexslider markup, so the theme CSS applies)
-export default function ProductGallery({ images, name }: { images: ProductImage[]; name: string }) {
+export default function ProductGallery({ images: all, name, inStock = true, sale = null }: { images: ProductImage[]; name: string; inStock?: boolean; sale?: string | null }) {
   const [i, setI] = useState(0);
-  const current = images[i];
-  if (!current) return <div className="woocommerce-product-gallery images" />;
+  // no image on the product: show the WooCommerce placeholder (single image, no thumbnails)
+  const images = all.length ? all : [{ src: PLACEHOLDER_IMAGE, thumbnail: PLACEHOLDER_IMAGE, alt: name }];
+  const current = images[i] ?? images[0];
   return (
     <div className="woocommerce-product-gallery woocommerce-product-gallery--with-images woocommerce-product-gallery--columns-4 images" style={{ opacity: 1 }}>
+      {sale && <span className="onsale kg-qv-onsale">{sale}</span>}
+      {!inStock &&<span className="kg-sp-oos-badge">Out of stock</span>}
       <div className="flex-viewport">
         <div className="woocommerce-product-gallery__wrapper">
           <div className="woocommerce-product-gallery__image flex-active-slide">
             <a href={wpImage(current.src)} onClick={(e) => e.preventDefault()}>
-              <Image className="wp-post-image" src={wpImage(current.src)} alt={current.alt || name} width={600} height={600} sizes="(max-width: 900px) 100vw, 520px" priority />
+              <Image className="wp-post-image" src={wpImage(current.src)} alt={current.alt || name} width={600} height={600} sizes="(max-width: 900px) 100vw, 660px" priority />
             </a>
           </div>
         </div>

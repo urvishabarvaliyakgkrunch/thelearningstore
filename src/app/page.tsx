@@ -3,25 +3,24 @@ import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
 import HomeCategories from "@/components/home/HomeCategories";
 import ProductSection from "@/components/home/ProductSection";
-import home from "@/data/home.json";
-import { getHomeCategories, getHomeHero } from "@/lib/wpContent";
-import type { HomeData } from "@/types/home";
+import { getHomeCategories } from "@/lib/wpCategoryMenu";
+import { getHomePage } from "@/lib/wpHomePage";
+import { getHomeProducts } from "@/lib/wpHome";
 
 export const metadata: Metadata = {
   title: "The Learning Store",
   description: "Educational supplies for teachers, crèches and parents.",
 };
 
-const data: HomeData = home;
-
+// WP calls (cold): home ACF 1 GraphQL + sliders 2 Store API; the category grid reuses the layout call
 export default async function Home() {
-  const [hero, categories] = await Promise.all([getHomeHero(), getHomeCategories()]);
+  const [home, categories, products] = await Promise.all([getHomePage(), getHomeCategories(), getHomeProducts()]);
   return (
     <main id="content" className="site-main tls-homepage">
-      <Hero hero={hero} />
+      <Hero hero={home.hero} />
       <HomeCategories categories={categories} />
-      <ProductSection variant="topsellers" title="TOP SELLERS" products={data.topSellers} />
-      <ProductSection variant="newproducts" title="New Products" products={data.newProducts} />
+      <ProductSection variant="topsellers" title={home.topSellersTitle} products={products.topSellers} />
+      <ProductSection variant="newproducts" title={home.newProductsTitle} products={products.newProducts} />
     </main>
   );
 }

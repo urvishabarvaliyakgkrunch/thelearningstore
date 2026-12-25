@@ -3,19 +3,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { euro } from "@/lib/html";
-import { wpImage } from "@/lib/wpUrl";
-import { removeFromCart, setQuantity } from "@/store/cartStore";
+import { wpImageOr } from "@/lib/wpUrl";
+import { removeFromCart } from "@/store/cartStore";
 import type { CartItem } from "@/types/cart";
 
-function QtyCell({ item }: { item: CartItem }) {
-  const [qty, setQty] = useState(item.quantity);
+export type QtyEdits = Record<string, string>;
+
+// Like WP: typing a new quantity only enables the Update button (CartPageClient); Update / Enter saves it
+function QtyCell({ item, edits, onEdit, onUpdate }: { item: CartItem; edits: QtyEdits; onEdit: (key: string, value: string) => void; onUpdate: () => void }) {
   return (
     <td className="product-quantity" data-title="Quantity">
       <div className="quantity">
         <label className="screen-reader-text" htmlFor={`qty-${item.key}`}>{item.name} quantity</label>
-        <input id={`qty-${item.key}`} type="number" className="input-text qty text" value={qty} min={0} max={item.max} step={1} inputMode="numeric" onChange={(e) => setQty(Number(e.target.value))} onBlur={() => qty !== item.quantity && setQuantity(item.key, qty)} />
+        <input id={`qty-${item.key}`} type="number" className="input-text qty text" value={edits[item.key] ?? String(item.quantity)} min={0} max={item.max} step={1} inputMode="numeric" onChange={(e) => onEdit(item.key, e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onUpdate(); } }} />
       </div>
       <a role="button" href="#remove" className="remove" aria-label={`Remove ${item.name} from cart`} onClick={(e) => { e.preventDefault(); removeFromCart(item.key); }}>&times;</a>
     </td>
@@ -23,7 +24,7 @@ function QtyCell({ item }: { item: CartItem }) {
 }
 
 // The items table (image, name, model, SKU, quantity, unit price, total)
-export default function CartTable({ items }: { items: CartItem[] }) {
+export default function CartTable({ items, edits, onEdit, onUpdate }: { items: CartItem[]; edits: QtyEdits; onEdit: (key: string, value: string) => void; onUpdate: () => void }) {
   return (
     <table className="shop_table shop_table_responsive cart woocommerce-cart-form__contents" cellSpacing={0}>
       <thead>
@@ -41,14 +42,14 @@ export default function CartTable({ items }: { items: CartItem[] }) {
         {items.map((i) => (
           <tr key={`${i.key}-${i.quantity}`} className="woocommerce-cart-form__cart-item cart_item">
             <td className="product-thumbnail">
-              <Link href={i.path}>{i.image && <Image src={wpImage(i.image)} alt={i.name} width={100} height={100} sizes="100px" />}</Link>
+              <Link href={i.path}><Image src={wpImageOr(i.image)} alt={i.name} width={100} height={100} sizes="100px" /></Link>
             </td>
             <td className="product-name" data-title="Product"><Link href={i.path}>{i.name}</Link></td>
             <td className="product-model" data-title="Model">{i.sku}</td>
             <td className="product-sku" data-title="SKU">{i.sku}</td>
-            <QtyCell item={i} />
+            <QtyCell item={i} edits={edits} onEdit={onEdit} onUpdate={onUpdate} />
             <td className="product-price" data-title="Price">{euro(i.price)}</td>
-            <td className="product-subtotal" data-title="Subtotal">{euro(i.lineTotal)}</td>
+            <td className="product-subtotal" data-title="Subtotal">{euro(i.lineTotal)} <small className="tax_label">(incl. tax)</small></td>
           </tr>
         ))}
       </tbody>

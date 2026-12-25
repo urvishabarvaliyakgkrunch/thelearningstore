@@ -38,3 +38,24 @@ export const productTag = (slug: string) => `product-${slug}`;
 
 // One category's product lists (/product-category/x/): /api/revalidate/?category=<id>
 export const categoryTag = (id: number | string) => `category-${id}`;
+
+// Home page product sliders (Top sellers / New products): /api/revalidate/?tag=home-products
+export const HOME_PRODUCTS_TAG = "home-products";
+
+// Brands: A-Z list (/brands/) = BRANDS_TAG, one brand's product lists = brandTag(id)
+export const BRANDS_TAG = "brands";
+export const brandTag = (id: number | string) => `brand-${id}`;
+
+// Product search results (/search/?s=...): one entry per search word
+export const SEARCH_TAG = "search";
+
+// Related / upsell product ids of one product are tagged with productTag(slug) (same as the product itself)
+
+// Checkout settings from WP (payment methods, delivery countries + counties): /api/revalidate/?tag=checkout
+export const CHECKOUT_TAG = "checkout";
+
+// Product reviews (list on the product page). One product's reviews also carry productTag(slug).
+export const REVIEWS_TAG = "reviews";
+
+// Blog view counts (all posts, /api/blog-views/ GET): cached 5 minutes; a new view (POST) is always live
+export const BLOG_VIEWS_TAG = "blog-views";

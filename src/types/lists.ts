@@ -9,6 +9,7 @@ export type ListProduct = {
   inStock: boolean;
   sku: string;
   maxQty: number;
+  variable: boolean; // needs a choice: link to the product page instead of adding
   description: string; // plain text
   weight: string;
   dimensions: string;

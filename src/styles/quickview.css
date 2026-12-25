@@ -860,3 +860,53 @@
 }
 
 
+
+/* Variable product: the Add To Cart button of the table sits in the footer (React portal) */
+#adfy-quick-view-modal-content .kg-qv-var-slot {
+	display: flex;
+	flex: 1 1 auto;
+}
+
+.kg-qv-var-note {
+	margin: 6px 0 0;
+	color: #c0392b;
+	font-size: 13px;
+}
+
+.kg-qv-var-table__name select {
+	display: block;
+	margin: 4px auto 0;
+	max-width: 100%;
+	font-size: 13px;
+}
+
+/* Quick view: a long description (Show More) scrolls inside the modal, the Add to cart bar stays at the bottom */
+#addonify-quick-view-modal #adfy-quick-view-model-inner {
+	flex: 1 1 auto;
+	min-height: 0;
+	max-height: 100%;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+#addonify-quick-view-modal .adfy-quick-view-modal-content .woocommerce.single-product,
+#adfy-quick-view-modal-content .kg-qv-product {
+	height: auto;
+	min-height: 100%;
+}
+/* ...without a visible scrollbar (still scrolls with wheel / touch / keys) */
+#addonify-quick-view-modal #adfy-quick-view-model-inner {
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+#addonify-quick-view-modal #adfy-quick-view-model-inner::-webkit-scrollbar {
+	display: none;
+	width: 0;
+	height: 0;
+}
+
+/* tick on the quick view Add to cart button after adding (like WP) */
+#adfy-quick-view-modal-content .kg-qv-footer form.cart .single_add_to_cart_button .kg-qv-added-tick {
+	margin-left: 8px;
+	flex: 0 0 auto;
+}

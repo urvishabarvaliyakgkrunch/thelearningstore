@@ -58,6 +58,10 @@ export default function HeaderBehavior() {
         else close();
       });
       on(document.getElementById("mmBackdrop") ?? catItem, "click", close);
+      // a category / sub-category link was clicked: the page changes, so the menu must close (it stays open while the mouse is on it otherwise)
+      on(mega, "click", (e) => {
+        if ((e.target as Element).closest("a[href]")) close();
+      });
       on(document, "keydown", (e) => (e as KeyboardEvent).key === "Escape" && close());
       for (const ev of ["mouseover", "click"]) {
         on(catItem, ev, (e) => {

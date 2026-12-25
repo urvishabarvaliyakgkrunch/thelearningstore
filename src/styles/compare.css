@@ -167,3 +167,30 @@ to{-webkit-transform:rotate(1turn);transform:rotate(1turn)}
 }
 
 /*# sourceMappingURL=public.css.map */
+
+/* Action row: qty box + Add to cart with a gap, wraps instead of overlapping the next column */
+#addonify-compare-products-table td[class*="add_to_cart_button"] { padding: 18px 14px !important; vertical-align: middle; }
+#addonify-compare-products-table td[class*="add_to_cart_button"] .add_to_cart_inline { margin: 0; }
+#addonify-compare-products-table td[class*="add_to_cart_button"] .kg-atc { display: flex; align-items: center; gap: 8px; flex-wrap: wrap !important; }
+#addonify-compare-products-table td[class*="add_to_cart_button"] .kg-atc__qty { flex: 0 0 auto; margin: 0; }
+#addonify-compare-products-table td[class*="add_to_cart_button"] .kg-atc__qty-input { width: 64px; height: 42px; margin: 0; box-sizing: border-box; text-align: center; }
+#addonify-compare-products-table td[class*="add_to_cart_button"] .kg-atc__button { margin: 0 !important; padding: 13px 18px !important; white-space: nowrap; }
+
+/* "More than one products required" box: same as WP (full blue border, light blue fill, no icon) */
+.kg-compare-info { border: 2px solid #1375bc; background: #d9ebfb; color: #1375bc; border-radius: 3px; padding: 18px 20px; font-size: 16px; line-height: 1.4; margin: 16px 0 24px; }
+
+/* none / one product: the box sits in the same 1400px container as the table (WP) */
+body:has(.kg-compare-info) .page-content { max-width: 1400px; margin: 0 auto 56px; padding: 0 20px; }
+body:has(.kg-compare-info) #addonify-compare-products-comparison-table-on-page { min-height: 280px; }
+body:has(.kg-compare-info) .site-main { max-width: 100% !important; }
+body:has(.kg-compare-info).woocommerce-page .site-main .page-header, body:has(.kg-compare-info) .woocommerce-page .site-main .page-header { max-width: 1360px !important; width: 1360px !important; margin: 34px auto 16px !important; padding: 0 !important; box-sizing: border-box; }
+body:has(.kg-compare-info) .page-header h1 { max-width: 1140px; margin: 0 !important; padding-left: 0 !important; }
+
+/* compare page: white background (the generic .woocommerce-page grey is not used in WP here) */
+body:has(#addonify-compare-products-comparison-table-on-page) .woocommerce-page { background: #fff; }
+
+/* Added to compare = disabled (Addonify look): no hand cursor, no hover colour change anywhere the button is used */
+button.addonify-cp-button.selected,button.addonify-cp-button:disabled{cursor:not-allowed !important;opacity:.6 !important}
+#adfy-quick-view-modal-content .kg-qv-actions .addonify-cp-button.selected:hover{background:var(--kg-qv-blue) !important}
+.tls-product-card__action:has(.addonify-cp-button.selected){cursor:not-allowed}
+.tls-product-card__action .addonify-cp-button.selected:hover .addonify-cp-icon{color:inherit}

@@ -1,11 +1,16 @@
 // src/store/cartStore.ts
 // Tiny external store (no library): one cart for the whole page, shared by header, cards and cart page.
 import * as api from "@/lib/cartApi";
-import type { Cart } from "@/types/cart";
+import { readSavedCart, saveCart } from "@/lib/cartSnapshot";
+import type { Cart, StoreAddressInput } from "@/types/cart";
+import type { VariationPick } from "@/types/shop";
 
-export type CartState = { cart: Cart; ready: boolean; busy: boolean; error: string | null };
+// notice = product just added (drives the top-right "added to cart" popup); seq changes on every add, so a repeat add shows again
+export type CartNotice = { seq: number; name: string; path: string; image: string | null };
+// addingKey = which button is waiting for "add to cart" (product id as text, or "variations"): only that button shows a spinner
+export type CartState = { cart: Cart; ready: boolean; busy: boolean; addingKey: string | null; notice: CartNotice | null; error: string | null };
 
-let state: CartState = { cart: api.emptyCart, ready: false, busy: false, error: null };
+let state: CartState = { cart: api.emptyCart, ready: false, busy: false, addingKey: null, notice: null, error: null };
 const listeners = new Set<() => void>();
 
 const set = (patch: Partial<CartState>) => {
@@ -19,21 +24,46 @@ export const subscribe = (l: () => void) => {
 };
 export const getState = () => state;
 // Must be the same object every call (React compares by reference)
-const serverState: CartState = { cart: api.emptyCart, ready: false, busy: false, error: null };
+const serverState: CartState = { cart: api.emptyCart, ready: false, busy: false, addingKey: null, notice: null, error: null };
 export const getServerState = () => serverState;
 
-async function run(job: () => Promise<Cart>) {
-  set({ busy: true, error: null });
+let noticeSeq = 0;
+
+// add = { key, id }: key marks the waiting button, id is the product to show in the popup once it is in the cart
+async function run(job: () => Promise<Cart>, add?: { key: string; id: number }) {
+  set({ busy: true, addingKey: add?.key ?? null, error: null });
   try {
-    set({ cart: await job(), ready: true, busy: false });
+    const cart = await job();
+    saveCart(cart);
+    const item = add ? cart.items.find((i) => i.id === add.id) : undefined;
+    set({ cart, ready: true, busy: false, addingKey: null, ...(item ? { notice: { seq: ++noticeSeq, name: item.name, path: item.path, image: item.image } } : {}) });
   } catch (e) {
-    set({ busy: false, ready: true, error: e instanceof Error ? e.message : "Cart error" });
+    set({ busy: false, addingKey: null, ready: true, error: e instanceof Error ? e.message : "Cart error" });
   }
 }
 
-export const loadCart = () => run(api.fetchCart);
-export const addToCart = (id: number, qty = 1) => run(() => api.addItem(id, qty));
+export const addVariations = (picks: VariationPick[]) => run(() => api.addItems(picks), { key: "variations", id: picks[picks.length - 1].id });
+// The last cart of this tab shows at once (cart page, header), the live one replaces it when WordPress answers
+// One cart read at a time: two callers in the same moment (React Strict Mode, header + page) share the same request
+let loading: Promise<unknown> | null = null;
+export const loadCart = () => {
+  if (loading) return loading;
+  const saved = state.ready ? null : readSavedCart();
+  if (saved) set({ cart: saved, ready: true });
+  const p = run(api.fetchCart);
+  loading = p;
+  const done = () => { if (loading === p) loading = null; };
+  p.then(done, done);
+  return p;
+};
+export const addToCart = (id: number, qty = 1) => run(() => api.addItem(id, qty), { key: String(id), id });
+export const hideNotice = () => set({ notice: null });
 export const setQuantity = (key: string, qty: number) => run(() => (qty <= 0 ? api.removeItem(key) : api.updateItem(key, qty)));
 export const removeFromCart = (key: string) => run(() => api.removeItem(key));
 export const addCoupon = (code: string) => run(() => api.applyCoupon(code));
 export const dropCoupon = (code: string) => run(() => api.removeCoupon(code));
+export const addVoucher = (code: string) => run(() => api.applyVoucher(code));
+export const dropVoucher = () => run(api.removeVoucher);
+export const emptyCart = () => run(api.clearCart);
+export const saveCustomer = (b: StoreAddressInput | null, sh: StoreAddressInput) => run(() => api.updateCustomer(b, sh));
+export const chooseShipping = (rateId: string, pkg: number) => run(() => api.selectShippingRate(rateId, pkg));

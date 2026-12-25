@@ -1,8 +1,16 @@
 // src/components/product/ProductMeta.tsx
+import Image from "next/image";
+import Link from "next/link";
+import { brandLogoOf } from "@/lib/wpProductView";
 import type { Product } from "@/types/shop";
 
-// Stock + model/SKU block (right of the price)
-export default function ProductMeta({ product }: { product: Product }) {
+// Stock + Model/SKU/UPC block (right of the price) + brand logo box, same as the WP theme
+// logo: from the one-call bundle; null = not read there, ask the brands list (old way)
+export default async function ProductMeta({ product, logo: given }: { product: Product; logo: string | null }) {
+  const brand = product.brand;
+  const logo = given ?? (brand ? await brandLogoOf(brand.path) : "");
+  const model = product.model || product.sku;
+  const rows: [string, string | undefined][] = [["Model", model], ["SKU", product.sku], ["UPC", product.upc]];
   return (
     <div className="kg-single-product-meta">
       <div className="kg-single-product-meta__details">
@@ -10,16 +18,22 @@ export default function ProductMeta({ product }: { product: Product }) {
           <span className="kg-single-product-meta__stock-icon" aria-hidden="true" />
           <span className="kg-single-product-meta__stock-text">{product.inStock ? "IN STOCK" : "OUT OF STOCK"}</span>
         </div>
-        {product.sku && (
-          <ul className="kg-single-product-meta__list">
-            {["Model", "SKU"].map((label) => (
-              <li key={label} className="kg-single-product-meta__item">
-                <span className="kg-single-product-meta__item-label">{label}:</span> <span className="kg-single-product-meta__item-value">{product.sku}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul className="kg-single-product-meta__list">
+          {rows.filter(([, v]) => v).map(([label, v]) => (
+            <li key={label} className="kg-single-product-meta__item">
+              <span className="kg-single-product-meta__item-label">{label}:</span> <span className="kg-single-product-meta__item-value">{v}</span>
+            </li>
+          ))}
+        </ul>
       </div>
+      {brand && (
+        <div className="kg-single-product-meta__brand">
+          <Link className="kg-single-product-meta__brand-link" href={brand.path}>
+            {logo && <Image className="kg-single-product-meta__brand-logo" src={logo} alt={brand.name} width={72} height={48} sizes="72px" />}
+            <span className="kg-single-product-meta__brand-text">{brand.name}</span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

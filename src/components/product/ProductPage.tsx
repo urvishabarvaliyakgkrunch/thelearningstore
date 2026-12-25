@@ -1,47 +1,74 @@
 // src/components/product/ProductPage.tsx
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import ShopBreadcrumb from "@/components/shop/ShopBreadcrumb";
-import { decode, euro, exTax } from "@/lib/html";
-import { getProduct, getProducts } from "@/lib/wc";
+import { decode, euro, exTax, salePercent } from "@/lib/html";
+import { getProductBundle } from "@/lib/wpProductView";
 import ProductGallery from "./ProductGallery";
 import ProductMeta from "./ProductMeta";
+import ProductPurchase from "./ProductPurchase";
 import ProductSummaryBox from "./ProductSummaryBox";
 import RelatedProducts from "./RelatedProducts";
+import ReviewLink from "./ReviewLink";
 import SummaryTabs from "./SummaryTabs";
 
 export default async function ProductPage({ slug }: { slug: string }) {
-  const product = await getProduct(slug);
+  // ONE bundle (cold: one WP call): product, reviews, related / people-also-bought pool, variations, brand logo
+  const bundle = await getProductBundle(slug);
+  // WP did not answer: "Try again" page, never a 404 (at `next build` the old rule stays: 404 for a minute, so one hiccup cannot fail the deploy)
+  if (bundle.failed && process.env.NEXT_PHASE !== "phase-production-build") throw new Error("The shop could not load this product right now.");
+  const product = bundle.product;
   if (!product) notFound();
-
-  // One list call: first 8 products of the same category, minus this one
-  const catId = product.categories[product.categories.length - 1]?.id;
-  const sameCat = catId ? await getProducts({ category: catId, perPage: 9 }) : { items: [] };
-  const others = sameCat.items.filter((p) => p.id !== product.id);
+  const reviews = bundle.reviews;
+  // WP shows 10 RANDOM products on every refresh, so the bigger pool goes to the client, which shuffles it
+  // on each page load (first 5 = Related, next 5 = People Also Bought).
+  const list = bundle.pool;
 
   return (
     <main id="main" className="site-main" role="main">
       <ShopBreadcrumb crumbs={[{ name: decode(product.name) }]} />
-      <div id={`product-${product.id}`} className={`product type-product ${product.inStock ? "instock" : "outofstock"} product-type-simple`}>
+      <div id={`product-${product.id}`} className={`product type-product ${product.inStock ? "instock" : "outofstock"} product-type-${product.variable ? "variable" : "simple"}`}>
         <h1 className="product_title entry-title">{product.name}</h1>
         <div className="kg-product-top">
-          <ProductGallery images={product.images} name={product.name} />
+          <ProductGallery images={product.images} name={product.name} inStock={product.inStock} sale={salePercent(product)} />
           <div className="summary entry-summary">
-            <SummaryTabs description={product.description || product.shortDescription} reviewCount={product.reviewCount} productName={product.name} />
+            <SummaryTabs description={product.description || product.shortDescription} attributes={product.attributes ?? []} reviews={reviews} productId={product.id} productName={product.name} />
             <div className="kg-single-product-reviews">
-              <div className="star-rating" role="img" aria-label="No reviews yet"><span style={{ width: "0%" }}>Rated 0 out of 5</span></div>
-              <a className="woocommerce-review-link" href="#reviews">Write a review</a>
+              <div className="star-rating" role="img" aria-label={reviews.count ? `Rated ${reviews.average.toFixed(1)} out of 5` : "No reviews yet"}><span style={{ width: `${Math.round(reviews.average * 20)}%` }}>Rated {reviews.average.toFixed(1)} out of 5</span></div>
+              <ReviewLink count={reviews.count} />
             </div>
             <div className="kg-single-product-purchase">
-              <p className="price"><span className="woocommerce-Price-amount amount"><bdi>{euro(product.price)}</bdi></span></p>
-              <div className="kg-product__single-ex-tax">
-                <span className="kg-product__single-ex-tax-label">Ex Tax:</span> <span className="kg-product__single-ex-tax-value"><span className="woocommerce-Price-amount amount">{exTax(product.price)}</span></span>
-              </div>
-              <ProductMeta product={product} />
+              <p className="price">
+                {salePercent(product) ? (
+                  <>
+                    <del><span className="woocommerce-Price-amount amount"><bdi>{euro(product.regularPrice)}</bdi></span></del>
+                    <ins><span className="woocommerce-Price-amount amount"><bdi>{euro(product.price)}</bdi></span></ins>
+                  </>
+                ) : (
+                  <span className="woocommerce-Price-amount amount"><bdi>{euro(product.price)}</bdi></span>
+                )}
+              </p>
+              {exTax(product.exTax) && (
+                <div className="kg-product__single-ex-tax">
+                  <span className="kg-product__single-ex-tax-label">Ex Tax:</span> <span className="kg-product__single-ex-tax-value"><span className="woocommerce-Price-amount amount">{exTax(product.exTax)}</span></span>
+                </div>
+              )}
+              <ProductMeta product={product} logo={bundle.brandLogo} />
             </div>
+            {product.variable && <Suspense fallback={<div role="status" aria-label="Loading options" style={{ minHeight: 120 }} />}><ProductPurchase id={product.id} inStock={product.inStock} rows={bundle.variations} /></Suspense>}
             <ProductSummaryBox product={product} />
           </div>
         </div>
-        <RelatedProducts related={others.slice(0, 4)} bought={others.slice(4, 8)} />
+        {product.tags?.length > 0 && (
+          <div className="kg-product-tags" aria-label="Product tags">
+            <span className="kg-product-tags__label">Tags:</span>
+            <div className="kg-product-tags__list">
+              {product.tags.map((t) => <Link key={t.path} className="kg-product-tags__tag" href={t.path}>{t.name}</Link>)}
+            </div>
+          </div>
+        )}
+        <RelatedProducts pool={list} />
       </div>
     </main>
   );

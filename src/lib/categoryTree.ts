@@ -24,3 +24,10 @@ export function ancestors(cats: Category[], cat: Category): Category[] {
   for (let c: Category | undefined = cat; c; c = byId.get(c.parent)) chain.unshift(c);
   return chain;
 }
+
+// Same order as the WP sidebar (menu order). Unknown ids keep their old (alphabetical) place at the end.
+export function sortByOrder(cats: Category[], order: Record<string, number>): Category[] {
+  if (!Object.keys(order).length) return cats;
+  const rank = (c: Category) => order[String(c.id)] ?? Number.MAX_SAFE_INTEGER;
+  return [...cats].sort((a, b) => rank(a) - rank(b));
+}

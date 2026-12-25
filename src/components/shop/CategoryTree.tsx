@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useState } from "react";
 import type { CategoryNode } from "@/types/shop";
 
-type Props = { tree: CategoryNode[]; activeIds: number[] };
+// searchTerm: on the search page a category link keeps the search word (/search/?s=word&product_cat=slug)
+type Props = { tree: CategoryNode[]; activeIds: number[]; searchTerm?: string };
+const hrefOf = (n: CategoryNode, term?: string) => (term === undefined ? n.path : `/search/?s=${encodeURIComponent(term)}&product_cat=${n.slug}`);
 
-function Items({ nodes, depth, open, toggle, activeIds }: { nodes: CategoryNode[]; depth: number; open: Set<number>; toggle: (id: number) => void; activeIds: number[] }) {
+function Items({ nodes, depth, open, toggle, activeIds, term }: { nodes: CategoryNode[]; depth: number; open: Set<number>; toggle: (id: number) => void; activeIds: number[]; term?: string }) {
   return (
     <>
       {nodes.map((n) => {
@@ -17,14 +19,14 @@ function Items({ nodes, depth, open, toggle, activeIds }: { nodes: CategoryNode[
         return (
           <li key={n.id} className={cls} style={{ "--kg-cat-depth": depth } as React.CSSProperties}>
             <div className="kg-shop-cats__row">
-              <Link className="kg-shop-cats__link" href={n.path}>{n.name}</Link>
+              <Link className="kg-shop-cats__link" href={hrefOf(n, term)}>{n.name}</Link>
               {has && (
                 <button type="button" className="kg-shop-cats__toggle" aria-expanded={isOpen} aria-label="Toggle subcategories" onClick={() => toggle(n.id)} />
               )}
             </div>
             {has && (
               <ul className="kg-shop-cats__sub" hidden={!isOpen}>
-                <Items nodes={n.children} depth={depth + 1} open={open} toggle={toggle} activeIds={activeIds} />
+                <Items nodes={n.children} depth={depth + 1} open={open} toggle={toggle} activeIds={activeIds} term={term} />
               </ul>
             )}
           </li>
@@ -35,7 +37,7 @@ function Items({ nodes, depth, open, toggle, activeIds }: { nodes: CategoryNode[
 }
 
 // Sidebar category accordion (open state lives in the browser)
-export default function CategoryTree({ tree, activeIds }: Props) {
+export default function CategoryTree({ tree, activeIds, searchTerm }: Props) {
   // Accordion starts closed; current category and its parents are only highlighted (as in WP)
   const [open, setOpen] = useState(() => new Set<number>());
   const toggle = (id: number) =>
@@ -47,7 +49,7 @@ export default function CategoryTree({ tree, activeIds }: Props) {
   return (
     <nav className="kg-shop-cats">
       <ul className="kg-shop-cats__list">
-        <Items nodes={tree} depth={0} open={open} toggle={toggle} activeIds={activeIds} />
+        <Items nodes={tree} depth={0} open={open} toggle={toggle} activeIds={activeIds} term={searchTerm} />
       </ul>
     </nav>
   );

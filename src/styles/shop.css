@@ -1522,3 +1522,22 @@
 	}
 }
 	
+/* Sidebar brand filter (BrandFilter.tsx) */
+.kg-brand-filter { margin-top: 24px; }
+.kg-brand-filter__list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.kg-brand-filter__list li { margin: 0; padding: 0; }
+.kg-brand-filter__list a { display: block; padding: 5px 0; font-size: 14px; color: #444; text-decoration: none; }
+.kg-brand-filter__list a:hover, .kg-brand-filter__list .is-active a { color: #ffa616; }
+.kg-brand-filter__list .count { color: #999; font-size: 12px; }
+
+
+/* Search results: "Clear All" button + "By text: word" under the search box (WOOF top panel look) */
+.kg-search-chips { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 0 0 22px; padding-bottom: 22px; border-bottom: 1px solid #e5e5e5; }
+.kg-search-chips__clear { display: inline-block; padding: 6px 12px; border: 1px solid #1273bc; border-radius: 3px; color: #1273bc; font-size: 15px; line-height: 1.2; text-decoration: none; transition: background-color 0.15s, color 0.15s; }
+.kg-search-chips__clear:hover { background: #1273bc; color: #fff; }
+.kg-search-chips__text { color: #1273bc; font-size: 15px; }
+
+/* Search box spacing: heading -> chips -> divider -> toolbar, evenly spaced */
+.kg-shop-layout .kg-search-product-wrap { margin-bottom: 0; }
+.kg-shop-layout .kg-search-product-form { margin-bottom: 28px; }
+.kg-shop-layout .kg-search-chips { margin: 22px 0 28px; padding-bottom: 24px; gap: 18px; }

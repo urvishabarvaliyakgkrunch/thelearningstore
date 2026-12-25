@@ -11,11 +11,11 @@ export default async function AboveFooter() {
     <section className="tls-above-footer">
       <div className="tls-above-footer__grid">
         <div className="tls-above-footer__col tls-above-footer__col--info">
-          <Image className="tls-above-footer__logo" src={wpImage(footer.logo)} alt="The Learning Store" width={200} height={110} sizes="200px" />
+          {footer.logo && <Image className="tls-above-footer__logo" src={wpImage(footer.logo)} alt="The Learning Store" width={200} height={110} sizes="200px" />}
           <p className="tls-above-footer__address">
             {footer.address}
             <br />
-            <a href={footer.phoneHref}>Tel: {footer.phone}</a>
+            {footer.phone && <a href={footer.phoneHref}>Tel: {footer.phone}</a>}
           </p>
           <div className="tls-above-footer__socials">
             {footer.socials.map((s) => (

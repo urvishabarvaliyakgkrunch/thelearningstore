@@ -152,7 +152,8 @@ section.kg-contact-section-main .kg-contact-wrapper .kg-contact-information .kg-
 	margin-right: 15px;
 }
 
-section.kg-contact-section-main .kg-contact-wrapper .kg-contact-information .kg-info-grid .kg-info-content .kg-info-block .kg-icon svg {
+section.kg-contact-section-main .kg-contact-wrapper .kg-contact-information .kg-info-grid .kg-info-content .kg-info-block .kg-icon svg,
+section.kg-contact-section-main .kg-contact-wrapper .kg-contact-information .kg-info-grid .kg-info-content .kg-info-block .kg-icon img {
 	width: 100%;
 	height: 100%;
 }

@@ -1,14 +1,18 @@
 // src/app/cart/page.tsx
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/wpPageTitle";
 import CartPageClient from "@/components/cart/CartPageClient";
 import CartShell from "@/components/cart/CartShell";
+import { getCheckoutConfig } from "@/lib/checkoutConfig";
+import { getPageTitle } from "@/lib/wpPageTitle";
 
-export const metadata: Metadata = { title: "Cart", robots: { index: false } };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("cart", { robots: { index: false } });
 
-export default function Page() {
+export default async function Page() {
+  const config = await getCheckoutConfig(); // countries + counties for "Change address"
   return (
-    <CartShell title="Cart" bodyClass="woocommerce-cart">
-      <CartPageClient />
+    <CartShell title={await getPageTitle("cart")} bodyClass="woocommerce-cart">
+      <CartPageClient countries={config?.all_countries ?? config?.countries ?? []} />
     </CartShell>
   );
 }

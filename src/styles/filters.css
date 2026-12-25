@@ -1,0 +1,391 @@
+/* =====================================================================
+   Learning Store — HUSKY filter sidebar, OpenCart look
+   All custom hooks/classes are prefixed kg-.
+   ===================================================================== */
+
+:root {
+	--kg-blue: #1279c6;
+	--kg-blue-dark: #2a6ebb;
+	--kg-orange: #f7941d;
+	--kg-line: #e4e7ea;
+	--kg-box: #e2e6e7;
+	--kg-text: #333a41;
+}
+
+/* ---- overall container ------------------------------------------------ */
+.woof .woof_container {
+	border-top: 1px solid var(--kg-line);
+	padding: 16px 0 4px;
+	margin: 0;
+}
+.woof .woof_container:first-of-type {
+	border-top: 0;
+}
+.woof .woof_container_overlay_item {
+	display: none;
+}
+
+/* ---- Filter / Clear top bar ------------------------------------------ */
+.kg-filter-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-bottom: 10px;
+	margin-bottom: 4px;
+}
+.kg-filter-title {
+	font-size: 18px;
+	color: var(--kg-text);
+	position: relative;
+	padding-bottom: 8px;
+	font-weight: 400;
+}
+.kg-filter-title::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 34px;
+	height: 2px;
+	background: var(--kg-orange);
+}
+.kg-filter-clear {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: var(--kg-blue-dark);
+	color: #fff !important;
+	font-size: 12px;
+	line-height: 1;
+	padding: 7px 12px;
+	border-radius: 4px;
+	text-decoration: none !important;
+	cursor: pointer;
+	transition: background .2s ease;
+}
+.kg-filter-clear:hover {
+	background: #21599b;
+}
+.kg-clear-ic {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, .25);
+	font-size: 9px;
+}
+
+/* ---- section headers (Price / Availability / Brands / Subcategories) -- */
+.woof .woof_container_inner > h4 {
+	margin: 0 0 12px;
+	padding: 0;
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: .3px;
+	text-transform: uppercase;
+	color: var(--kg-blue);
+	cursor: pointer;
+	user-select: none;
+	position: relative;
+}
+.woof .woof_container_inner > h4::after {
+	content: "\2013"; /* – */
+	position: absolute;
+	right: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	font-size: 18px;
+	font-weight: 400;
+	color: var(--kg-blue);
+	line-height: 1;
+}
+.woof .woof_container.kg-collapsed .woof_container_inner > h4 {
+	margin-bottom: 0;
+}
+.woof .woof_container.kg-collapsed .woof_container_inner > h4::after {
+	content: "\002B"; /* + */
+	font-size: 16px;
+}
+.woof .woof_container.kg-collapsed .woof_container_inner > *:not(h4) {
+	display: none !important;
+}
+
+/* ---- price slider (ion range slider) --------------------------------- */
+.woof .irs--round .irs-line {
+	background: var(--kg-line);
+	border-color: var(--kg-line);
+}
+.woof .irs--round .irs-bar {
+	background: var(--kg-orange);
+}
+.woof .irs--round .irs-handle {
+	border: 2px solid var(--kg-orange);
+	background: var(--kg-orange);
+	box-shadow: none;
+	top: 22px;
+	width: 16px;
+	height: 16px;
+}
+.woof .irs--round .irs-handle.state_hover,
+.woof .irs--round .irs-handle:hover {
+	background: #ffa63d;
+}
+/* hide the value bubbles / min-max labels — OpenCart uses the input boxes */
+.woof .irs--round .irs-min,
+.woof .irs--round .irs-max,
+.woof .irs--round .irs-from,
+.woof .irs--round .irs-to,
+.woof .irs--round .irs-single {
+	display: none !important;
+}
+
+/* price input boxes with € prefix */
+.woof .woof_price_filter_txt_slider_inputs {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 12px;
+}
+.kg-euro {
+	color: var(--kg-text);
+	font-size: 14px;
+}
+.woof .woof_price_filter_txt {
+	width: 100%;
+	min-width: 0;
+	flex: 1 1 auto;
+	border: 1px solid #ccd2d6;
+	border-radius: 4px;
+	padding: 7px 8px;
+	font-size: 14px;
+	text-align: center;
+	background: #fff;
+	-moz-appearance: textfield;
+}
+.woof .woof_price_filter_txt::-webkit-outer-spin-button,
+.woof .woof_price_filter_txt::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+/* ---- availability checkboxes ----------------------------------------- */
+.woof .woof_container_stock label,
+.woof .woof_checkbox_instock_container label {
+	font-size: 14px;
+	color: var(--kg-text);
+	margin: 4px 0;
+	display: inline-block;
+}
+
+/* ---- BRANDS: grid of logo tiles -------------------------------------- */
+.woof_container_pa_brand .woof_list,
+.woof_container_product_brand .woof_list {
+	display: flex !important;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.woof_container_pa_brand .woof_list > li,
+.woof_container_product_brand .woof_list > li {
+	display: inline-block !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	float: none !important;
+}
+.woof_container_pa_brand .kg-brand-name,
+.woof_container_pa_brand .woof_checkbox_count,
+.woof_container_product_brand .kg-brand-name,
+.woof_container_product_brand .woof_checkbox_count {
+	display: none !important;
+}
+/* hide the checkbox (native + iCheck skin) but keep it functional */
+.woof_container_pa_brand .icheckbox_square-blue,
+.woof_container_pa_brand input.woof_checkbox_term,
+.woof_container_product_brand .icheckbox_square-blue,
+.woof_container_product_brand input.woof_checkbox_term {
+	position: absolute !important;
+	width: 0 !important;
+	height: 0 !important;
+	opacity: 0 !important;
+	overflow: hidden !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.woof_container_pa_brand label.woof_checkbox_label,
+.woof_container_product_brand label.woof_checkbox_label {
+	display: inline-block;
+	margin: 0;
+	padding: 0;
+	line-height: 0;
+	cursor: pointer;
+	font-weight: normal;
+}
+.kg-brand-tile {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 0;
+}
+.kg-brand-logo {
+	width: 38px;
+	height: 38px;
+	object-fit: contain;
+	border: 2px solid var(--kg-box);
+	border-radius: 4px;
+	padding: 3px;
+	background: #fff;
+	box-sizing: content-box;
+	display: block;
+	cursor: pointer;
+	transition: border-color .2s ease;
+}
+.woof_container_pa_brand .woof_list > li:hover .kg-brand-logo,
+.woof_container_product_brand .woof_list > li:hover .kg-brand-logo,
+.kg-brand-tile:hover .kg-brand-logo {
+	border-color: var(--kg-orange);
+}
+.woof_container_pa_brand .icheckbox_square-blue.checked + label .kg-brand-logo,
+.woof_container_pa_brand label.woof_checkbox_label_selected .kg-brand-logo,
+.woof_container_product_brand .icheckbox_square-blue.checked + label .kg-brand-logo,
+.woof_container_product_brand label.woof_checkbox_label_selected .kg-brand-logo {
+	border: 2px solid var(--kg-orange) !important;
+	/* box-shadow: inset 0 0 0 2px var(--kg-orange), 0 0 0 1px var(--kg-orange); */
+	background: #fff7ee;
+}
+
+/* Fixed body tooltip — always above logo, not clipped by sidebar overflow */
+.kg-brand-tip {
+	position: fixed !important;
+	z-index: 999999 !important;
+	padding: 3px 8px !important;
+	border-radius: 3px !important;
+	background: var(--kg-orange) !important;
+	color: #fff !important;
+	font-size: 11px !important;
+	font-weight: 400 !important;
+	line-height: 1.2 !important;
+	letter-spacing: .01em;
+	white-space: nowrap !important;
+	pointer-events: none !important;
+	opacity: 0;
+	visibility: hidden;
+	display: none;
+	box-sizing: border-box;
+	transform: translateZ(0);
+}
+.kg-brand-tip.is-visible {
+	display: block !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+}
+.kg-brand-tip::after {
+	content: "";
+	position: absolute;
+	top: 100%;
+	left: var(--kg-tip-arrow-x, 50%);
+	transform: translateX(-50%);
+	border: 3px solid transparent;
+	border-top-color: var(--kg-orange);
+}
+
+/* ---- SUBCATEGORIES: scrollable list of thumbnail rows ---------------- */
+.woof_container_product_cat .woof_list {
+	max-height: 232px;
+	overflow-y: auto;
+	margin: 0;
+	padding: 0 6px 0 0;
+	list-style: none;
+	scrollbar-width: thin;
+	scrollbar-color: #c3c9ce transparent;
+}
+.woof_container_product_cat .woof_list::-webkit-scrollbar {
+	width: 8px;
+}
+.woof_container_product_cat .woof_list::-webkit-scrollbar-thumb {
+	background: #c3c9ce;
+	border-radius: 4px;
+}
+.woof_container_product_cat .woof_list > li {
+	display: block !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	float: none !important;
+}
+/* hide checkbox controls + counts — OpenCart shows just thumb + name */
+.woof_container_product_cat .icheckbox_square-blue,
+.woof_container_product_cat input.woof_checkbox_term,
+.woof_container_product_cat .woof_checkbox_count {
+	position: absolute !important;
+	width: 0 !important;
+	height: 0 !important;
+	opacity: 0 !important;
+	overflow: hidden !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.woof_container_product_cat label.woof_checkbox_label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 6px 4px;
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 1.25;
+	color: #333;
+	cursor: pointer;
+	border-radius: 4px;
+	transition: background .15s ease;
+}
+.woof_container_product_cat label.woof_checkbox_label:hover {
+	background: #f4f6f7;
+}
+.kg-subcat-thumb {
+	width: 38px;
+	height: 38px !important;
+	object-fit: contain;
+	border-radius: 3px;
+	flex: 0 0 auto;
+	background: #fff;
+	border: 1px solid #e2e2e2;
+}
+.woof_container_product_cat .icheckbox_square-blue.checked + label,
+.woof_container_product_cat label.woof_checkbox_label_selected {
+	color: #ffa616 !important;
+}
+
+
+
+/* ---- Next.js port: bits that WOOF's own CSS did in WP ---------------- */
+.woof .woof_wcga_label_hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.woof ul.woof_list, .woof ul.woof_childs_list { list-style: none; }
+.woof .woof_list li { position: relative; }
+.woof .woof_childs_list { padding-left: 14px; margin: 0; }
+.woof .woof_childs_list[hidden] { display: none; }
+.woof .woof_childs_list_opener { background: none; border: 0; padding: 0 4px; cursor: pointer; color: #1375bc; font-size: 20px; line-height: 1; }
+.woof .woof_container_inner > h4 { cursor: pointer; }
+.woof .woof_container_inner a.woof_checkbox_label { text-decoration: none; }
+.woof .woof_container_inner a.woof_checkbox_label_selected { color: #ffa616; }
+
+/* ---- price range (two handles, no library) ---------------------------- */
+.kg-range { position: relative; height: 34px; margin: 6px 6px 4px; }
+.kg-range__track { position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: var(--kg-line); }
+.kg-range__bar { position: absolute; top: 0; bottom: 0; left: var(--lo); right: calc(100% - var(--hi)); background: var(--kg-orange); }
+.kg-range__in { position: absolute; left: -6px; width: calc(100% + 12px); top: 4px; height: 24px; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+.kg-range__in::-webkit-slider-runnable-track { background: none; height: 24px; }
+.kg-range__in::-moz-range-track { background: none; height: 24px; }
+.kg-range__in::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 15px; height: 15px; border-radius: 50%; background: var(--kg-orange); border: 0; cursor: pointer; margin-top: 4.5px; }
+.kg-range__in::-moz-range-thumb { pointer-events: auto; width: 15px; height: 15px; border-radius: 50%; background: var(--kg-orange); border: 0; cursor: pointer; }
+
+/* ---- links styled like the WOOF labels (we render <a>, WP rendered <label>) ---- */
+.kg-shop-layout .woof .woof_container_product_cat a.woof_checkbox_label { display: flex !important; align-items: center; gap: 8px; padding: 6px 4px; font-size: 16px; line-height: 1.25; color: #333; text-decoration: none; }
+.kg-shop-layout .woof .woof_container_product_cat a.woof_checkbox_label:hover { color: #ffa616; }
+.kg-shop-layout .woof .woof_container_product_cat a.woof_checkbox_label_selected { color: #ffa616; }
+.woof_container_pa_brand a.woof_checkbox_label { display: inline-block; margin: 0; padding: 0; line-height: 0; }
+.woof_container_pa_brand a.woof_checkbox_label_selected .kg-brand-logo { border: 2px solid var(--kg-orange) !important; background: #fff7ee; }
+.kg-shop-layout .woof .kg-subcat-thumb { margin: 0; }

@@ -4,13 +4,14 @@ import Link from "next/link";
 import { wpImage } from "@/lib/wpUrl";
 import type { Hero as HeroData } from "@/types/home";
 
-// Big banner on the left, two promo tiles on the right
+// Big banner on the left, two promo tiles on the right.
+// Every image goes through next/image (WebP, q90, sizes below), so the WP host is never asked by the browser.
 export default function Hero({ hero }: { hero: HeroData }) {
   return (
     <section className="tls-home-hero">
       <div className="tls-home-hero__grid">
         <div className="tls-home-hero__main">
-          <Image className="tls-home-hero__main-bg" src={wpImage(hero.image)} alt="Homepage" width={1370} height={782} sizes="(max-width: 760px) 100vw, 66vw" priority />
+          {hero.image && <Image className="tls-home-hero__main-bg" src={wpImage(hero.image)} alt="Homepage" width={1370} height={782} sizes="(max-width: 900px) 100vw, 900px" priority />}
           <div className="tls-home-hero__main-content">
             <h1 className="tls-home-hero__title">
               {hero.title.map((line, i) => (
@@ -31,7 +32,7 @@ export default function Hero({ hero }: { hero: HeroData }) {
         <div className="tls-home-hero__side">
           {hero.tiles.map((t) => (
             <Link key={t.href} className="tls-home-hero__tile" href={t.href}>
-              <Image src={wpImage(t.image)} alt={t.alt} width={1264} height={726} sizes="(max-width: 760px) 100vw, 33vw" />
+              <Image src={wpImage(t.image)} alt={t.alt} width={1264} height={726} sizes="(max-width: 900px) 100vw, 450px" />
             </Link>
           ))}
         </div>

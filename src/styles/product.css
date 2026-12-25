@@ -39,6 +39,23 @@
     border-style: solid;
     border-color: rgba(226, 226, 226, 1);
 }
+.kg-shop-layout .kg-shop-layout__main .kg-shop-infinite__spinner {
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	margin-right: 10px;
+	vertical-align: middle;
+	border: 2px solid #e2e2e2;
+	border-top-color: #ffa616;
+	border-radius: 50%;
+	animation: kg-shop-spin .7s linear infinite;
+}
+.kg-shop-layout .kg-shop-layout__main .kg-shop-infinite__text {
+	vertical-align: middle;
+}
+@keyframes kg-shop-spin {
+	to { transform: rotate(360deg); }
+}
 .single-product .product .summary .kg-single-product-reviews .star-rating::before {
 	color: rgba(105, 105, 115, 1) !important;
 }
@@ -1052,12 +1069,18 @@
 	text-decoration: none !important;
 }
 
+.single-product .product .summary .kg-sp-share.a2a_kit a {
+	display: block;
+	width: 32px;
+	height: 32px;
+}
+
 .single-product .product .summary .kg-sp-share .a2a_dd {
 	display: inline-block;
 }
 
 .single-product .product .summary .kg-sp-share .a2a_svg {
-	display: inline-block;
+	display: block;
 	vertical-align: middle;
 	width: 32px !important;
 	height: 32px !important;
@@ -2703,20 +2726,6 @@ body.woocommerce-cart .kg-cart-next>p {
 
 
 
-/* Share buttons: AddToAny draws these in WP (JS); here plain links with Font Awesome icons, same look */
-.kg-sp-share a[class^="a2a_button_"] {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 32px;
-	height: 32px;
-	margin: 0 4px 0 0;
-	border-radius: 4px;
-	background: #1375bc;
-	color: #fff;
-	font-size: 16px;
-}
-
 /* WP kg-custom-2.css 5121-end: out of stock states, related cards */
 /* ==========================================================================
    SINGLE PRODUCT — Tags under gallery
@@ -3074,3 +3083,45 @@ body.woocommerce-cart .kg-cart-next>p {
 		border-top: none;
 		border-bottom: none;
 	}
+
+}
+
+/* Review form: rating stars (buttons; look = WooCommerce stars) */
+.kg-review-stars {
+	display: flex;
+	align-items: flex-start;
+	height: 32px;
+}
+.kg-review-stars button.kg-review-star,
+.kg-review-stars button.kg-review-star:hover,
+.kg-review-stars button.kg-review-star:focus {
+	width: 24px !important;
+	height: 24px !important;
+	min-width: 0 !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	background: none !important;
+	color: #ffa616 !important;
+	line-height: 0;
+	cursor: pointer;
+}
+.kg-review-stars .kg-review-star svg {
+	display: block;
+	width: 24px;
+	height: 24px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.6;
+	stroke-linejoin: round;
+}
+.kg-review-stars .kg-review-star.is-on svg {
+	fill: currentColor;
+}
+.kg-review-stars .kg-review-star:focus-visible {
+	outline: 2px solid #1375bc;
+	outline-offset: 1px;
+}

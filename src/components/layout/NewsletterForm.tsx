@@ -1,26 +1,39 @@
 // src/components/layout/NewsletterForm.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { newsletterAction } from "@/app/actions/forms";
 import { checkEmail, FORM_ERROR } from "@/lib/formValidation";
 
-// Same markup + messages as the CF7 newsletter form. Sending is wired when the WP endpoint is decided.
+// Same markup + messages as the CF7 newsletter form. Sends through the server action -> Contact Form 7 (form id CF7_NEWSLETTER_ID).
 export default function NewsletterForm() {
   const [error, setError] = useState("");
   const [invalid, setInvalid] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, startTransition] = useTransition();
 
   return (
     <div className="wpcf7">
       <form
-        className={`wpcf7-form tls-main-footer__form ${invalid ? "invalid" : "init"}`}
+        className={`wpcf7-form tls-main-footer__form ${pending ? "submitting" : result?.ok ? "sent" : result || invalid ? "invalid" : "init"}`}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          const msg = checkEmail(String(new FormData(e.currentTarget).get("your-email") ?? ""));
+          const form = e.currentTarget;
+          const d = new FormData(form);
+          const msg = checkEmail(String(d.get("your-email") ?? ""));
           setError(msg);
           setInvalid(!!msg);
+          setResult(null);
+          if (msg || pending) return;
+          startTransition(async () => {
+            const res = await newsletterAction(d);
+            setResult(res.ok ? { ok: true, text: res.message } : { ok: false, text: res.error });
+            if (res.ok) form.reset();
+          });
         }}
       >
+        <input type="text" name="tls_hp" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
         <div className="tls-main-footer__input-group">
           <p>
             <label>
@@ -30,7 +43,7 @@ export default function NewsletterForm() {
                 {error && <span className="wpcf7-not-valid-tip" aria-hidden="true">{error}</span>}
               </span>
             </label>
-            <input className="wpcf7-form-control wpcf7-submit has-spinner" type="submit" value="Send" />
+            <input className="wpcf7-form-control wpcf7-submit has-spinner" type="submit" value="Send" disabled={pending} />
           </p>
         </div>
         <div className="tls-main-footer__agree">
@@ -40,7 +53,7 @@ export default function NewsletterForm() {
                 <span className="wpcf7-form-control wpcf7-checkbox">
                   <span className="wpcf7-list-item first last">
                     <label>
-                      <input type="checkbox" name="agree" />
+                      <input type="checkbox" name="agree" value="I have read and agree to the" />
                       <span className="wpcf7-list-item-label">I have read and agree to the</span>
                     </label>
                   </span>
@@ -51,7 +64,7 @@ export default function NewsletterForm() {
             </label>
           </p>
         </div>
-        <div className="wpcf7-response-output" aria-hidden={!invalid}>{invalid ? FORM_ERROR : ""}</div>
+        <div className="wpcf7-response-output" aria-hidden={!invalid && !result}>{result ? result.text : invalid ? FORM_ERROR : ""}</div>
       </form>
     </div>
   );

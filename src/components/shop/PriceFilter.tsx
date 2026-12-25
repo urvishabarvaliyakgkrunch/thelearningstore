@@ -1,19 +1,16 @@
 // src/components/shop/PriceFilter.tsx
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import FilterBox from "./FilterBox";
 
-type Props = { max: number };
-
-// Price range + "In stock" filters. They live in the URL (?min_price=&max_price=&stock=1), page resets to 1.
-export default function PriceFilter({ max }: Props) {
+// Price range + "In stock". They live in the URL (?min_price=&max_price=&stock=1), page resets to 1.
+function useGo() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const [min, setMin] = useState(params.get("min_price") ?? "0");
-  const [top, setTop] = useState(params.get("max_price") ?? String(max));
-
   const go = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(changes)) {
@@ -22,36 +19,62 @@ export default function PriceFilter({ max }: Props) {
     }
     const base = pathname.replace(/page\/\d+\/$/, "");
     const qs = next.toString();
-    router.push(qs ? `${base}?${qs}` : base);
+    router.push(qs ? `${base}?${qs}` : base, { scroll: false });
   };
+  return { go, params };
+}
 
-  const apply = () => go({ min_price: Number(min) > 0 ? min : null, max_price: Number(top) > 0 && Number(top) < max ? top : null });
-
+export function PriceFilter({ max, floor = 0 }: { max: number; floor?: number }) {
+  const { go, params } = useGo();
+  const [min, setMin] = useState(params.get("min_price") ?? String(floor));
+  const [top, setTop] = useState(params.get("max_price") ?? String(max));
+  const span = Math.max(max - floor, 1);
+  const lo = Math.min(Math.max(Number(min) || floor, floor), max);
+  const hi = Math.min(Math.max(Number(top) || max, floor), max);
+  const apply = (a = min, b = top) => go({ min_price: Number(a) > floor ? String(a) : null, max_price: Number(b) > 0 && Number(b) < max ? String(b) : null });
+  // two-handle range: the handles cannot cross; the page reloads when the handle is let go
+  const drag = (which: "min" | "max", v: number) => (which === "min" ? setMin(String(Math.min(v, hi))) : setTop(String(Math.max(v, lo))));
   return (
-    <div className="woof woof_sid">
-      <div className="woof_redraw_zone">
-        <div className="woof_price3_search_container woof_container woof_price_filter woof_fs_by_price">
-          <div className="woof_container_inner">
-            <h4>Price</h4>
-            <div className="woof_price_filter_txt_slider">
-              <div className="woof_price_filter_txt_slider_inputs">
-                <label className="woof_wcga_label_hide" htmlFor="kg-price-from">Price from</label>
-                <input id="kg-price-from" type="number" className="woof_price_filter_txt woof_price_filter_txt_from" min={0} max={max} value={min} onChange={(e) => setMin(e.target.value)} onBlur={apply} />
-                &nbsp;
-                <label className="woof_wcga_label_hide" htmlFor="kg-price-to">Price to</label>
-                <input id="kg-price-to" type="number" className="woof_price_filter_txt woof_price_filter_txt_to" min={0} max={max} value={top} onChange={(e) => setTop(e.target.value)} onBlur={apply} />
-              </div>
-              <div className="woof_float_none" />
-            </div>
-          </div>
-        </div>
-        <div className="woof_checkbox_instock_container woof_container woof_container_stock woof_fs_by_instock">
-          <div className="woof_container_inner">
-            <input type="checkbox" className="woof_checkbox_instock" id="woof_checkbox_instock" checked={params.get("stock") === "1"} onChange={(e) => go({ stock: e.target.checked ? "1" : null })} />
-            &nbsp;&nbsp;<label htmlFor="woof_checkbox_instock">In stock</label><br />
-          </div>
-        </div>
+    <FilterBox title="Price" kind="woof_price3_search_container woof_price_filter woof_fs_by_price">
+      <div className="kg-range" style={{ "--lo": `${((lo - floor) / span) * 100}%`, "--hi": `${((hi - floor) / span) * 100}%` } as React.CSSProperties}>
+        <div className="kg-range__track"><div className="kg-range__bar" /></div>
+        <input type="range" className="kg-range__in" aria-label="Minimum price" min={floor} max={max} step={1} value={lo} onChange={(e) => drag("min", Number(e.target.value))} onPointerUp={() => apply()} onKeyUp={() => apply()} />
+        <input type="range" className="kg-range__in" aria-label="Maximum price" min={floor} max={max} step={1} value={hi} onChange={(e) => drag("max", Number(e.target.value))} onPointerUp={() => apply()} onKeyUp={() => apply()} />
       </div>
+      <div className="woof_price_filter_txt_slider">
+        <div className="woof_price_filter_txt_slider_inputs">
+          <label className="woof_wcga_label_hide" htmlFor="kg-price-from">Price from</label>
+          <span className="kg-euro">€</span>
+          <input id="kg-price-from" type="number" className="woof_price_filter_txt woof_price_filter_txt_from" min={floor} max={max} value={min} onChange={(e) => setMin(e.target.value)} onBlur={() => apply()} />
+          <label className="woof_wcga_label_hide" htmlFor="kg-price-to">Price to</label>
+          <span className="kg-euro">€</span>
+          <input id="kg-price-to" type="number" className="woof_price_filter_txt woof_price_filter_txt_to" min={floor} max={max} value={top} onChange={(e) => setTop(e.target.value)} onBlur={() => apply()} />
+        </div>
+        <div className="woof_float_none" />
+      </div>
+    </FilterBox>
+  );
+}
+
+export function StockFilter() {
+  const { go, params } = useGo();
+  return (
+    <FilterBox title="Availability" kind="woof_checkbox_instock_container woof_container_stock woof_fs_by_instock">
+      <input type="checkbox" className="woof_checkbox_instock" id="woof_checkbox_instock" checked={params.get("stock") === "1"} onChange={(e) => go({ stock: e.target.checked ? "1" : null })} />
+      &nbsp;&nbsp;<label htmlFor="woof_checkbox_instock">In stock</label>
+      <br />
+    </FilterBox>
+  );
+}
+
+// "Filter" title + red-less blue Clear button (drops every filter of this page)
+export function FilterBar({ clearHref }: { clearHref: string }) {
+  return (
+    <div className="kg-filter-bar">
+      <span className="kg-filter-title">Filter</span>
+      <Link href={clearHref} scroll={false} className="kg-filter-clear"><span className="kg-clear-ic">✖</span> Clear</Link>
     </div>
   );
 }
+
+export default PriceFilter;

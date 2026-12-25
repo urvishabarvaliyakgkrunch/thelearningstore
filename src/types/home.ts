@@ -21,6 +21,8 @@ export type ProductCardData = {
   description?: string;
   fullImage?: string;
   priceMinor?: number;
+  exTaxMinor?: number;
+  variable?: boolean;
 };
 export type HomeData = {
   hero: Hero;

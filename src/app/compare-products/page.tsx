@@ -1,13 +1,15 @@
 // src/app/compare-products/page.tsx
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/wpPageTitle";
 import ComparePage from "@/components/lists/ComparePage";
 import ListShell from "@/components/lists/ListShell";
+import { getPageTitle } from "@/lib/wpPageTitle";
 
-export const metadata: Metadata = { title: "Compare Products", robots: { index: false } };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("compare-products", { robots: { index: false } });
 
-export default function Page() {
+export default async function Page() {
   return (
-    <ListShell title="Compare Products">
+    <ListShell title={await getPageTitle("compare-products")}>
       <ComparePage />
     </ListShell>
   );

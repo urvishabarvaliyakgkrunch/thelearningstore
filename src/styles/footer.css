@@ -551,3 +551,30 @@
 	cursor: pointer;
 	transition: background 0.2s ease;
 }
+
+/* Newsletter "I have read and agree to the Privacy Policy": checkbox and text on one line, centred */
+.tls-site-footer .tls-main-footer .tls-main-footer__inner .tls-main-footer__grid .tls-main-footer__col--newsletter .tls-main-footer__form .tls-main-footer__agree p {
+	margin: 0;
+}
+.tls-site-footer .tls-main-footer .tls-main-footer__inner .tls-main-footer__grid .tls-main-footer__col--newsletter .tls-main-footer__form .tls-main-footer__agree label.tls-newsletter-agree {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+.tls-site-footer .tls-main-footer .tls-main-footer__inner .tls-main-footer__grid .tls-main-footer__col--newsletter .tls-main-footer__form .tls-main-footer__agree label.tls-newsletter-agree .wpcf7-form-control-wrap,
+.tls-site-footer .tls-main-footer .tls-main-footer__inner .tls-main-footer__grid .tls-main-footer__col--newsletter .tls-main-footer__form .tls-main-footer__agree label.tls-newsletter-agree .wpcf7-form-control,
+.tls-site-footer .tls-main-footer .tls-main-footer__inner .tls-main-footer__grid .tls-main-footer__col--newsletter .tls-main-footer__form .tls-main-footer__agree label.tls-newsletter-agree .wpcf7-list-item,
+.tls-site-footer .tls-main-footer .tls-main-footer__inner .tls-main-footer__grid .tls-main-footer__col--newsletter .tls-main-footer__form .tls-main-footer__agree label.tls-newsletter-agree .wpcf7-list-item label {
+	display: inline-flex;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	line-height: 1;
+}
+.tls-site-footer .tls-main-footer .tls-main-footer__inner .tls-main-footer__grid .tls-main-footer__col--newsletter .tls-main-footer__form .tls-main-footer__agree label.tls-newsletter-agree input[type='checkbox'] {
+	margin: 0;
+	width: 14px;
+	height: 14px;
+}

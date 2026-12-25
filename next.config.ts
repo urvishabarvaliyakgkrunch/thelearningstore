@@ -1,4 +1,5 @@
 // next.config.ts
+import path from "node:path";
 import type { NextConfig } from "next";
 
 // Image hosts: the WordPress host from WP_URL + any extra hosts (comma list) in IMAGE_HOSTS
@@ -11,7 +12,12 @@ const hosts = [
     .filter(Boolean),
 ];
 
+// Query keys that change the shop / category view. MUST match SHOP_QUERY_KEYS in src/components/shop/ShopPage.tsx.
+const SHOP_FILTER_KEYS = ["s", "orderby", "per_page", "min_price", "max_price", "stock", "brand", "subcat", "product_cat"];
+
 const nextConfig: NextConfig = {
+  // A package-lock.json also exists in F:\Wamp64\www (outside this repo): pin the root to this project
+  turbopack: { root: path.resolve(process.cwd()) },
   // Same URLs as WordPress (/slug/)
   trailingSlash: true,
   cacheComponents: true,
@@ -30,8 +36,10 @@ const nextConfig: NextConfig = {
       { protocol: "http" as const, hostname },
       { protocol: "https" as const, hostname },
     ]),
-    formats: ["image/avif", "image/webp"],
-    qualities: [65, 75],
+    // WebP only: AVIF smoothed fine detail (text, pencils) and looked blurry next to the WP site
+    formats: ["image/webp"],
+    // Only one quality: every image (no quality prop) is served at 90. 75 looked blurry next to WP, which sends the original file.
+    qualities: [90],
     // Local WP host can resolve to a LAN IP, which the optimizer blocks by default
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
     // Optimized images are kept 31 days (default is 4 hours). WP gives a new upload a new file name.
@@ -39,8 +47,52 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 720, 1080, 1320, 1920],
     imageSizes: [128, 160, 256, 512],
   },
+  // WP images and uploads are read through our own /media/ path: the browser never sees the WordPress address
+  async rewrites() {
+    const wp = process.env.WP_URL?.replace(/\/$/, "");
+    // A shop / category URL WITHOUT a filter is the same for every visitor: show the static copy (src/app/shop-static,
+    // src/app/product-category-static), which the CDN serves with no function call. The address stays the same.
+    // Any filter key (same list as SHOP_QUERY_KEYS in ShopPage.tsx) keeps the per-request page. Other keys (utm_, fbclid)
+    // do not change the view, so they still get the static copy. This is a config rewrite: no proxy run is billed for it.
+    const noFilter = SHOP_FILTER_KEYS.map((key) => ({ type: "query" as const, key }));
+    return {
+      beforeFiles: [
+        { source: "/shop", missing: noFilter, destination: "/shop-static" },
+        { source: "/shop/page/:n(\\d+)", missing: noFilter, destination: "/shop-static/page/:n" },
+        { source: "/product-category/:path+", missing: noFilter, destination: "/product-category-static/:path+" },
+        { source: "/new-products", missing: noFilter, destination: "/new-products-static" },
+        { source: "/new-products/page/:n(\\d+)", missing: noFilter, destination: "/new-products-static/page/:n" },
+        { source: "/product-tag/:path+", missing: noFilter, destination: "/product-tag-static/:path+" },
+        { source: "/color/:path+", missing: noFilter, destination: "/color-static/:path+" },
+        { source: "/brand/:slug", missing: noFilter, destination: "/brand-static/:slug" },
+        { source: "/brand/:slug/page/:n(\\d+)", missing: noFilter, destination: "/brand-static/:slug/page/:n" },
+      ],
+      afterFiles: wp ? [{ source: "/media/:path*", destination: `${wp}/wp-content/:path*` }] : [],
+      fallback: [],
+    };
+  },
+  async redirects() {
+    return [
+      // Old WordPress search URL (/?s=word&post_type=product) -> our results page
+      { source: "/", has: [{ type: "query", key: "s", value: "(?<s>.*)" }], destination: "/search/?s=:s", permanent: false },
+      // The static copies are internal: opened directly they go to the real URL (never indexed as their own page)
+      { source: "/shop-static", destination: "/shop/", permanent: false },
+      { source: "/shop-static/:path*", destination: "/shop/:path*", permanent: false },
+      { source: "/product-category-static/:path*", destination: "/product-category/:path*", permanent: false },
+      { source: "/brand-static/:path*", destination: "/brand/:path*", permanent: false },
+      { source: "/new-products-static", destination: "/new-products/", permanent: false },
+      { source: "/new-products-static/:path*", destination: "/new-products/:path*", permanent: false },
+      { source: "/product-tag-static/:path*", destination: "/product-tag/:path*", permanent: false },
+      { source: "/color-static/:path*", destination: "/color/:path*", permanent: false },
+    ];
+  },
   async headers() {
     return [
+      {
+        // Files from WP: an upload gets a new name when replaced, so the browser may keep it 31 days
+        source: "/media/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2678400, s-maxage=2678400" }],
+      },
       {
         // Browser keeps optimized images for 31 days too, same as minimumCacheTTL above
         source: "/_next/image",

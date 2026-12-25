@@ -7,7 +7,7 @@
 //   (no tag) / tag=products -> catalog: /shop, /product-category, /product/[slug], category menu data
 //   tag=all                 -> EVERY tag in lib/cacheTags.ts
 // Layout (every page)
-//   tag=global              -> header + menus + footer (one WP call)
+//   tag=global              -> header + menus + footer + mega menu / home category grid (one WP call)
 //   tag=header | main-menu | footer
 // Home /
 //   tag=home-page | categories | products
@@ -15,12 +15,16 @@
 //   tag=wp-pages            -> /about-us, /delivery, /privacy, /terms-conditions
 //   ?page=about-us,delivery -> only those WP pages
 //   tag=blog-list | ?blog=slug1,slug2 -> blog list / only those posts (+ list)
+//   tag=blog-views          -> blog view counts (else refreshed every 5 minutes)
+// Home sliders / brands / search
+//   tag=home-products | brands | search | brand-<id>
 // Shop / product
 //   tag=categories | ?category=<id>,<id> | ?product=slug1,slug2 | tag=seo
 //
 // &mode=max keeps serving the old copy while it refreshes (use on the live site).
 // Several lists in one call (?product=a&page=about-us) are all cleared. POST also takes a JSON body:
-//   {"products":["a","b"],"pages":["about-us"],"blogs":["x"],"categories":[12]}
+//   {"products":["a","b"],"pages":["about-us"],"blogs":["x"],"categories":[12],"tags":["global","brands"]}
+// The secret may also be sent in the header x-revalidate-secret (the WP plugin does), instead of ?secret=.
 
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
@@ -50,7 +54,8 @@ async function clearCache(request: Request) {
   }
 
   const url = new URL(request.url);
-  if (url.searchParams.get("secret") !== secret) {
+  // header (WP plugin: the secret stays out of URLs and logs) or ?secret= (opening the URL in a browser)
+  if ((request.headers.get("x-revalidate-secret") ?? url.searchParams.get("secret")) !== secret) {
     return NextResponse.json({ error: "Bad secret." }, { status: 401 });
   }
 
@@ -68,7 +73,11 @@ async function clearCache(request: Request) {
   const products = list(url, body, "product");
   const pages = list(url, body, "page");
   const categories = list(url, body, "category");
-  if (blogs.length || products.length || pages.length || categories.length) {
+  // named tags from the WP plugin body {"tags":["global","brands"]}: "layout" = global, "all" = every tag
+  const wanted = toList(body?.tags).map((t) => (t === "layout" ? cacheTags.GLOBAL_TAG : t));
+  const tags = wanted.includes("all") ? ALL_TAGS : wanted.filter((t) => ALL_TAGS.includes(t));
+  if (blogs.length || products.length || pages.length || categories.length || tags.length) {
+    for (const name of tags) revalidateTag(name, profile);
     for (const slug of blogs) revalidateTag(cacheTags.blogPostTag(slug), profile);
     if (blogs.length) revalidateTag(cacheTags.BLOG_LIST_TAG, profile);
     for (const slug of products) revalidateTag(cacheTags.productTag(slug), profile);
@@ -79,12 +88,15 @@ async function clearCache(request: Request) {
       products_cleared: products,
       pages_cleared: pages,
       categories_cleared: categories,
+      tags_cleared: tags,
       mode: blocking ? "now" : "max",
       clearedAt: new Date().toISOString(),
     });
   }
 
-  const tag: string = url.searchParams.get("tag") ?? cacheTags.PRODUCTS_TAG;
+  // tag=layout = header + footer + menus (same word as the Clarkes site)
+  const asked = url.searchParams.get("tag") ?? cacheTags.PRODUCTS_TAG;
+  const tag: string = asked === "layout" ? cacheTags.GLOBAL_TAG : asked;
   for (const name of tag === "all" ? ALL_TAGS : [tag]) revalidateTag(name, profile);
 
   return NextResponse.json({
