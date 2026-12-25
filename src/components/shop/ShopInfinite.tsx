@@ -7,7 +7,10 @@ import { loadMoreProducts } from "@/app/actions/shop";
 import type { ShopInput } from "./ShopView";
 import ShopPagination from "./ShopPagination";
 
-type Props = { input: ShopInput; base: string; query: string; totalPages: number; children: ReactNode };
+// Pages already loaded in this visit: coming back to a category (or scrolling again) shows them without a server call
+const pageCache = new Map<string, ReactNode>();
+
+type Props ={ input: ShopInput; base: string; query: string; totalPages: number; children: ReactNode };
 
 export default function ShopInfinite({ input, base, query, totalPages, children }: Props) {
   const [more, setMore] = useState<ReactNode[]>([]);
@@ -27,7 +30,9 @@ export default function ShopInfinite({ input, base, query, totalPages, children 
         io.disconnect();
         setLoading(true);
         const next = page + 1;
-        loadMoreProducts({ ...input, page: next })
+        const key = JSON.stringify({ ...input, page: next });
+        const cached = pageCache.get(key);
+        (cached ? Promise.resolve(cached) : loadMoreProducts({ ...input, page: next }).then((n) => (n && pageCache.set(key, n), n)))
           .then((node) => {
             if (stop) return;
             if (node) {

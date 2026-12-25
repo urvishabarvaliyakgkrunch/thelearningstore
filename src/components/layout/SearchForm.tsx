@@ -14,6 +14,9 @@ import { AwsSearchIcon } from "./Icons";
 type Hit = { id: number; name: string; path: string; image: string | null; price: number; regularPrice: number; onSale: boolean; inStock: boolean; canAdd: boolean };
 type Answer = { items: Hit[]; total: number };
 
+// Answers kept for the whole visit (shared by the desktop + mobile search boxes), so a word is asked only once
+const cache = new Map<string, Answer>();
+
 // Bold the typed words inside a title, like the AWS plugin does
 function Highlight({ text, term }: { text: string; term: string }) {
   const words = term.split(" ").filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -39,12 +42,23 @@ export default function SearchForm({ id }: { id: string }) {
       setLoading(false);
       return;
     }
+    const key = clean.toLowerCase();
+    const hit = cache.get(key);
+    if (hit) {
+      // already searched in this browser: show it at once, no API call
+      setAnswer(hit);
+      setActive(-1);
+      setLoading(false);
+      return;
+    }
     const ctl = new AbortController();
     setLoading(true);
     const t = setTimeout(async () => {
       try {
         const res = await fetch(`/api/search-suggest/?s=${encodeURIComponent(clean)}`, { signal: ctl.signal });
-        setAnswer(res.ok ? ((await res.json()) as Answer) : { items: [], total: 0 });
+        const data: Answer = res.ok ? ((await res.json()) as Answer) : { items: [], total: 0 };
+        if (res.ok) cache.set(key, data); // failed answers are not cached
+        setAnswer(data);
         setActive(-1);
         setLoading(false);
       } catch {
