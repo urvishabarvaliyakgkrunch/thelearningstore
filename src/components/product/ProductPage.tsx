@@ -2,28 +2,28 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ProductCardsSkeleton } from "@/components/shop/ShopSkeleton";
 import ShopBreadcrumb from "@/components/shop/ShopBreadcrumb";
 import { decode, euro, exTax, salePercent } from "@/lib/html";
-import { getProductBundle } from "@/lib/wpProductView";
+import { getProductBundle, getRelatedPool } from "@/lib/wpProductView";
 import ProductGallery from "./ProductGallery";
 import ProductMeta from "./ProductMeta";
 import ProductPurchase from "./ProductPurchase";
 import ProductSummaryBox from "./ProductSummaryBox";
-import RelatedProducts from "./RelatedProducts";
+import RelatedSection from "./RelatedSection";
 import ReviewLink from "./ReviewLink";
 import SummaryTabs from "./SummaryTabs";
 
 export default async function ProductPage({ slug }: { slug: string }) {
-  // ONE bundle (cold: one WP call): product, reviews, related / people-also-bought pool, variations, brand logo
+  // First screen = ONE bundle (cold: one WP call): product, reviews, variations, brand logo
+  // Related is started NOW, side by side with the bundle (it only needs the slug), so it is ready before the visitor scrolls
+  const relatedPool = getRelatedPool(slug);
   const bundle = await getProductBundle(slug);
   // WP did not answer: "Try again" page, never a 404 (at `next build` the old rule stays: 404 for a minute, so one hiccup cannot fail the deploy)
   if (bundle.failed && process.env.NEXT_PHASE !== "phase-production-build") throw new Error("The shop could not load this product right now.");
   const product = bundle.product;
   if (!product) notFound();
   const reviews = bundle.reviews;
-  // WP shows 10 RANDOM products on every refresh, so the bigger pool goes to the client, which shuffles it
-  // on each page load (first 5 = Related, next 5 = People Also Bought).
-  const list = bundle.pool;
 
   return (
     <main id="main" className="site-main" role="main">
@@ -68,7 +68,10 @@ export default async function ProductPage({ slug }: { slug: string }) {
             </div>
           </div>
         )}
-        <RelatedProducts pool={list} />
+        {/* second call, streamed after the first screen */}
+        <Suspense fallback={<div className="kg-sp-related" role="status" aria-label="Loading related products" style={{ minHeight: 360 }}><ProductCardsSkeleton count={5} columns={4} /></div>}>
+          <RelatedSection pool={relatedPool} productId={product.id} />
+        </Suspense>
       </div>
     </main>
   );

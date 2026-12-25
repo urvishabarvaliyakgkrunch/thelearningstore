@@ -1,6 +1,7 @@
 // src/lib/wpProductView.ts
-// Everything the single product page needs. Cold: ONE plugin call (tls-shop/v1/product-view = product, related / upsell
-// products, same-category fill, reviews, variations, brand logo). Route missing / failed: the separate reads (old way).
+// FIRST SCREEN of the single product page = ONE plugin call (tls-shop/v1/product-view = product, reviews, variations, brand
+// logo). Related / People Also Bought = the SECOND call (tls-shop/v1/product-related), streamed after the first screen.
+// Route missing / failed: the separate reads (old way).
 // Never throws: `failed` tells the page to show "Try again" instead of a 404.
 import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
@@ -16,7 +17,6 @@ export type ProductBundle = {
   product: Product | null;
   failed?: true;
   reviews: Reviews;
-  pool: Product[]; // related + "people also bought" candidates, in order (Related = first 5, Also bought = next 5)
   variations: VariationRow[] | null; // null = not read here (the page reads them itself)
   brandLogo: string | null; // null = not read here
 };
@@ -44,13 +44,11 @@ async function readView(slug: string): Promise<ProductBundle | "failed"> {
     if (!res.ok) throw new Error(`product-view ${res.status}`);
     const d = (await res.json()) as Raw;
     cacheLife("hours");
-    if (!d.product) return { product: null, reviews: EMPTY_REVIEWS, pool: [], variations: null, brandLogo: null };
+    if (!d.product) return { product: null, reviews: EMPTY_REVIEWS, variations: null, brandLogo: null };
     const product = { ...mapProduct(d.product), attributes: mapAttributes(d.product.attributes) };
-    const ids = ((d.ids ?? []) as number[]).filter((id) => id !== product.id);
     return {
       product,
       reviews: toReviews(d.reviews as RawReviews),
-      pool: buildPool(product.id, ids, ((d.byIds ?? []) as Raw[]).map(mapProduct), ((d.sameCat ?? []) as Raw[]).map(mapProduct)),
       variations: d.variations ? mapVariations(d.variations.parent, d.variations.rows) : null,
       brandLogo: d.brandLogo ?? "",
     };
@@ -60,21 +58,13 @@ async function readView(slug: string): Promise<ProductBundle | "failed"> {
   }
 }
 
-// Old way (plugin route missing): product, extras, related and same-category reads
+// Old way (plugin route missing): product + reviews
 async function legacy(slug: string): Promise<ProductBundle> {
   const { product, failed } = await getProductResult(slug);
-  if (failed) return { product: null, failed: true, reviews: EMPTY_REVIEWS, pool: [], variations: null, brandLogo: null };
-  if (!product) return { product: null, reviews: EMPTY_REVIEWS, pool: [], variations: null, brandLogo: null };
+  if (failed) return { product: null, failed: true, reviews: EMPTY_REVIEWS, variations: null, brandLogo: null };
+  if (!product) return { product: null, reviews: EMPTY_REVIEWS, variations: null, brandLogo: null };
   const extras = await getProductExtras(slug);
-  const ids = [...new Set([...extras.related, ...extras.upsell])].filter((id) => id !== product.id).slice(0, POOL);
-  const catId = product.categories[product.categories.length - 1]?.id;
-  const sameCatRead = () => (catId ? getProducts({ category: catId, perPage: 30 }) : Promise.resolve({ items: [] as Product[] }));
-  const [byIds, early] = await Promise.all([
-    ids.length ? getProductsByIds(ids, productTag(slug)) : Promise.resolve([] as Product[]),
-    ids.length < POOL ? sameCatRead() : Promise.resolve(null),
-  ]);
-  const sameCat = byIds.length < POOL ? (early ?? (await sameCatRead())).items : [];
-  return { product, reviews: extras.reviews, pool: buildPool(product.id, ids, byIds, sameCat), variations: null, brandLogo: null };
+  return { product, reviews: extras.reviews, variations: null, brandLogo: null };
 }
 
 async function readBundle(slug: string): Promise<ProductBundle> {
@@ -83,6 +73,44 @@ async function readBundle(slug: string): Promise<ProductBundle> {
 }
 
 export const getProductBundle = cache(readBundle); // one lookup per request (metadata + page)
+
+// SECOND call: related + people-also-bought candidates, in order (Related = first 5, Also bought = next 5).
+// Never throws; a failed read = no section (1 min retry).
+async function legacyPool(slug: string, productId: number, catId: number | undefined): Promise<Product[]> {
+  const extras = await getProductExtras(slug);
+  const ids = [...new Set([...extras.related, ...extras.upsell])].filter((id) => id !== productId).slice(0, POOL);
+  const sameCatRead = () => (catId ? getProducts({ category: catId, perPage: 30 }) : Promise.resolve({ items: [] as Product[] }));
+  const [byIds, early] = await Promise.all([
+    ids.length ? getProductsByIds(ids, productTag(slug)) : Promise.resolve([] as Product[]),
+    ids.length < POOL ? sameCatRead() : Promise.resolve(null),
+  ]);
+  const sameCat = byIds.length < POOL ? (early ?? (await sameCatRead())).items : [];
+  return buildPool(productId, ids, byIds, sameCat);
+}
+
+export async function getRelatedPool(slug: string): Promise<Product[]> {
+  "use cache: remote";
+  cacheTag(PRODUCTS_TAG, productTag(slug));
+  try {
+    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/product-related?slug=${encodeURIComponent(slug)}`, { deadlineMs: 40_000, timeoutMs: 30_000 });
+    if (!res.ok) throw new Error(`product-related ${res.status}`);
+    const d = (await res.json()) as Raw;
+    const ids = ((d.ids ?? []) as number[]).filter((id) => id !== 0);
+    const pool = buildPool(0, ids, ((d.byIds ?? []) as Raw[]).map(mapProduct), ((d.sameCat ?? []) as Raw[]).map(mapProduct));
+    cacheLife("hours");
+    return pool;
+  } catch {
+    try {
+      const { product } = await getProductResult(slug);
+      const pool = product ? await legacyPool(slug, product.id, product.categories[product.categories.length - 1]?.id) : [];
+      cacheLife("hours");
+      return pool;
+    } catch {
+      cacheLife("failed");
+      return [];
+    }
+  }
+}
 
 // Brand logo when the bundle did not bring it (old way): same rule as before, slug at the end of the brand link
 export async function brandLogoOf(brandPath: string): Promise<string> {

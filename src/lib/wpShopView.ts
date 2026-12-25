@@ -22,12 +22,40 @@ export type ShopData = {
 
 type Raw = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- plugin JSON, narrowed below
 
+// The part that is the same on EVERY shop page (582 categories, order, brand terms, brand logos): ONE remote cache entry for
+// the whole site, so a cold category page only needs its own light call (grid + price range).
+type Global = Pick<ShopData, "cats" | "order" | "brandTerms" | "brands">;
+function mapGlobal(d: Raw): Global {
+  return {
+    cats: ((d.cats ?? []) as Raw[]).map(mapCategory),
+    order: d.order ?? {},
+    brandTerms: ((d.brandTerms ?? []) as Raw[]).map((t) => ({ id: t.id, slug: t.slug, name: decode(t.name), count: t.count })),
+    brands: ((d.brands ?? []) as Raw[]).map((b) => ({ id: b.id, slug: b.slug, name: decode(b.name), href: b.href, image: b.image ?? "" })),
+  };
+}
+
+async function getShopGlobal(): Promise<Global | null> {
+  "use cache: remote";
+  cacheTag(PRODUCTS_TAG, CATEGORIES_TAG, BRANDS_TAG);
+  try {
+    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/shop-view?part=global`, { deadlineMs: 40_000, timeoutMs: 30_000 });
+    if (!res.ok) throw new Error(`shop-view global ${res.status}`);
+    const g = mapGlobal((await res.json()) as Raw);
+    if (!g.cats.length) throw new Error("no categories");
+    cacheLife("hours");
+    return g;
+  } catch {
+    cacheLife("failed");
+    return null;
+  }
+}
+
 export async function getShopData(q: ShopDataInput): Promise<ShopData | null> {
   "use cache: remote";
   cacheTag(PRODUCTS_TAG, CATEGORIES_TAG, BRANDS_TAG);
   if (q.s) cacheTag(SEARCH_TAG);
   if (q.titleSlug) cacheTag(WP_PAGES_TAG, wpPageTag(q.titleSlug));
-  const params = new URLSearchParams({ page: String(q.page), per_page: String(q.perPage) });
+  const params = new URLSearchParams({ page: String(q.page), per_page: String(q.perPage), lite: "1" });
   for (const [k, v] of [["path", q.path], ["s", q.s], ["product_cat", q.productCat], ["title_slug", q.titleSlug], ["brand_slug", q.brandSlug], ["brand", q.brand], ["subcat", q.subcat], ["orderby", q.orderby]] as const) {
     if (v) params.set(k, v);
   }
@@ -35,20 +63,17 @@ export async function getShopData(q: ShopDataInput): Promise<ShopData | null> {
   if (q.maxPrice) params.set("max_price", String(q.maxPrice));
   if (q.inStock) params.set("stock", "1");
   try {
-    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/shop-view?${params}`, { deadlineMs: 40_000, timeoutMs: 30_000 });
+    // the page's own call and the site-wide part run together (the site-wide part is a cache hit after the first page)
+    const [res, g] = await Promise.all([wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/shop-view?${params}`, { deadlineMs: 40_000, timeoutMs: 30_000 }), getShopGlobal()]);
     if (!res.ok) throw new Error(`shop-view ${res.status}`);
+    if (!g) throw new Error("no global part");
     const d = (await res.json()) as Raw;
-    const cats = (d.cats as Raw[]).map(mapCategory);
-    if (!cats.length) throw new Error("no categories");
     if (d.catId) cacheTag(categoryTag(d.catId));
     if (d.brandId) cacheTag(brandTag(d.brandId));
     const total = Number(d.total ?? 0);
     cacheLife("hours");
     return {
-      cats,
-      order: d.order ?? {},
-      brandTerms: (d.brandTerms as Raw[]).map((t) => ({ id: t.id, slug: t.slug, name: decode(t.name), count: t.count })),
-      brands: (d.brands as Raw[]).map((b) => ({ id: b.id, slug: b.slug, name: decode(b.name), href: b.href, image: b.image ?? "" })),
+      ...g,
       title: decode(d.title ?? ""),
       ids: d.ids ?? null,
       result: { items: (d.products as Raw[]).map(mapProduct), total, totalPages: Math.max(1, Math.ceil(total / q.perPage)) },

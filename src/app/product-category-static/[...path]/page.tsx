@@ -7,11 +7,24 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
+import { ancestors } from "@/lib/categoryTree";
+import { getCategories } from "@/lib/wc";
 import { categoryMetadata, splitCategoryPath } from "@/components/shop/categoryMeta";
 
-// Cache Components needs at least one path at build. Only the root category: every other one is built on its first visit.
-export function generateStaticParams() {
-  return [{ path: ["shop-by-category"] }];
+// Built at deploy: the root + its sub-categories + their sub-categories (3 levels, ~85 pages), so the first visitor of those
+// does not wait for WordPress. Deeper categories are built on their first visit. WP down at build = root only.
+export async function generateStaticParams() {
+  const root = [{ path: ["shop-by-category"] }];
+  try {
+    const cats = await getCategories();
+    const ok = cats.filter((c) => c.count > 0 && !["uncategorized", "discount-allowed", "paint-adhesives"].includes(c.slug));
+    const paths = ok
+      .map((c) => [...ancestors(cats, c).map((a) => a.slug)])
+      .filter((segs) => segs[0] === "shop-by-category" && segs.length <= 3);
+    return paths.length ? paths.map((path) => ({ path })) : root;
+  } catch {
+    return root;
+  }
 }
 
 export async function generateMetadata({ params }: PageProps<"/product-category-static/[...path]">): Promise<Metadata> {
