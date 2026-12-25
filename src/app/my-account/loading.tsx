@@ -1,5 +1,5 @@
-import { AccountSkeleton } from "@/components/skeletons/CartSkeletons";
+import AccountLoading from "@/components/account/AccountLoading";
 
 export default function Loading() {
-  return <AccountSkeleton />;
+  return <AccountLoading />;
 }
