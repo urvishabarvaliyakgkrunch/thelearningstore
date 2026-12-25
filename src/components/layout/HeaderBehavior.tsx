@@ -2,10 +2,18 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 // Mega menu, off-canvas panels, accordions and sticky class. Same logic as the WP tls-header.js,
 // attached to the server-rendered markup so the header HTML stays static.
 export default function HeaderBehavior() {
+  const pathname = usePathname();
+
+  // Any page change (link, back button, search submit) closes the mobile panels
+  useEffect(() => {
+    document.querySelectorAll(".kg-off-canvas.kg-open, [data-kg-off-canvas-overlay].kg-open").forEach((el) => el.classList.remove("kg-open"));
+  }, [pathname]);
+
   useEffect(() => {
     const off: Array<() => void> = [];
     const on = (t: EventTarget, e: string, fn: EventListener, o?: AddEventListenerOptions) => {
@@ -102,6 +110,12 @@ export default function HeaderBehavior() {
       }),
     );
     document.querySelectorAll("[data-kg-off-canvas-close]").forEach((b) => on(b, "click", closeAll));
+    // a link inside the mobile menu / search panel was clicked: the page changes, so the panel must close
+    document.querySelectorAll(".kg-off-canvas").forEach((p) =>
+      on(p, "click", (e) => {
+        if ((e.target as Element).closest("a[href]")) closeAll();
+      }),
+    );
     if (overlay) on(overlay, "click", closeAll);
     on(document, "keydown", (e) => (e as KeyboardEvent).key === "Escape" && closeAll());
 

@@ -59,3 +59,14 @@ body {
 
 /* Product card images: the full-size file (sharp on phones), cropped to a centred square like WooCommerce's 300x300 thumbnail */
 img.kg-thumb-crop { aspect-ratio: 1 / 1; object-fit: cover !important; }
+
+/* ========== Mobile side gutter: ONE value (20px) on every page, nothing doubled ========== */
+:root { --tls-gutter-m: 20px; }
+@media (max-width: 575px) {
+  body .site-main { padding-inline: 0 !important; }
+  /* home sliders: arrows are hidden on phones, so the 22px arrow space is not needed */
+  .tls-home-products .tls-home-products__inner .tls-topsellers-wrap,
+  .tls-home-products .tls-home-products__inner .tls-newproducts-wrap { padding-inline: 0 !important; }
+  .tls-topsellers-wrap .swiper-button-prev, .tls-topsellers-wrap .swiper-button-next,
+  .tls-newproducts-wrap .swiper-button-prev, .tls-newproducts-wrap .swiper-button-next { display: none !important; }
+}

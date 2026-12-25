@@ -1077,7 +1077,7 @@ body.rtl .woosw-list .woosw-share .woosw-share-label, body.rtl .woosw-list .woos
 .kg-wishlist-page .woosw-list .woosw-item--atc .button:hover { background: #ffa616; }
 @media (max-width: 600px) {
   .kg-wishlist-page .woosw-list table.woosw-items .woosw-item--actions { width: auto; }
-  .kg-wishlist-page .page-content { padding: 10px 15px 40px; }
+  .kg-wishlist-page .page-content { padding: 10px 20px 40px; }
 }
 
 /* ===== Wishlist popup: site theme (blue header, rounded, readable buttons) ===== */

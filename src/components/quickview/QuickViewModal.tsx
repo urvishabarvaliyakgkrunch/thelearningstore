@@ -4,6 +4,7 @@
 import { optimizeHtmlImages } from "@/lib/htmlImages";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import CompareButton from "@/components/lists/CompareButton";
 import VariationPicker from "@/components/product/VariationPicker";
@@ -106,6 +107,12 @@ function Content({ p }: { p: QuickViewData }) {
 // One modal for the whole site (rendered in the layout); same markup as the Addonify plugin
 export default function QuickViewModal() {
   const data = useSyncExternalStore(subscribe, getCurrent, getServerCurrent);
+  const pathname = usePathname();
+
+  // The page changed (cart / checkout / product link from the quick view or the "added to cart" card): the modal must close
+  useEffect(() => {
+    closeQuickView();
+  }, [pathname]);
 
   useEffect(() => {
     if (!data) return;

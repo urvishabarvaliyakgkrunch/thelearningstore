@@ -126,7 +126,7 @@
 #addonify-compare-products-table td:not(:first-child)[class*=adfy-compare-products-td-field-attribute] p{margin:0}
 @media (max-width:1024px){#addonify-compare-products-table-wrapper{overflow-x:auto;width:100%}
 }
-@media (max-width:575px){#addonify-compare-products-table-wrapper{padding:20px 15px}
+@media (max-width:575px){#addonify-compare-products-table-wrapper{padding:20px}
 }
 @media (max-width:575px){#addonify-compare-products-table-wrapper #addonify-compare-products-table{border:none;display:block;margin:0;overflow:auto;padding:0;width:100%}
 }

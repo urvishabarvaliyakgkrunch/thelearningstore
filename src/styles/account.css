@@ -725,7 +725,7 @@
 
 	.woocommerce-account.logged-in .woocommerce,
 	.woocommerce-account:not(.logged-in) .woocommerce {
-		padding: 10px 15px 30px;
+		padding: 10px 20px 30px;
 	}
 
 	.woocommerce-account h1.entry-title,
