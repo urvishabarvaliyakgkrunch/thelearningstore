@@ -2,7 +2,17 @@
 import Image from "next/image";
 import { getGlobal } from "@/lib/wpGlobal";
 import { wpImage } from "@/lib/wpUrl";
+import { createHash } from "node:crypto";
 import { FacebookIcon } from "./Icons";
+
+// A payment icon bigger than this is sent as a file (/api/footer-icon/), not inline on every page
+const BIG_ICON = 4096;
+const hash = (s: string) => createHash("sha1").update(s).digest("hex").slice(0, 10);
+const svgSize = (svg: string) => {
+  const tag = svg.slice(0, svg.indexOf(">"));
+  const n = (a: string) => Number(tag.match(new RegExp(`\\s${a}="(\\d+(?:\\.\\d+)?)"`))?.[1]) || undefined;
+  return { width: n("width") ?? 64, height: n("height") ?? 39 };
+};
 
 // Logo + address + social, delivery text + payment icons (ACF options in WP)
 export default async function AboveFooter() {
@@ -29,9 +39,16 @@ export default async function AboveFooter() {
         <div className="tls-above-footer__col tls-above-footer__col--delivery">
           <p className="tls-above-footer__delivery-text">{footer.deliveryText}</p>
           <div className="tls-above-footer__payments">
-            {footer.payments.map((p) => (
-              <span key={p.name} className="tls-above-footer__pay" data-tooltip={p.name} dangerouslySetInnerHTML={{ __html: p.icon }} />
-            ))}
+            {footer.payments.map((p) =>
+              p.icon.length > BIG_ICON && p.icon.startsWith("<svg") ? (
+                <span key={p.name} className="tls-above-footer__pay" data-tooltip={p.name}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- SVG file from our own route, no optimizer needed */}
+                  <img src={`/api/footer-icon/?n=${encodeURIComponent(p.name)}&v=${hash(p.icon)}`} alt={p.name} {...svgSize(p.icon)} loading="lazy" decoding="async" />
+                </span>
+              ) : (
+                <span key={p.name} className="tls-above-footer__pay" data-tooltip={p.name} dangerouslySetInnerHTML={{ __html: p.icon }} />
+              ),
+            )}
           </div>
         </div>
       </div>
