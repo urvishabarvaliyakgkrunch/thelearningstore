@@ -11,6 +11,7 @@ import WishlistSync from "@/components/lists/WishlistSync";
 import WishlistLoginPopup from "@/components/lists/WishlistLoginPopup";
 import CartSync from "@/components/cart/CartSync";
 import QuickViewModal from "@/components/quickview/QuickViewModal";
+import ScrollToTop from "@/components/layout/ScrollToTop";
 import "./globals.css";
 
 const ubuntu = Ubuntu({
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WishlistNotice />
         <WishlistLoginPopup />
         <Suspense fallback={null}><CartSync /></Suspense>
+        <Suspense fallback={null}><ScrollToTop /></Suspense>
       </body>
     </html>
   );
