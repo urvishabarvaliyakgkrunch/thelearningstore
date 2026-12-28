@@ -62,7 +62,7 @@ export default function NewsletterForm() {
                 </span>
               </span>{" "}
               I have read and agree to the{" "}
-              <a href="/privacy-policy/" target="_blank" rel="noopener"><strong>Privacy Policy</strong></a>
+              <a href="/privacy/" target="_blank" rel="noopener"><strong>Privacy Policy</strong></a>
             </label>
           </p>
         </div>

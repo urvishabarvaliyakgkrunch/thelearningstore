@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { PRODUCTS_TAG } from "@/lib/cacheTags";
 import { decode } from "@/lib/html";
 import { wpFetch } from "@/lib/wpFetch";
+import { WpBusyError } from "@/lib/keepLastGood";
 
 const API = `${process.env.WP_URL ?? ""}/wp-json/wc/store/v1`;
 
@@ -21,7 +22,7 @@ async function read(path: string): Promise<{ rows: Raw[]; pages: number }> {
   return { rows: (await res.json()) as Raw[], pages: Number(res.headers.get("x-wp-totalpages") ?? 1) };
 }
 
-// null = no such attribute / term (404). A failed WP read is kept 1 minute only.
+// null = no such attribute / term (404). WP busy THROWS (lib/keepLastGood.ts), never a cached 404; outside "use cache" use orFallback().
 export async function getAttrTerm(taxonomy: string, slug: string): Promise<AttrTerm | null> {
   "use cache: remote";
   cacheTag(PRODUCTS_TAG);
@@ -44,9 +45,8 @@ export async function getAttrTerm(taxonomy: string, slug: string): Promise<AttrT
     }
     cacheLife("hours");
     return null;
-  } catch {
-    cacheLife("failed");
-    return null;
+  } catch (err) {
+    throw new WpBusyError(`attribute term ${taxonomy}/${slug} (${(err as Error)?.message ?? err})`);
   }
 }
 

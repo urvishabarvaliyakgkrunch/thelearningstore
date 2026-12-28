@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { wpQuery } from "@/lib/wpGraphql";
 import { getTagBySlug } from "@/lib/wpTags";
+import { orFallback } from "@/lib/keepLastGood";
 
 // ["slug"] or ["slug","page","2"]
 export function splitTagPath(path: string[]): { slug: string; page: number } {
@@ -12,7 +13,7 @@ export function splitTagPath(path: string[]): { slug: string; page: number } {
 
 export async function tagMetadata(path: string[]): Promise<Metadata> {
   const { slug, page } = splitTagPath(path);
-  const tag = await getTagBySlug(slug);
+  const tag = await orFallback(getTagBySlug(slug), null, `tag title ${slug}`); // WP busy: default title
   return tag ? { title: `${tag.name}${page > 1 ? ` - Page ${page}` : ""}`, alternates: { canonical: `${tag.href}${page > 1 ? `page/${page}/` : ""}` } } : {};
 }
 

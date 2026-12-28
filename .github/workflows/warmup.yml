@@ -10,13 +10,13 @@ jobs:
     # only when Vercel says the production deploy succeeded (not previews)
     if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node tools/warmup.mjs --max=100 --concurrency=1 --delay=1500
+      - run: node tools/warmup.mjs --max=150 --delay=1500
         env:
           NEXT_PUBLIC_SITE_URL: https://thelearningstore.vercel.app
           WP_URL: https://thelearningstore-ie.stackstaging.com

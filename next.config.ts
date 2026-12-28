@@ -78,6 +78,8 @@ const nextConfig: NextConfig = {
     return [
       // Old WordPress search URL (/?s=word&post_type=product) -> our results page
       { source: "/", has: [{ type: "query", key: "s", value: "(?<s>.*)" }], destination: "/search/?s=:s", permanent: false },
+      // WP's default privacy page address (old links, the WP newsletter text): our page is /privacy/
+      { source: "/privacy-policy", destination: "/privacy/", permanent: true },
       // The static copies are internal: opened directly they go to the real URL (never indexed as their own page)
       { source: "/shop-static", destination: "/shop/", permanent: false },
       { source: "/shop-static/:path*", destination: "/shop/:path*", permanent: false },
