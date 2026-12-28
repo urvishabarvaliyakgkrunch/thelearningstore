@@ -1,16 +1,25 @@
 // src/components/shop/categoryMeta.ts
 // Page title of a category URL (/product-category/a/b/ and /product-category/a/b/page/2/): the WP category name.
-// Shared by the normal category route and its static copy (product-category-static).
+// Shared by the normal category route and its static copy (product-category-static). shopMetadata: the static shop copies.
 import type { Metadata } from "next";
 import { findByPath } from "@/lib/categoryTree";
 import { decode } from "@/lib/html";
 import { getCategories } from "@/lib/wc";
 import { getShopData } from "@/lib/wpShopView";
+import { pageMetadata } from "@/lib/wpPageTitle";
 
 // "a/b/page/2" -> segments ["a","b"], page 2
 export function splitCategoryPath(path: string[]): { segments: string[]; page: number } {
   const at = path.indexOf("page");
   return { segments: at >= 0 ? path.slice(0, at) : path, page: at >= 0 ? Number(path[at + 1]) || 1 : 1 };
+}
+
+// Page title of the static /shop/ and /new-products/ copies (and /page/N/): the WP page title from the SAME shop-view call
+// the page itself makes (same input as getShopView without filters = the same cache entry), so no separate GraphQL title
+// read. Route missing / no title: the GraphQL page title as before.
+export async function shopMetadata(titleSlug: "shop" | "new-products", page: number): Promise<Metadata> {
+  const data = await getShopData({ path: "", s: "", brandSlug: "", productCat: "", titleSlug, brand: "", subcat: "", page, perPage: 50, orderby: titleSlug === "new-products" ? "date" : "", minPrice: 0, maxPrice: 0, inStock: false });
+  return data?.title ? { title: data.title } : pageMetadata(titleSlug);
 }
 
 export async function categoryMetadata(path: string[]): Promise<Metadata> {

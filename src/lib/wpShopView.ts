@@ -50,6 +50,12 @@ async function getShopGlobal(): Promise<Global | null> {
   }
 }
 
+// All product categories from the site-wide part (ONE cached WP call, shared with every shop / category page).
+// null = plugin route missing / failed: the caller uses getCategories() (Store API, 6 paged calls).
+export async function getShopCategories(): Promise<Category[] | null> {
+  return (await getShopGlobal())?.cats ?? null;
+}
+
 export async function getShopData(q: ShopDataInput): Promise<ShopData | null> {
   "use cache: remote";
   cacheTag(PRODUCTS_TAG, CATEGORIES_TAG, BRANDS_TAG);

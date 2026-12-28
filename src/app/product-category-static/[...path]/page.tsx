@@ -9,6 +9,7 @@ import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { ancestors } from "@/lib/categoryTree";
 import { getCategories } from "@/lib/wc";
+import { getShopCategories } from "@/lib/wpShopView";
 import { categoryMetadata, splitCategoryPath } from "@/components/shop/categoryMeta";
 
 // Built at deploy: the root + its sub-categories (2 levels, ~25 pages), so the first visitor of those
@@ -16,7 +17,8 @@ import { categoryMetadata, splitCategoryPath } from "@/components/shop/categoryM
 export async function generateStaticParams() {
   const root = [{ path: ["shop-by-category"] }];
   try {
-    const cats = await getCategories();
+    // the site-wide shop part (1 cached call, the category pages read it anyway); Store API list (6 calls) only as fallback
+    const cats = (await getShopCategories()) ?? (await getCategories());
     const ok = cats.filter((c) => c.count > 0 && !["uncategorized", "discount-allowed", "paint-adhesives"].includes(c.slug));
     const paths = ok
       .map((c) => [...ancestors(cats, c).map((a) => a.slug)])
