@@ -1,7 +1,7 @@
 // src/components/pages/BlogPostPage.tsx
 import { optimizeHtmlImages } from "@/lib/htmlImages";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { wpImage } from "@/lib/wpUrl";
 import type { BlogPost } from "@/types/blog";
 import BlogCommentForm from "./BlogCommentForm";

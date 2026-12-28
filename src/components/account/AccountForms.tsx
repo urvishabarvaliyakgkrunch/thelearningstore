@@ -1,7 +1,7 @@
 // src/components/account/AccountForms.tsx
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { useActionState } from "react";
 import { loginAction, registerAction } from "@/app/actions/account";
 import Field from "@/components/account/Field";

@@ -1,6 +1,6 @@
 // src/components/shop/ShopBreadcrumb.tsx
 import { Fragment } from "react";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 
 export type ShopCrumb = { name: string; href?: string };
 

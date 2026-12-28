@@ -1,7 +1,7 @@
 // src/components/shop/PriceFilter.tsx
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import FilterBox from "./FilterBox";

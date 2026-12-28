@@ -1,6 +1,7 @@
 // src/components/shop/LoopCard.tsx
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
+import NavLink from "@/components/layout/NavLink";
 import LoopAddToCart from "@/components/cart/LoopAddToCart";
 import CompareButton from "@/components/lists/CompareButton";
 import WishlistButton from "@/components/lists/WishlistButton";
@@ -33,7 +34,7 @@ export default function LoopCard({ p, priority }: { p: Product; priority?: boole
         <div className="tls-product-card__meta kg-product__meta">
           {p.brand && (
             <div className="kg-product__brand">
-              <span className="kg-product__brand-label">Brand:</span> <span className="kg-product__brand-value"><Link href={p.brand.path}>{p.brand.name}</Link></span>
+              <span className="kg-product__brand-label">Brand:</span> <span className="kg-product__brand-value"><NavLink href={p.brand.path}>{p.brand.name}</NavLink></span>
             </div>
           )}
           {p.sku && (

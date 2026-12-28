@@ -1,6 +1,6 @@
 // src/components/shop/BrandFilter.tsx
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { toggleHref } from "@/lib/filterUrl";
 import { wpImage } from "@/lib/wpUrl";
 import FilterBox from "./FilterBox";

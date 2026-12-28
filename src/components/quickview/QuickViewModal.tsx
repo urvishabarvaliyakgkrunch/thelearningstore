@@ -3,7 +3,7 @@
 
 import { optimizeHtmlImages } from "@/lib/htmlImages";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import CompareButton from "@/components/lists/CompareButton";

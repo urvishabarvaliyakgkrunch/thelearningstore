@@ -1,5 +1,5 @@
 // src/components/shop/ShopPagination.tsx
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 
 type Props = { base: string; page: number; totalPages: number; query: string };
 

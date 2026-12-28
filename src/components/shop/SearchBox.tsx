@@ -1,7 +1,7 @@
 // src/components/shop/SearchBox.tsx
 // Top of the search results page (same as the WP theme template kg-search-product.php): search field + category + SEARCH button,
 // "Products meeting the search criteria" heading and the "Clear All / By text" chips.
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import type { Category } from "@/types/shop";
 
 type Props = { sortLabel?: string; term: string; cats: Category[]; roots: string[]; excluded: string[]; selected: string; clearHref: string };

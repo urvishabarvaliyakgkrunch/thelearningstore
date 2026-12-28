@@ -1,0 +1,22 @@
+# Warms the Vercel cache after every PRODUCTION deploy (tools/warmup.mjs): first real visitors do not wait for WordPress.
+# Also runnable by hand: GitHub > Actions > "Warm cache" > Run workflow.
+name: Warm cache
+on:
+  deployment_status:
+  workflow_dispatch:
+
+jobs:
+  warmup:
+    # only when Vercel says the production deploy succeeded (not previews)
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/warmup.mjs --concurrency=2 --delay=200
+        env:
+          NEXT_PUBLIC_SITE_URL: https://thelearningstore.vercel.app
+          WP_URL: https://thelearningstore-ie.stackstaging.com

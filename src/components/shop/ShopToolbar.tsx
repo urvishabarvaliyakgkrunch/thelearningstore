@@ -1,7 +1,7 @@
 // src/components/shop/ShopToolbar.tsx
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { useList } from "@/hooks/useList";
 import { compareStore } from "@/store/listStore";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";

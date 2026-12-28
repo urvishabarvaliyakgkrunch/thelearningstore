@@ -1,5 +1,5 @@
 // src/components/pages/ErrorPage.tsx
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import type { ReactNode } from "react";
 import PageFrame from "./PageFrame";
 

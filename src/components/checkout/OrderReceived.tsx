@@ -1,5 +1,5 @@
 // src/components/checkout/OrderReceived.tsx
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { orderDate } from "@/components/account/OrdersTable";
 import type { OrderFull } from "@/types/account";
 import { decode } from "@/lib/html";

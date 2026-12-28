@@ -1,7 +1,7 @@
 // src/components/checkout/PaymentBox.tsx
 import { Fragment } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import type { CheckoutConfig, FieldErrors } from "@/types/checkout";
 
 type Props = {

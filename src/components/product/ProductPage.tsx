@@ -1,5 +1,5 @@
 // src/components/product/ProductPage.tsx
-import Link from "next/link";
+import NavLink from "@/components/layout/NavLink";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductCardsSkeleton } from "@/components/shop/ShopSkeleton";
@@ -64,7 +64,7 @@ export default async function ProductPage({ slug }: { slug: string }) {
           <div className="kg-product-tags" aria-label="Product tags">
             <span className="kg-product-tags__label">Tags:</span>
             <div className="kg-product-tags__list">
-              {product.tags.map((t) => <Link key={t.path} className="kg-product-tags__tag" href={t.path}>{t.name}</Link>)}
+              {product.tags.map((t) => <NavLink key={t.path} className="kg-product-tags__tag" href={t.path}>{t.name}</NavLink>)}
             </div>
           </div>
         )}

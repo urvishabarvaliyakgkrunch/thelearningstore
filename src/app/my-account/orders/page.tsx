@@ -1,6 +1,6 @@
 // src/app/my-account/orders/page.tsx
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import AccountFrame from "@/components/account/AccountFrame";
 import VerifyEmailBox from "@/components/account/VerifyEmailBox";
 import Notice from "@/components/account/Notice";

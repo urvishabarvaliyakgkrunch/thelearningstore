@@ -5,6 +5,7 @@ import { Ubuntu } from "next/font/google";
 import Footer from "@/components/layout/Footer";
 import CompareDock from "@/components/lists/CompareDock";
 import Header from "@/components/layout/Header";
+import NavGate from "@/components/layout/NavGate";
 import CartNotice from "@/components/cart/CartNotice";
 import WishlistNotice from "@/components/lists/WishlistNotice";
 import WishlistSync from "@/components/lists/WishlistSync";
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={ubuntu.variable}>
       <body>
         <Header />
-        {children}
+        <NavGate>{children}</NavGate>
         <Footer />
         <Suspense fallback={null}><QuickViewModal /></Suspense>
         <Suspense fallback={null}><CompareDock /></Suspense>

@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { useEffect, useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { wpImageOr } from "@/lib/wpUrl";

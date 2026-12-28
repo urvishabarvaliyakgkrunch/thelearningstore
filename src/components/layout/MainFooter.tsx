@@ -1,5 +1,5 @@
 // src/components/layout/MainFooter.tsx
-import Link from "next/link";
+import NavLink from "./NavLink";
 import { getGlobal } from "@/lib/wpGlobal";
 import { getMenus } from "@/lib/wpMenus";
 import NewsletterForm from "./NewsletterForm";
@@ -18,7 +18,7 @@ export default async function MainFooter() {
                 <ul className="tls-main-footer__links">
                   {col.links.map((l) => (
                     <li key={l.name} className="menu-item">
-                      <Link prefetch={false} href={l.href}>{l.name}</Link>
+                      <NavLink href={l.href}>{l.name}</NavLink>
                     </li>
                   ))}
                 </ul>

@@ -1,6 +1,6 @@
 // src/components/shop/SortChips.tsx
 // "Clear All" + "orderby: price high to low" bar shown above the toolbar once a sort is chosen (WP / WOOF top panel)
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 
 export const SORT_LABELS: Record<string, string> = {
   popularity: "popularity", date: "newness", title: "name A to Z", "title-desc": "name Z to A", price: "price low to high",

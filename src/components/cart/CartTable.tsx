@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { euro } from "@/lib/html";
 import { wpImageOr } from "@/lib/wpUrl";
 import { removeFromCart } from "@/store/cartStore";

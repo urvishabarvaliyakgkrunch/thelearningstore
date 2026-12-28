@@ -1,7 +1,7 @@
 // src/components/shop/CategorySlider.tsx
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { Navigation, Pagination } from "swiper/modules";

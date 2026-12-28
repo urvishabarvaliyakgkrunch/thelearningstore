@@ -1,6 +1,6 @@
 // src/components/pages/BlogList.tsx
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { getBlogList } from "@/lib/wpBlog";
 import { wpImageOr } from "@/lib/wpUrl";
 import PageFrame from "./PageFrame";

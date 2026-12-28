@@ -1,6 +1,6 @@
 // src/components/home/HomeCategories.tsx
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { wpImageOr } from "@/lib/wpUrl";
 import type { HomeCategory } from "@/types/home";
 

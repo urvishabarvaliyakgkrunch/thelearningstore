@@ -1,6 +1,6 @@
 // src/components/product/ProductMeta.tsx
 import Image from "next/image";
-import Link from "next/link";
+import NavLink from "@/components/layout/NavLink";
 import { brandLogoOf } from "@/lib/wpProductView";
 import type { Product } from "@/types/shop";
 
@@ -28,10 +28,10 @@ export default async function ProductMeta({ product, logo: given }: { product: P
       </div>
       {brand && (
         <div className="kg-single-product-meta__brand">
-          <Link className="kg-single-product-meta__brand-link" href={brand.path}>
+          <NavLink className="kg-single-product-meta__brand-link" href={brand.path}>
             {logo && <Image className="kg-single-product-meta__brand-logo" src={logo} alt={brand.name} width={72} height={48} sizes="72px" />}
             <span className="kg-single-product-meta__brand-text">{brand.name}</span>
-          </Link>
+          </NavLink>
         </div>
       )}
     </div>

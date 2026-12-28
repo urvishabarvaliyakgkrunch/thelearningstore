@@ -1,5 +1,5 @@
 // src/components/cart/EmptyCart.tsx
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 
 export default function EmptyCart() {
   return (

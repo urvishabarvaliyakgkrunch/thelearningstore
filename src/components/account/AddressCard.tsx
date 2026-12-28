@@ -1,5 +1,5 @@
 // src/components/account/AddressCard.tsx
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import type { Address, AddressType } from "@/types/account";
 
 export default function AddressCard({ type, address }: { type: AddressType; address: Address }) {

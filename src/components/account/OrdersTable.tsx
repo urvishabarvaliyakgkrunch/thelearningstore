@@ -1,5 +1,5 @@
 // src/components/account/OrdersTable.tsx
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import type { OrderRow } from "@/types/account";
 
 export const orderDate = (iso: string) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric" });

@@ -1,7 +1,7 @@
 // src/components/product/SummaryTabs.tsx
 "use client";
 
-import Link from "next/link";
+import NavLink from "@/components/layout/NavLink";
 import { optimizeHtmlImages } from "@/lib/htmlImages";
 import { useEffect, useState } from "react";
 import type { Reviews } from "@/lib/wpReviews";
@@ -56,7 +56,7 @@ export default function SummaryTabs({ description, attributes, reviews, productI
                           <span key={t.slug || t.name}>
                             {i > 0 && ", "}
                             {/* same links as WP: brand -> /brand/<slug>/, colour -> /color/<slug>/; an attribute without a page is plain text */}
-                            {termHref(a.taxonomy, t.slug) ? <Link href={termHref(a.taxonomy, t.slug)!}>{t.name}</Link> : t.name}
+                            {termHref(a.taxonomy, t.slug) ? <NavLink href={termHref(a.taxonomy, t.slug)!}>{t.name}</NavLink> : t.name}
                           </span>
                         ))}
                       </p>

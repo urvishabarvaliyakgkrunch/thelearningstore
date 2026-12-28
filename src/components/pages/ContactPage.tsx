@@ -1,6 +1,6 @@
 // src/components/pages/ContactPage.tsx
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { PhoneBoxIcon, PinIcon } from "./ContactIcons";
 import ContactForm from "./ContactForm";
 import { getContactSettings } from "@/lib/wpContactPage";

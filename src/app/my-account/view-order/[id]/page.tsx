@@ -1,6 +1,6 @@
 // src/app/my-account/view-order/[id]/page.tsx
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { notFound } from "next/navigation";
 import AccountFrame from "@/components/account/AccountFrame";
 import { orderDate } from "@/components/account/OrdersTable";

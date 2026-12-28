@@ -1,6 +1,6 @@
 // src/app/my-account/downloads/page.tsx
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import AccountFrame from "@/components/account/AccountFrame";
 import { requireUser } from "@/lib/account/currentUser";
 import { accountCall } from "@/lib/account/wpAccount";

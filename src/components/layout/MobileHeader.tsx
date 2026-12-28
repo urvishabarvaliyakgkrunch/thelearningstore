@@ -1,6 +1,6 @@
 // src/components/layout/MobileHeader.tsx
 import Image from "next/image";
-import Link from "next/link";
+import NavLink from "./NavLink";
 import type { MenuLink } from "@/types/global";
 import type { MenuPanel } from "@/types/home";
 import { wpImage } from "@/lib/wpUrl";
@@ -23,18 +23,18 @@ export default function MobileHeader({ panels, rightMenu, logo }: { panels: Menu
       <div className="kg-header-mobile">
         <div className="kg-top-bar">
           <div className="header-inner kg-top-bar__inner">
-            <Link prefetch={false} href="/my-account/" className="kg-top-bar__login">
+            <NavLink href="/my-account/" className="kg-top-bar__login">
               <span className="kg-top-bar__login-icon"><UserIcon /></span>
               <AuthLabel label="Login" />
-            </Link>
+            </NavLink>
           </div>
         </div>
         <div className="kg-mid-bar">
           <div className="header-inner kg-mid-bar__inner">
             <div className="kg-logo-wrap">
-              <Link prefetch={false} href="/" className="kg-logo" title="The Learning Store">
+              <NavLink href="/" className="kg-logo" title="The Learning Store">
                 {logo.src ? <Image src={wpImage(logo.src)} alt={logo.alt} width={240} height={104} sizes="240px" /> : <span>{logo.alt}</span>}
-              </Link>
+              </NavLink>
             </div>
             <div className="kg-mid-bar__actions">
               <button type="button" className="kg-menu-trigger" data-kg-off-canvas="kg-main-menu" aria-label="Open menu">
@@ -43,7 +43,7 @@ export default function MobileHeader({ panels, rightMenu, logo }: { panels: Menu
               <button type="button" className="kg-search-trigger" data-kg-off-canvas="kg-search-panel" aria-label="Search">
                 <SearchIcon size={19} />
               </button>
-              <Link prefetch={false} href="/cart/" className="kg-cart" title="View Cart">
+              <NavLink href="/cart/" className="kg-cart" title="View Cart">
                 <span className="kg-cart__icon" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                     <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
@@ -51,7 +51,7 @@ export default function MobileHeader({ panels, rightMenu, logo }: { panels: Menu
                   </svg>
                   <MobileCartBadge />
                 </span>
-              </Link>
+              </NavLink>
             </div>
           </div>
         </div>
@@ -91,12 +91,12 @@ export default function MobileHeader({ panels, rightMenu, logo }: { panels: Menu
                         </button>
                         <ul id={subId} className="kg-mobile-subaccordion" hidden>
                           {p.subs.map((s) => (
-                            <li key={s.href}><Link prefetch={false} href={s.href}>{s.name}</Link></li>
+                            <li key={s.href}><NavLink href={s.href}>{s.name}</NavLink></li>
                           ))}
                         </ul>
                       </>
                     ) : (
-                      <Link prefetch={false} href={p.href} className="kg-mobile-accordion__toggle kg-mobile-accordion__toggle--link">{p.title}</Link>
+                      <NavLink href={p.href} className="kg-mobile-accordion__toggle kg-mobile-accordion__toggle--link">{p.title}</NavLink>
                     )}
                   </li>
                 );
@@ -104,10 +104,10 @@ export default function MobileHeader({ panels, rightMenu, logo }: { panels: Menu
             </ul>
           </li>
           {rightMenu.map((m) => (
-            <li key={m.href} className="kg-mobile-nav__item"><Link prefetch={false} href={m.href}>{m.name}</Link></li>
+            <li key={m.href} className="kg-mobile-nav__item"><NavLink href={m.href}>{m.name}</NavLink></li>
           ))}
-          <li className="kg-mobile-nav__item"><Link prefetch={false} href="/">School Account</Link></li>
-          <li className="kg-mobile-nav__item"><Link prefetch={false} href="/my-account/"><AuthLabel label="Login" /></Link></li>
+          <li className="kg-mobile-nav__item"><NavLink href="/">School Account</NavLink></li>
+          <li className="kg-mobile-nav__item"><NavLink href="/my-account/"><AuthLabel label="Login" /></NavLink></li>
         </ul>
       </div>
       <div className="kg-off-canvas-overlay" data-kg-off-canvas-overlay />

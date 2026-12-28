@@ -1,7 +1,7 @@
 // src/components/cart/CartTotals.tsx
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { useState } from "react";
 import { euro } from "@/lib/html";
 import SearchSelect from "./SearchSelect";

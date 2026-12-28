@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import AddingLabel from "@/components/cart/AddingLabel";
@@ -10,6 +10,7 @@ import { euro } from "@/lib/html";
 import { wpImageOr } from "@/lib/wpUrl";
 import { addToCart } from "@/store/cartStore";
 import { AwsSearchIcon } from "./Icons";
+import { skeletonFor, startNav } from "./navPending";
 
 type Hit = { id: number; name: string; path: string; image: string | null; price: number; regularPrice: number; onSale: boolean; inStock: boolean; canAdd: boolean };
 type Answer = { items: Hit[]; total: number };
@@ -90,6 +91,8 @@ export default function SearchForm({ id }: { id: string }) {
     } else if (e.key === "Enter" && active >= 0) {
       e.preventDefault();
       setOpen(false);
+      const k = skeletonFor(items[active].path);
+      if (k) { startNav(k); window.scrollTo(0, 0); }
       router.push(items[active].path);
     }
   };

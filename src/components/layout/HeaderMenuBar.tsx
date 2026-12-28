@@ -1,5 +1,5 @@
 // src/components/layout/HeaderMenuBar.tsx
-import Link from "next/link";
+import NavLink from "./NavLink";
 import type { MenuLink } from "@/types/global";
 import type { MenuPanel } from "@/types/home";
 import MegaMenu from "./MegaMenu";
@@ -29,7 +29,7 @@ export default function HeaderMenuBar({ panels, rightMenu }: { panels: MenuPanel
           <nav className="main-nav" aria-label="Main">
             <ul className="main-nav__list">
               {rightMenu.map((m) => (
-                <li key={m.href} className="menu-item main-nav__item"><Link prefetch={false} href={m.href}>{m.name}</Link></li>
+                <li key={m.href} className="menu-item main-nav__item"><NavLink href={m.href}>{m.name}</NavLink></li>
               ))}
             </ul>
           </nav>

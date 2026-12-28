@@ -1,7 +1,7 @@
 // src/app/my-account/page.tsx
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/wpPageTitle";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { logoutAction } from "@/app/actions/account";
 import AccountForms from "@/components/account/AccountForms";
 import AccountFrame, { GuestFrame } from "@/components/account/AccountFrame";

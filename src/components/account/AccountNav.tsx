@@ -1,5 +1,5 @@
 // src/components/account/AccountNav.tsx
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { logoutAction } from "@/app/actions/account";
 
 export type AccountTab = "dashboard" | "orders" | "downloads" | "edit-address" | "edit-account" | "wishlist";

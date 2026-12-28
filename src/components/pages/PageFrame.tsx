@@ -1,5 +1,5 @@
 // src/components/pages/PageFrame.tsx
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import type { ReactNode } from "react";
 
 export type Crumb = { name: string; href: string };

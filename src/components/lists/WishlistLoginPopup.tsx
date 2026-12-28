@@ -1,7 +1,7 @@
 // src/components/lists/WishlistLoginPopup.tsx
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { useEffect, useSyncExternalStore } from "react";
 import { wishlistPopup } from "@/store/wishlistPopup";
 

@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import AddingLabel from "@/components/cart/AddingLabel";
-import Link from "next/link";
+import Link from "@/components/layout/SkelLink";
 import { useState, type ReactNode } from "react";
 import { useList, useListProducts } from "@/hooks/useList";
 import { euro } from "@/lib/html";
