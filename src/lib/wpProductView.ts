@@ -43,7 +43,7 @@ async function readView(slug: string): Promise<ProductBundle | "failed"> {
     const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/product-view?slug=${encodeURIComponent(slug)}`, { deadlineMs: 20_000, timeoutMs: 15_000 });
     if (!res.ok) throw new Error(`product-view ${res.status}`);
     const d = (await res.json()) as Raw;
-    cacheLife("hours");
+    cacheLife("days"); // WP cache-sync clears product-<slug> on product + stock save
     if (!d.product) return { product: null, reviews: EMPTY_REVIEWS, variations: null, brandLogo: null };
     const product = { ...mapProduct(d.product), attributes: mapAttributes(d.product.attributes) };
     return {
@@ -97,13 +97,13 @@ export async function getRelatedPool(slug: string): Promise<Product[]> {
     const d = (await res.json()) as Raw;
     const ids = ((d.ids ?? []) as number[]).filter((id) => id !== 0);
     const pool = buildPool(0, ids, ((d.byIds ?? []) as Raw[]).map(mapProduct), ((d.sameCat ?? []) as Raw[]).map(mapProduct));
-    cacheLife("hours");
+    cacheLife("days"); // WP cache-sync clears product-<slug> on product + stock save
     return pool;
   } catch {
     try {
       const { product } = await getProductResult(slug);
       const pool = product ? await legacyPool(slug, product.id, product.categories[product.categories.length - 1]?.id) : [];
-      cacheLife("hours");
+      cacheLife("days"); // WP cache-sync clears product-<slug> on product + stock save
       return pool;
     } catch {
       cacheLife("failed");

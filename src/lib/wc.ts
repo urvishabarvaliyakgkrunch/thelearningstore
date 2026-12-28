@@ -268,7 +268,7 @@ async function readProductDescription(id: number, slug: string): Promise<string 
   cacheTag(slug ? productTag(slug) : PRODUCTS_TAG);
   try {
     const p: Raw = await (await get(`/products/${id}?_fields=description`)).json();
-    cacheLife("hours");
+    cacheLife("days"); // WP cache-sync clears product-<slug> when the product is saved
     return typeof p.description === "string" ? p.description : "";
   } catch {
     cacheLife("failed");

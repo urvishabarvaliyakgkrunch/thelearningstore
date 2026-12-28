@@ -67,8 +67,8 @@ async function readBlogList(): Promise<{ posts: BlogPost[]; title: string }> {
 
 export const getBlogPosts = async (): Promise<BlogPost[]> => (await getBlogList()).posts;
 
-// One post with full content; null = no such post (404)
-async function readBlogPost(slug: string): Promise<BlogPost | null> {
+// One post with full content; null = no such post (404), undefined = WP did not answer (never a cached 404)
+async function readBlogPost(slug: string): Promise<BlogPost | null | undefined> {
   "use cache: remote";
   cacheTag(blogPostTag(slug));
   try {
@@ -80,7 +80,7 @@ async function readBlogPost(slug: string): Promise<BlogPost | null> {
     return data.post ? toPost(data.post) : null;
   } catch {
     cacheLife("failed");
-    return null;
+    return undefined;
   }
 }
 export const getBlogList = cache(readBlogList); // one lookup per request

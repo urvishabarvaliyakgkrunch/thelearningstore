@@ -3,10 +3,16 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import ProductPage from "@/components/product/ProductPage";
 import ProductSkeleton from "@/components/product/ProductSkeleton";
+import { getHomeProducts } from "@/lib/wpHome";
 import { getProductBundle } from "@/lib/wpProductView";
 
-// No generateStaticParams, same as mcgautostyling-next: no product is built at deploy. Every product renders on its first visit
-// (its WP data is cached by `"use cache: remote"`, tag product-<slug>); the page shell and skeleton are static.
+// ONE sample at deploy (the home page's first best seller, read from the home cache = no extra WP call). With a sample,
+// every other product is rendered on its FIRST visit and then kept as a whole static page (ISR/CDN): later visits need
+// no function run and no WP call, until WP clears tag product-<slug> (product / stock save) or the "days" lifetime ends.
+export async function generateStaticParams() {
+  const first = (await getHomeProducts()).topSellers[0]?.href ?? "";
+  return [{ slug: first.split("/").filter(Boolean).pop() ?? "__placeholder__" }];
+}
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const { slug } = await params;

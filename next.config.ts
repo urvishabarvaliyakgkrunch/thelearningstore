@@ -12,7 +12,7 @@ const hosts = [
     .filter(Boolean),
 ];
 
-// Query keys that change the shop / category view. MUST match SHOP_QUERY_KEYS in src/components/shop/ShopPage.tsx.
+// Query keys that change the shop / category view. MUST match SHOP_QUERY_KEYS in src/lib/shopQuery.ts.
 const SHOP_FILTER_KEYS = ["s", "orderby", "per_page", "min_price", "max_price", "stock", "brand", "subcat", "product_cat"];
 
 const nextConfig: NextConfig = {
@@ -55,7 +55,7 @@ const nextConfig: NextConfig = {
     const wp = process.env.WP_URL?.replace(/\/$/, "");
     // A shop / category URL WITHOUT a filter is the same for every visitor: show the static copy (src/app/shop-static,
     // src/app/product-category-static), which the CDN serves with no function call. The address stays the same.
-    // Any filter key (same list as SHOP_QUERY_KEYS in ShopPage.tsx) keeps the per-request page. Other keys (utm_, fbclid)
+    // Any filter key (same list as SHOP_QUERY_KEYS in lib/shopQuery.ts) keeps the per-request page. Other keys (utm_, fbclid)
     // do not change the view, so they still get the static copy. This is a config rewrite: no proxy run is billed for it.
     const noFilter = SHOP_FILTER_KEYS.map((key) => ({ type: "query" as const, key }));
     return {
