@@ -384,7 +384,8 @@
 	margin: 0;
 	font-size: 16px;
 	line-height: 24px;
-	color: #8b9198;
+	/* was #8b9198 on #707070 (contrast ~1.2:1, text not readable) */
+	color: #fff;
 }
 
 @media (max-width: 1300px) {
