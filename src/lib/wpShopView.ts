@@ -42,7 +42,7 @@ async function getShopGlobal(): Promise<Global | null> {
     if (!res.ok) throw new Error(`shop-view global ${res.status}`);
     const g = mapGlobal((await res.json()) as Raw);
     if (!g.cats.length) throw new Error("no categories");
-    cacheLife("hours");
+    cacheLife("days");
     return g;
   } catch {
     cacheLife("failed");
@@ -78,7 +78,7 @@ export async function getShopData(q: ShopDataInput): Promise<ShopData | null> {
     if (d.catId) cacheTag(categoryTag(d.catId));
     if (d.brandId) cacheTag(brandTag(d.brandId));
     const total = Number(d.total ?? 0);
-    cacheLife("hours");
+    cacheLife("days");
     return {
       ...g,
       title: decode(d.title ?? ""),

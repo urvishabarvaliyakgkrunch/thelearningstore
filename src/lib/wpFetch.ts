@@ -1,7 +1,7 @@
 // src/lib/wpFetch.ts
 // Every server-side read of the WordPress host goes through here (WooCommerce Store API, WPGraphQL).
 // Protects the WP host and the page build:
-//  - max 3 calls at once (builds and crawler bursts otherwise get 429 "Too many requests")
+//  - max 2 calls at once (builds and crawler bursts otherwise get 429 "Too many requests")
 //  - a 429 pauses all calls of this process, then retries; 503 and 500/502/504 (reads only) are retried with backoff
 //  - deadlineMs: the WHOLE call (waiting for a slot + request + retries) must end in time, else WpDeadlineError.
 //    Needed inside "use cache": Next gives a cache fill 50 s while it renders a page, a slower call fails the build.
@@ -12,11 +12,11 @@ import { logWpCall } from "@/lib/wpLog";
 
 const MAX_TRIES = 5;
 const RETRY_READ_STATUS = new Set([500, 502, 504]);
-const MAX_PARALLEL = 3;
+const MAX_PARALLEL = 2;
 // Connection-level failures worth asking again (reads only)
 const RETRY_NETWORK_CODES = new Set(["UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "ECONNRESET", "ETIMEDOUT", "ECONNREFUSED", "EAI_AGAIN"]);
 const MAX_NETWORK_TRIES = 3;
-const BLOCK_PAUSE_MS = 30_000;
+const BLOCK_PAUSE_MS = 8_000; // was 30 s: longer than the 20 s call deadline, so the page failed instead of retrying
 // Off only in `next dev`: its hang check reports a "use cache" call waiting on a slot held by another request as a deadlock
 const LIMIT_PARALLEL = process.env.NODE_ENV !== "development";
 
@@ -158,7 +158,7 @@ async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
       logWpCall(url, init?.label, res.status, started);
       // Set the cooldown before releasing the slot, including on the last try
       if (res.status === 429 && LIMIT_PARALLEL) {
-        console.warn(`[wp-429] host rate limit on ${url}: all WP calls of this instance pause`);
+        console.warn(`[wp-429] host rate limit (retry-after: ${res.headers.get("retry-after") ?? "none"}, server: ${res.headers.get("server") ?? "?"}) on ${url}: all WP calls of this instance pause`);
         blocked(res);
       }
     } catch (err) {

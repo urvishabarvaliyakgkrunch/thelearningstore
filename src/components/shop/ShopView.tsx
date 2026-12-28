@@ -106,7 +106,7 @@ export async function getShopView({ segments, page, sp, mode, items }: ShopInput
   ]);
   failed ||= ("failed" in result && !!result.failed) || ("failed" in collection && !!collection.failed);
   if (failed) cacheLife("failed");
-  else cacheLife("hours");
+  else cacheLife("days");
   // no product in this category = no price / brand filter (like WP)
   const hasProducts = !!collection.range;
   const brands = hasProducts ? brandTerms : [];
