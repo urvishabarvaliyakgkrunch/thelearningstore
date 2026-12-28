@@ -7,7 +7,7 @@ import { getShopData } from "@/lib/wpShopView";
 export async function brandMetadata(slug: string): Promise<Metadata> {
   // same input as the plain brand page view = the same cache entry (no extra WP call); old way when the plugin route is missing
   const data = await getShopData({ path: "", s: "", brandSlug: slug, productCat: "", titleSlug: "", brand: "", subcat: "", page: 1, perPage: 50, orderby: "", minPrice: 0, maxPrice: 0, inStock: false });
-  const brand = data ? data.brands.find((b) => b.slug === slug) : await getBrandBySlug(slug);
+  const brand = data === "failed" ? null : data === "missing" ? await getBrandBySlug(slug) : data.brands.find((b) => b.slug === slug);
   return { title: brand?.name ?? "Brand", alternates: { canonical: `/brand/${slug}/` } };
 }
 

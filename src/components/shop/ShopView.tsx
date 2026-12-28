@@ -14,7 +14,8 @@ import { getTagBySlug } from "@/lib/wpTags";
 import { getAttrTerm } from "@/lib/wpAttrTerms";
 import { getPageTitle } from "@/lib/wpPageTitle";
 import { getCategoryOrder, getSearchIds } from "@/lib/wpShop";
-import { getShopData, getShopGlobalData } from "@/lib/wpShopView";
+import { getShopDataOrThrow, getShopGlobalOrThrow } from "@/lib/wpShopView";
+import { WpBusyError, orFallback } from "@/lib/keepLastGood";
 import BrandFilter from "./BrandFilter";
 import SubcatFilter, { type SubcatNode } from "./SubcatFilter";
 import CategorySlider from "./CategorySlider";
@@ -40,7 +41,14 @@ const EXCLUDED = ["uncategorized", "discount-allowed", "paint-adhesives"];
 
 const num = (v: string | undefined) => (v && Number(v) > 0 ? Number(v) : undefined);
 
-export async function getShopView({ segments, page, sp, mode, items }: ShopInput): Promise<ShopView> {
+// Never throws. WP busy and no good copy yet = { missing, failed } (the page then shows "Try again").
+export function getShopView(input: ShopInput): Promise<ShopView> {
+  return orFallback<ShopView>(readShopView(input), { missing: true, failed: true }, "shop view");
+}
+
+// WP busy (429, 5xx, a read that came back empty because it failed) THROWS: nothing is cached and the last good copy of this
+// view stays (lib/keepLastGood.ts). Caching { failed } here replaced a working category page with "Try again" for minutes.
+async function readShopView({ segments, page, sp, mode, items }: ShopInput): Promise<ShopView> {
   "use cache: remote";
   const orderby = sp.orderby ?? (mode.newest ? "date" : undefined);
   const perPage = [25, 50, 75, 100].includes(Number(sp.per_page)) ? Number(sp.per_page) : 50;
@@ -52,13 +60,16 @@ export async function getShopView({ segments, page, sp, mode, items }: ShopInput
   const titleSlug = mode.newest ? "new-products" : !segments && !mode.brandSlug && search === undefined ? "shop" : "";
 
   // Shop, category, new-products, brand and search: ONE plugin call gives categories, order, brands, page title, ids, grid and price
-  // range (null = plugin route missing / failed, or a sort or page type the route does not do: the separate reads below are used)
-  const combined = !mode.tagSlug && !mode.attr && (search === undefined || search !== "") && !["title-desc", "model", "model-desc"].includes(orderby ?? "")
-    ? await getShopData({ path: segments?.join("/") ?? "", s: search ?? "", brandSlug: mode.brandSlug ?? "", productCat: sp.product_cat ?? "", titleSlug, brand: sp.brand ?? "", subcat: sp.subcat ?? "", page, perPage, orderby: orderby ?? "", minPrice: minPrice ?? 0, maxPrice: maxPriceQ ?? 0, inStock })
+  // range (null = a sort or page type the route does not do, or the route is missing: the separate reads below are used).
+  // WP / host busy (429): the call throws, no old reads (more calls into the rate limit)
+  const data = !mode.tagSlug && !mode.attr && (search === undefined || search !== "") && !["title-desc", "model", "model-desc"].includes(orderby ?? "")
+    ? await getShopDataOrThrow({ path: segments?.join("/") ?? "", s: search ?? "", brandSlug: mode.brandSlug ?? "", productCat: sp.product_cat ?? "", titleSlug, brand: sp.brand ?? "", subcat: sp.subcat ?? "", page, perPage, orderby: orderby ?? "", minPrice: minPrice ?? 0, maxPrice: maxPriceQ ?? 0, inStock })
     : null;
+  const combined = data === "missing" ? null : data;
 
   // no page call (tag / colour page, title-desc / model sort): the site-wide part (ONE cached call) instead of 4 old reads
-  const g = combined ?? (await getShopGlobalData());
+  const site = combined ?? (await getShopGlobalOrThrow());
+  const g = site === "missing" ? null : site;
   // Everything that does not depend on another read, in parallel
   const [allCats, order, allBrands, brandTerms, wpTitle, tag, attrTerm] = await Promise.all([
     g ? g.cats : getCategories(), g ? g.order : getCategoryOrder(), g ? g.brands : getBrands(),
@@ -72,12 +83,12 @@ export async function getShopView({ segments, page, sp, mode, items }: ShopInput
   const current = segments ? findByPath(cats, segments) : null;
   // Brand: fixed by the /brand/<slug>/ page. Sidebar choices: ?brand=a,b (brands) and ?subcat=x,y (subcategories), several allowed.
   const brand = mode.brandSlug ? allBrands.find((b) => b.slug === mode.brandSlug) ?? null : null;
-  // A WP read that failed returns an empty value: keep this view 1 minute only, never hours
+  // A WP read that failed returns an empty value: throw (below), never cache it
   let failed = !allCats.length || !Object.keys(order).length || !allBrands.length || (!mode.brandSlug && !brandTerms.length) || (!!titleSlug && !wpTitle);
   if ((segments && !current) || (mode.brandSlug && !brand) || (mode.tagSlug && !tag) || (mode.attr && !attrTerm)) {
-    if (failed) cacheLife("failed");
-    else cacheLife("hours");
-    return { missing: true, failed };
+    if (failed) throw new WpBusyError("shop view: an empty read");
+    cacheLife("hours");
+    return { missing: true };
   }
   // the search form's category select (?product_cat=slug) narrows the search, without becoming a category page
   const searchCat = search !== undefined ? cats.find((c) => c.slug === sp.product_cat) ?? null : null;
@@ -107,8 +118,9 @@ export async function getShopView({ segments, page, sp, mode, items }: ShopInput
     noMatch ? noRange : combined ? combined.collection : getCollectionData(baseScope, search !== undefined),
   ]);
   failed ||= ("failed" in result && !!result.failed) || ("failed" in collection && !!collection.failed);
-  if (failed) cacheLife("failed");
-  else cacheLife("days");
+  // a failed read is never shown as "No products", nor cached: throw, the last good copy stays
+  if (failed) throw new WpBusyError("shop view: a failed read");
+  cacheLife("days");
   // no product in this category = no price / brand filter (like WP)
   const hasProducts = !!collection.range;
   const brands = hasProducts ? brandTerms : [];

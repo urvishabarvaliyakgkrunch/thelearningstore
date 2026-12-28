@@ -9,6 +9,7 @@ import { mapCollection, type CollectionData } from "@/lib/wcCollection";
 import type { Brand } from "@/lib/wpBrands";
 import { decode } from "@/lib/html";
 import { wpFetch } from "@/lib/wpFetch";
+import { WpBusyError, orFallback } from "@/lib/keepLastGood";
 import type { Category, ProductPage } from "@/types/shop";
 
 export type ShopDataInput = {
@@ -34,35 +35,47 @@ function mapGlobal(d: Raw): Global {
   };
 }
 
-async function getShopGlobal(): Promise<Global | null> {
+// "missing" = the plugin route does not exist (404): the caller may use the old separate reads.
+// "failed" = WP / its host did not answer (429, 5xx, timeout): NO old reads (10 more calls into a rate limit made pages take 50 s).
+export type WpMiss = "missing" | "failed";
+
+// WP / host busy (429, 5xx, timeout) THROWS (lib/keepLastGood.ts): nothing is cached, the last good copy stays.
+async function getShopGlobal(): Promise<Global | "missing"> {
   "use cache: remote";
   cacheTag(PRODUCTS_TAG, CATEGORIES_TAG, BRANDS_TAG);
+  let g: Global;
   try {
     const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/shop-view?part=global`, { deadlineMs: 20_000, timeoutMs: 15_000 });
-    if (!res.ok) throw new Error(`shop-view global ${res.status}`);
-    const g = mapGlobal((await res.json()) as Raw);
+    if (res.status === 404) {
+      cacheLife("failed");
+      return "missing";
+    }
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    g = mapGlobal((await res.json()) as Raw);
     if (!g.cats.length) throw new Error("no categories");
-    cacheLife("days");
-    return g;
-  } catch {
-    cacheLife("failed");
-    return null;
+  } catch (err) {
+    throw new WpBusyError(`shop-view global (${(err as Error)?.message ?? err})`);
   }
+  cacheLife("days");
+  return g;
 }
 
 // The site-wide part on its own (categories, order, brand terms, brand logos): tag / colour pages and the sorts the plugin route
 // does not do use it too, instead of 4 separate reads (getCategories = 6 paged calls, order, brands, brand terms).
-export async function getShopGlobalData(): Promise<Global | null> {
+// THROWS when WP is busy: only for other "use cache" functions (ShopView), which must not cache the failure either.
+export function getShopGlobalOrThrow(): Promise<Global | "missing"> {
   return getShopGlobal();
 }
 
 // All product categories from the site-wide part (ONE cached WP call, shared with every shop / category page).
 // null = plugin route missing / failed: the caller uses getCategories() (Store API, 6 paged calls).
 export async function getShopCategories(): Promise<Category[] | null> {
-  return (await getShopGlobal())?.cats ?? null;
+  const g = await orFallback<Global | WpMiss>(getShopGlobal(), "failed", "shop-view global");
+  return typeof g === "string" ? null : g.cats;
 }
 
-export async function getShopData(q: ShopDataInput): Promise<ShopData | null> {
+// THROWS when WP is busy: only for other "use cache" functions (ShopView). Plain callers (metadata) use getShopData.
+export async function getShopDataOrThrow(q: ShopDataInput): Promise<ShopData | "missing"> {
   "use cache: remote";
   cacheTag(PRODUCTS_TAG, CATEGORIES_TAG, BRANDS_TAG);
   if (q.s) cacheTag(SEARCH_TAG);
@@ -75,25 +88,33 @@ export async function getShopData(q: ShopDataInput): Promise<ShopData | null> {
   if (q.minPrice) params.set("min_price", String(q.minPrice));
   if (q.maxPrice) params.set("max_price", String(q.maxPrice));
   if (q.inStock) params.set("stock", "1");
-  try {
-    // the page's own call and the site-wide part run together (the site-wide part is a cache hit after the first page)
-    const [res, g] = await Promise.all([wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/shop-view?${params}`, { deadlineMs: 20_000, timeoutMs: 15_000 }), getShopGlobal()]);
-    if (!res.ok) throw new Error(`shop-view ${res.status}`);
-    if (!g) throw new Error("no global part");
-    const d = (await res.json()) as Raw;
-    if (d.catId) cacheTag(categoryTag(d.catId));
-    if (d.brandId) cacheTag(brandTag(d.brandId));
-    const total = Number(d.total ?? 0);
-    cacheLife("days");
-    return {
-      ...g,
-      title: decode(d.title ?? ""),
-      ids: d.ids ?? null,
-      result: { items: (d.products as Raw[]).map(mapProduct), total, totalPages: Math.max(1, Math.ceil(total / q.perPage)) },
-      collection: d.collection ? mapCollection(d.collection) : { range: null, categoryIds: [] },
-    };
-  } catch {
+  // the page's own call and the site-wide part run together (the site-wide part is a cache hit after the first page).
+  // A busy site-wide part throws on its own (WpBusyError): it goes straight through, nothing is cached here either.
+  const [answer, g] = await Promise.all([
+    wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/shop-view?${params}`, { deadlineMs: 20_000, timeoutMs: 15_000 })
+      .then(async (res) => (res.status === 404 ? null : res.ok ? ((await res.json()) as Raw) : Promise.reject(new Error(`status ${res.status}`))))
+      .catch((err) => Promise.reject(new WpBusyError(`shop-view ${params} (${(err as Error)?.message ?? err})`))),
+    getShopGlobal(),
+  ]);
+  if (answer === null || g === "missing") {
     cacheLife("failed");
-    return null;
+    return "missing";
   }
+  const d = answer;
+  if (d.catId) cacheTag(categoryTag(d.catId));
+  if (d.brandId) cacheTag(brandTag(d.brandId));
+  const total = Number(d.total ?? 0);
+  cacheLife("days");
+  return {
+    ...g,
+    title: decode(d.title ?? ""),
+    ids: d.ids ?? null,
+    result: { items: ((d.products ?? []) as Raw[]).map(mapProduct), total, totalPages: Math.max(1, Math.ceil(total / q.perPage)) },
+    collection: d.collection ? mapCollection(d.collection) : { range: null, categoryIds: [] },
+  };
+}
+
+// Never throws: "failed" = WP busy and no good copy yet (metadata then uses its defaults)
+export function getShopData(q: ShopDataInput): Promise<ShopData | WpMiss> {
+  return orFallback<ShopData | WpMiss>(getShopDataOrThrow(q), "failed", "shop-view");
 }

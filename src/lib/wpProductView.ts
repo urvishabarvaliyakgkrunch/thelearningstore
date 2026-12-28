@@ -9,6 +9,7 @@ import { PRODUCTS_TAG, REVIEWS_TAG, productTag } from "@/lib/cacheTags";
 import { getProductResult, getProducts, getProductsByIds, mapAttributes, mapProduct, mapVariations } from "@/lib/wc";
 import { wpFetch } from "@/lib/wpFetch";
 import { getBrands } from "@/lib/wpBrands";
+import { WpBusyError, orFallback } from "@/lib/keepLastGood";
 import { getProductExtras } from "@/lib/wpRelated";
 import { EMPTY_REVIEWS, toReviews, type RawReviews, type Reviews } from "@/lib/wpReviews";
 import type { Product, VariationRow } from "@/types/shop";
@@ -36,26 +37,32 @@ function buildPool(selfId: number, ids: number[], byIds: Product[], sameCat: Pro
   return order.map((id) => pool.find((p) => p.id === id)).filter((p): p is Product => !!p);
 }
 
-async function readView(slug: string): Promise<ProductBundle | "failed"> {
+// "missing" = plugin route not there (404): old reads. WP / host busy (429, 5xx, timeout): THROWS, so nothing is cached and the
+// last good copy stays (lib/keepLastGood.ts); readBundle turns it into "failed" (NO old reads: more calls into the limit)
+async function readView(slug: string): Promise<ProductBundle | "missing"> {
   "use cache: remote";
   cacheTag(PRODUCTS_TAG, productTag(slug), REVIEWS_TAG);
+  let d: Raw;
   try {
     const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/product-view?slug=${encodeURIComponent(slug)}`, { deadlineMs: 20_000, timeoutMs: 15_000 });
-    if (!res.ok) throw new Error(`product-view ${res.status}`);
-    const d = (await res.json()) as Raw;
-    cacheLife("days"); // WP cache-sync clears product-<slug> on product + stock save
-    if (!d.product) return { product: null, reviews: EMPTY_REVIEWS, variations: null, brandLogo: null };
-    const product = { ...mapProduct(d.product), attributes: mapAttributes(d.product.attributes) };
-    return {
-      product,
-      reviews: toReviews(d.reviews as RawReviews),
-      variations: d.variations ? mapVariations(d.variations.parent, d.variations.rows) : null,
-      brandLogo: d.brandLogo ?? "",
-    };
-  } catch {
-    cacheLife("failed");
-    return "failed";
+    if (res.status === 404) {
+      cacheLife("failed");
+      return "missing";
+    }
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    d = (await res.json()) as Raw;
+  } catch (err) {
+    throw new WpBusyError(`product-view ${slug} (${(err as Error)?.message ?? err})`);
   }
+  cacheLife("days"); // WP cache-sync clears product-<slug> on product + stock save
+  if (!d.product) return { product: null, reviews: EMPTY_REVIEWS, variations: null, brandLogo: null };
+  const product = { ...mapProduct(d.product), attributes: mapAttributes(d.product.attributes) };
+  return {
+    product,
+    reviews: toReviews(d.reviews as RawReviews),
+    variations: d.variations ? mapVariations(d.variations.parent, d.variations.rows) : null,
+    brandLogo: d.brandLogo ?? "",
+  };
 }
 
 // Old way (plugin route missing): product + reviews
@@ -68,8 +75,9 @@ async function legacy(slug: string): Promise<ProductBundle> {
 }
 
 async function readBundle(slug: string): Promise<ProductBundle> {
-  const v = await readView(slug);
-  return v === "failed" ? legacy(slug) : v;
+  const v = await orFallback<ProductBundle | "missing" | "failed">(readView(slug), "failed", `product-view ${slug}`);
+  if (v === "failed") return { product: null, failed: true, reviews: EMPTY_REVIEWS, variations: null, brandLogo: null };
+  return v === "missing" ? legacy(slug) : v;
 }
 
 export const getProductBundle = cache(readBundle); // one lookup per request (metadata + page)
@@ -88,28 +96,37 @@ async function legacyPool(slug: string, productId: number, catId: number | undef
   return buildPool(productId, ids, byIds, sameCat);
 }
 
-export async function getRelatedPool(slug: string): Promise<Product[]> {
+// Old way (plugin route missing). An empty answer because WP failed is kept 1 minute only, never "days".
+async function legacyRelated(slug: string): Promise<Product[]> {
+  const { product, failed } = await getProductResult(slug);
+  const pool = product ? await legacyPool(slug, product.id, product.categories[product.categories.length - 1]?.id) : [];
+  if (failed || !pool.length) cacheLife("failed");
+  else cacheLife("days");
+  return pool;
+}
+
+async function readRelated(slug: string): Promise<Product[]> {
   "use cache: remote";
   cacheTag(PRODUCTS_TAG, productTag(slug));
+  let d: Raw;
   try {
     const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/product-related?slug=${encodeURIComponent(slug)}&desc=0`, { deadlineMs: 20_000, timeoutMs: 15_000 });
-    if (!res.ok) throw new Error(`product-related ${res.status}`);
-    const d = (await res.json()) as Raw;
-    const ids = ((d.ids ?? []) as number[]).filter((id) => id !== 0);
-    const pool = buildPool(0, ids, ((d.byIds ?? []) as Raw[]).map(mapProduct), ((d.sameCat ?? []) as Raw[]).map(mapProduct));
-    cacheLife("days"); // WP cache-sync clears product-<slug> on product + stock save
-    return pool;
-  } catch {
-    try {
-      const { product } = await getProductResult(slug);
-      const pool = product ? await legacyPool(slug, product.id, product.categories[product.categories.length - 1]?.id) : [];
-      cacheLife("days"); // WP cache-sync clears product-<slug> on product + stock save
-      return pool;
-    } catch {
-      cacheLife("failed");
-      return [];
-    }
+    if (res.status === 404) return await legacyRelated(slug); // plugin route missing: the old reads
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    d = (await res.json()) as Raw;
+  } catch (err) {
+    // WP / host busy (429, 5xx): throw = nothing cached, the last good section stays; no old reads (more calls into the limit)
+    throw new WpBusyError(`product-related ${slug} (${(err as Error)?.message ?? err})`);
   }
+  const ids = ((d.ids ?? []) as number[]).filter((id) => id !== 0);
+  const pool = buildPool(0, ids, ((d.byIds ?? []) as Raw[]).map(mapProduct), ((d.sameCat ?? []) as Raw[]).map(mapProduct));
+  cacheLife("days"); // WP cache-sync clears product-<slug> on product + stock save
+  return pool;
+}
+
+// Never throws: WP busy and no good copy yet = no section (the page is kept 1 minute only)
+export function getRelatedPool(slug: string): Promise<Product[]> {
+  return orFallback(readRelated(slug), [], `product-related ${slug}`);
 }
 
 // Brand logo when the bundle did not bring it (old way): same rule as before, slug at the end of the brand link

@@ -20,14 +20,15 @@ export function splitCategoryPath(path: string[]): { segments: string[]; page: n
 export async function shopMetadata(titleSlug: "shop" | "new-products", page: number): Promise<Metadata> {
   const data = await getShopData({ path: "", s: "", brandSlug: "", productCat: "", titleSlug, brand: "", subcat: "", page, perPage: 50, orderby: titleSlug === "new-products" ? "date" : "", minPrice: 0, maxPrice: 0, inStock: false });
   const canonical = { alternates: { canonical: `/${titleSlug}/${page > 1 ? `page/${page}/` : ""}` } };
-  return data?.title ? { title: data.title, ...canonical } : pageMetadata(titleSlug, canonical);
+  return typeof data !== "string" && data.title ? { title: data.title, ...canonical } : pageMetadata(titleSlug, canonical);
 }
 
 export async function categoryMetadata(path: string[]): Promise<Metadata> {
   const { segments, page: n } = splitCategoryPath(path);
   // same input as the plain category view = the same cache entry (no extra WP calls); old categories read only when the plugin route is missing
   const data = await getShopData({ path: segments.join("/"), s: "", brandSlug: "", productCat: "", titleSlug: "", brand: "", subcat: "", page: n, perPage: 50, orderby: "", minPrice: 0, maxPrice: 0, inStock: false });
-  const cat = findByPath(data ? data.cats : await getCategories(), segments);
+  if (data === "failed") return { alternates: { canonical: `/product-category/${segments.join("/")}/${n > 1 ? `page/${n}/` : ""}` } };
+  const cat = findByPath(data === "missing" ? await getCategories() : data.cats, segments);
   if (!cat) return {};
   const description = plainText(cat.description).slice(0, 160);
   return {

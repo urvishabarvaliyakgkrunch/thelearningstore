@@ -1,7 +1,7 @@
 // src/app/api/revalidate/route.ts
 // Clears cached WordPress data on demand, so a change shows up without waiting out the cache window.
 //
-// /api/revalidate/?secret=<REVALIDATE_SECRET>[&tag=<tag>][&mode=max]
+// /api/revalidate/?secret=<REVALIDATE_SECRET>[&tag=<tag>][&mode=now]
 //
 // Everything
 //   (no tag) / tag=products -> catalog: /shop, /product-category, /product/[slug], category menu data
@@ -21,7 +21,8 @@
 // Shop / product
 //   tag=categories | ?category=<id>,<id> | ?product=slug1,slug2 | tag=seo
 //
-// &mode=max keeps serving the old copy while it refreshes (use on the live site).
+// Default (mode=max): the old copy is served while it refreshes; the first visit after a clear still sees it, the next ones the new.
+// &mode=now drops the copy at once (the next visitor waits for WP).
 // Several lists in one call (?product=a&page=about-us) are all cleared. POST also takes a JSON body:
 //   {"products":["a","b"],"pages":["about-us"],"blogs":["x"],"categories":[12],"tags":["global","brands"]}
 // The secret may also be sent in the header x-revalidate-secret (the WP plugin does), instead of ?secret=.
@@ -59,8 +60,10 @@ async function clearCache(request: Request) {
     return NextResponse.json({ error: "Bad secret." }, { status: 401 });
   }
 
-  // "now" drops the cache outright; "max" serves the old copy while it refreshes
-  const blocking = url.searchParams.get("mode") !== "max";
+  // "max" (DEFAULT) serves the old copy while it refreshes in the background: a visitor never waits on WP (a cold read during a
+  // host 429 took 25-30 s). "now" (&mode=now) drops the cache outright: the next visitor waits for WP. Only for a change that must
+  // show on the very next visit.
+  const blocking = url.searchParams.get("mode") === "now";
   const profile = blocking ? { expire: 0 } : ("max" as const);
 
   // Remembered 404/403 answers of WP (lib/wpFetch.ts) go too: a product / page just added must show at once.

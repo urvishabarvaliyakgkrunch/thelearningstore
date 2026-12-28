@@ -24,28 +24,35 @@ const card = (p: Product, isNew: boolean): ProductCardData => ({
   variable: p.variable,
 });
 
-async function readOne(): Promise<[ProductPage, ProductPage] | null> {
+// "missing" = plugin route not there (404): the 2 old Store API reads. "failed" = WP / host busy: no old reads (more calls into the limit)
+async function readOne(): Promise<[ProductPage, ProductPage] | "missing" | "failed"> {
   try {
     const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/home-products?desc=0`, { deadlineMs: 20_000, timeoutMs: 15_000 });
-    if (!res.ok) return null;
+    if (res.status === 404) return "missing";
+    if (!res.ok) return "failed";
     const d = (await res.json()) as { top: Record<string, unknown>[]; fresh: Record<string, unknown>[] };
     const page = (rows: Record<string, unknown>[]): ProductPage => ({ items: rows.map(mapProduct), total: rows.length, totalPages: 1 });
     return [page(d.top), page(d.fresh)];
   } catch {
-    return null;
+    return "failed";
   }
 }
 
-export async function getHomeProducts(): Promise<Pick<HomeData, "topSellers" | "newProducts">> {
+// failed = WP did not answer: the home page throws (outside `next build`), so the CDN keeps the last good home page
+export async function getHomeProducts(): Promise<Pick<HomeData, "topSellers" | "newProducts"> & { failed?: true }> {
   "use cache: remote";
   cacheTag(HOME_PRODUCTS_TAG, PRODUCTS_TAG);
   // ONE plugin call (best sellers + newest); without the plugin route: the 2 Store API calls
   const one = await readOne();
-  const [top, fresh] = one ?? (await Promise.all([getProducts({ perPage: 8, orderby: "popularity" }), getProducts({ perPage: 8, orderby: "date" })]));
-  // getProducts returns an empty list when WP failed: show no cards (no old copy) and retry soon
+  if (one === "failed") {
+    cacheLife("failed");
+    return { topSellers: [], newProducts: [], failed: true };
+  }
+  const [top, fresh] = one === "missing" ? await Promise.all([getProducts({ perPage: 8, orderby: "popularity" }), getProducts({ perPage: 8, orderby: "date" })]) : one;
+  // an empty list = WP failed (the shop always has products): no cards, retry soon
   if (!top.items.length || !fresh.items.length) {
     cacheLife("failed");
-    return { topSellers: [], newProducts: [] };
+    return { topSellers: [], newProducts: [], failed: true };
   }
   // each shown product's own tag: WP cache-sync clears product-<slug> on a product / stock save, so the home cards follow at once.
   // A NEW product clears home-products (cache-sync transition_post_status). Best-seller order may lag up to a day: fine for a slider.

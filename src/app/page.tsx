@@ -15,6 +15,8 @@ export const metadata: Metadata = {
 // WP calls (cold): home ACF 1 GraphQL + sliders 2 Store API; the category grid reuses the layout call
 export default async function Home() {
   const [home, categories, products] = await Promise.all([getHomePage(), getHomeCategories(), getHomeProducts()]);
+  // sliders failed (WP / host busy): error, so the CDN keeps the last good home page; at build the page is made without them
+  if (products.failed && process.env.NEXT_PHASE !== "phase-production-build") throw new Error("Home products temporarily unavailable");
   return (
     <main id="content" className="site-main tls-homepage">
       <Hero hero={home.hero} />

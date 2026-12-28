@@ -8,7 +8,9 @@ import PageFrame from "./PageFrame";
 
 // A-Z brand index + logo grid per letter (brands from WP)
 export default async function BrandsPage() {
-  const { brands, heading } = await getBrandsPage(); // one WP call cold (brands + heading + title)
+  const { brands, heading, failed } = await getBrandsPage(); // one WP call cold (brands + heading + title)
+  // WP / host busy: error, so the CDN keeps the last good brands page (at build: made empty, short-lived)
+  if (failed && process.env.NEXT_PHASE !== "phase-production-build") throw new Error("Brands temporarily unavailable");
   const groups = groupByLetter(brands);
   return (
     <PageFrame prefix="tls-brands" title={heading} crumbs={[{ name: "Brand", href: "/brands/" }]}>
