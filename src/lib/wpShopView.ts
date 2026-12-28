@@ -50,6 +50,12 @@ async function getShopGlobal(): Promise<Global | null> {
   }
 }
 
+// The site-wide part on its own (categories, order, brand terms, brand logos): tag / colour pages and the sorts the plugin route
+// does not do use it too, instead of 4 separate reads (getCategories = 6 paged calls, order, brands, brand terms).
+export async function getShopGlobalData(): Promise<Global | null> {
+  return getShopGlobal();
+}
+
 // All product categories from the site-wide part (ONE cached WP call, shared with every shop / category page).
 // null = plugin route missing / failed: the caller uses getCategories() (Store API, 6 paged calls).
 export async function getShopCategories(): Promise<Category[] | null> {

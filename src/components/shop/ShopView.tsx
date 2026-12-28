@@ -14,7 +14,7 @@ import { getTagBySlug } from "@/lib/wpTags";
 import { getAttrTerm } from "@/lib/wpAttrTerms";
 import { getPageTitle } from "@/lib/wpPageTitle";
 import { getCategoryOrder, getSearchIds } from "@/lib/wpShop";
-import { getShopData } from "@/lib/wpShopView";
+import { getShopData, getShopGlobalData } from "@/lib/wpShopView";
 import BrandFilter from "./BrandFilter";
 import SubcatFilter, { type SubcatNode } from "./SubcatFilter";
 import CategorySlider from "./CategorySlider";
@@ -57,11 +57,13 @@ export async function getShopView({ segments, page, sp, mode, items }: ShopInput
     ? await getShopData({ path: segments?.join("/") ?? "", s: search ?? "", brandSlug: mode.brandSlug ?? "", productCat: sp.product_cat ?? "", titleSlug, brand: sp.brand ?? "", subcat: sp.subcat ?? "", page, perPage, orderby: orderby ?? "", minPrice: minPrice ?? 0, maxPrice: maxPriceQ ?? 0, inStock })
     : null;
 
+  // no page call (tag / colour page, title-desc / model sort): the site-wide part (ONE cached call) instead of 4 old reads
+  const g = combined ?? (await getShopGlobalData());
   // Everything that does not depend on another read, in parallel
   const [allCats, order, allBrands, brandTerms, wpTitle, tag, attrTerm] = await Promise.all([
-    combined ? combined.cats : getCategories(), combined ? combined.order : getCategoryOrder(), combined ? combined.brands : getBrands(),
+    g ? g.cats : getCategories(), g ? g.order : getCategoryOrder(), g ? g.brands : getBrands(),
     // sidebar brands = WP attribute pa_brand (same 24 terms as the WP filter), logos from the product_brand with the same slug
-    mode.brandSlug ? Promise.resolve([]) : combined ? combined.brandTerms : getBrandTerms(),
+    mode.brandSlug ? Promise.resolve([]) : g ? g.brandTerms : getBrandTerms(),
     combined ? combined.title : titleSlug ? getPageTitle(titleSlug) : Promise.resolve(""),
     mode.tagSlug ? getTagBySlug(mode.tagSlug) : Promise.resolve(null),
     mode.attr ? getAttrTerm(mode.attr.taxonomy, mode.attr.slug) : Promise.resolve(null),

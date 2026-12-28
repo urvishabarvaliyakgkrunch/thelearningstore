@@ -19,6 +19,11 @@ const MAX_NETWORK_TRIES = 3;
 const BLOCK_PAUSE_MS = 8_000; // was 30 s: longer than the 20 s call deadline, so the page failed instead of retrying
 // Off only in `next dev`: its hang check reports a "use cache" call waiting on a slot held by another request as a deadlock
 const LIMIT_PARALLEL = process.env.NODE_ENV !== "development";
+// `next build`: a 429 is NOT waited out (no 8 s pause + retry). Next gives a cache fill 50 s while it prerenders; a page with
+// many WP reads waiting out several 429s ran past that and FAILED THE DEPLOY. Failing fast gives the 1-minute "failed"
+// fallback instead, and the page is built on its first visit. Every build call also gets a 25 s deadline.
+const BUILD = process.env.NEXT_PHASE === "phase-production-build";
+const BUILD_DEADLINE_MS = 25_000;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -147,7 +152,8 @@ async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
     const remembered = rememberedAnswer(url);
     if (remembered) return remembered;
   }
-  const deadline = init?.deadlineMs ? Date.now() + init.deadlineMs : Infinity;
+  const deadlineMs = init?.deadlineMs ?? (BUILD ? BUILD_DEADLINE_MS : 0);
+  const deadline = deadlineMs ? Date.now() + Math.min(deadlineMs, BUILD ? BUILD_DEADLINE_MS : Infinity) : Infinity;
   for (let attempt = 1; ; attempt++) {
     await acquire(deadline);
     let res: Response;
@@ -157,7 +163,7 @@ async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
       res = await fetch(url, sendInit(init, deadline));
       logWpCall(url, init?.label, res.status, started);
       // Set the cooldown before releasing the slot, including on the last try
-      if (res.status === 429 && LIMIT_PARALLEL) {
+      if (res.status === 429 && LIMIT_PARALLEL && !BUILD) {
         console.warn(`[wp-429] host rate limit (retry-after: ${res.headers.get("retry-after") ?? "none"}, server: ${res.headers.get("server") ?? "?"}) on ${url}: all WP calls of this instance pause`);
         blocked(res);
       }
@@ -183,7 +189,7 @@ async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
       continue;
     }
     // A POST (cart, order) must never be sent twice: only reads retry on 5xx
-    const retry = res.status === 429 || res.status === 503 || (isRead && RETRY_READ_STATUS.has(res.status));
+    const retry = (res.status === 429 && !BUILD) || res.status === 503 || (isRead && RETRY_READ_STATUS.has(res.status));
     if (!retry || attempt >= MAX_TRIES) {
       return publicGet && REMEMBER_STATUS.has(res.status) ? remember(url, res) : res;
     }
