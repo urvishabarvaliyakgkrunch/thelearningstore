@@ -157,7 +157,10 @@ async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
       res = await fetch(url, sendInit(init, deadline));
       logWpCall(url, init?.label, res.status, started);
       // Set the cooldown before releasing the slot, including on the last try
-      if (res.status === 429 && LIMIT_PARALLEL) blocked(res);
+      if (res.status === 429 && LIMIT_PARALLEL) {
+        console.warn(`[wp-429] host rate limit on ${url}: all WP calls of this instance pause`);
+        blocked(res);
+      }
     } catch (err) {
       // Network/TLS failures arrive as a bare "fetch failed" with no URL: say which call it was
       const code = (err as { cause?: { code?: string } })?.cause?.code;

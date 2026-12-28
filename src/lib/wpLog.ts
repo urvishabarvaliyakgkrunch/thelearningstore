@@ -8,7 +8,9 @@ import { join } from "node:path";
 const ON = process.env.NODE_ENV === "development";
 
 export function logWpCall(url: string, label: string | undefined, status: number | string, startedMs: number) {
-  if (!ON) return;
+  // Production (Vercel logs): only problem calls, i.e. slower than 3 s or not a 2xx/3xx answer (429 = host rate limit)
+  const slow = Date.now() - startedMs > 3000;
+  if (!ON && !slow && !(typeof status === "number" && status >= 400)) return;
   let name = label ?? url;
   if (!label) {
     try {
@@ -19,7 +21,8 @@ export function logWpCall(url: string, label: string | undefined, status: number
     }
   }
   const line = `[wp] ${name} -> ${status} in ${Date.now() - startedMs}ms\n`;
-  process.stdout.write(line);
+  process.stdout.write(ON ? line : `[wp-slow] ${line}`);
+  if (!ON) return;
   // also in .next/dev/logs/wp-calls.log, so calls per page can be counted without the dev terminal
   try {
     appendFileSync(join(process.cwd(), ".next", "dev", "logs", "wp-calls.log"), `${new Date().toISOString()} ${line}`);
