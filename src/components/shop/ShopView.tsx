@@ -32,7 +32,7 @@ export type ShopMode = { search?: string; brandSlug?: string; tagSlug?: string; 
 // items: only the product cards of this page (infinite scroll "load more"), not the whole view
 export type ShopInput = { segments: string[] | null; page: number; sp: Record<string, string>; mode: ShopMode; items?: boolean };
 // missing = 404 (unknown category / brand, or a page past the end); the caller calls notFound()
-export type ShopView = { missing: true } | { missing: false; node: ReactNode };
+export type ShopView = { missing: true; failed?: boolean } | { missing: false; node: ReactNode };
 
 // Same rules as the WP sidebar: only these roots, hide empty and excluded categories
 const ROOTS = ["shop-by-category", "special-offers"];
@@ -75,7 +75,7 @@ export async function getShopView({ segments, page, sp, mode, items }: ShopInput
   if ((segments && !current) || (mode.brandSlug && !brand) || (mode.tagSlug && !tag) || (mode.attr && !attrTerm)) {
     if (failed) cacheLife("failed");
     else cacheLife("hours");
-    return { missing: true };
+    return { missing: true, failed };
   }
   // the search form's category select (?product_cat=slug) narrows the search, without becoming a category page
   const searchCat = search !== undefined ? cats.find((c) => c.slug === sp.product_cat) ?? null : null;
