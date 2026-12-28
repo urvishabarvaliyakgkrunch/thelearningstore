@@ -38,7 +38,7 @@ async function getShopGlobal(): Promise<Global | null> {
   "use cache: remote";
   cacheTag(PRODUCTS_TAG, CATEGORIES_TAG, BRANDS_TAG);
   try {
-    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/shop-view?part=global`, { deadlineMs: 40_000, timeoutMs: 30_000 });
+    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/shop-view?part=global`, { deadlineMs: 20_000, timeoutMs: 15_000 });
     if (!res.ok) throw new Error(`shop-view global ${res.status}`);
     const g = mapGlobal((await res.json()) as Raw);
     if (!g.cats.length) throw new Error("no categories");
@@ -71,7 +71,7 @@ export async function getShopData(q: ShopDataInput): Promise<ShopData | null> {
   if (q.inStock) params.set("stock", "1");
   try {
     // the page's own call and the site-wide part run together (the site-wide part is a cache hit after the first page)
-    const [res, g] = await Promise.all([wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/shop-view?${params}`, { deadlineMs: 40_000, timeoutMs: 30_000 }), getShopGlobal()]);
+    const [res, g] = await Promise.all([wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/shop-view?${params}`, { deadlineMs: 20_000, timeoutMs: 15_000 }), getShopGlobal()]);
     if (!res.ok) throw new Error(`shop-view ${res.status}`);
     if (!g) throw new Error("no global part");
     const d = (await res.json()) as Raw;

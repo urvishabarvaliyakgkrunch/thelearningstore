@@ -261,9 +261,11 @@ async function readVariations(parentId: number): Promise<VariationRow[]> {
 }
 // Long description HTML of one product, for the quick view: list routes are read with desc=0 (no description, lighter
 // for WP), so the quick view asks for it when it opens. "" = the product has none. null = WP did not answer.
-async function readProductDescription(id: number): Promise<string | null> {
+async function readProductDescription(id: number, slug: string): Promise<string | null> {
   "use cache: remote";
-  cacheTag(PRODUCTS_TAG);
+  // tagged with the product only (productTag(slug), the tag WP clears when this product is saved): another product saved does not clear it.
+  // No slug (old caller) = the whole catalog tag.
+  cacheTag(slug ? productTag(slug) : PRODUCTS_TAG);
   try {
     const p: Raw = await (await get(`/products/${id}?_fields=description`)).json();
     cacheLife("hours");

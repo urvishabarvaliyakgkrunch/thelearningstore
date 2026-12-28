@@ -2,9 +2,9 @@
 // Warms the Next.js cache after a deploy / revalidate: visits the shop pages once so the first REAL visitor never waits for
 // WordPress (a cold category = one slow WP shop-view call). Plain category URLs only (no filters), shallow + biggest first.
 //
-//   node tools/warmup.mjs                       -> live site, up to 150 categories, 3 at a time
+//   node tools/warmup.mjs                       -> live site, top 40 pages, one at a time, 0.5 s apart (gentle on WordPress)
 //   node tools/warmup.mjs --site=http://localhost:3000 --wp=https://localhost.thelearningstore2312.com
-//   node tools/warmup.mjs --max=300 --levels=4 --concurrency=2 --delay=300
+//   node tools/warmup.mjs --max=150 --levels=4 --concurrency=2 --delay=300   (more, faster: only when WP is idle)
 //
 // Run it right after "Deploy" or after /api/revalidate. It only reads public pages: safe to run any time, but keep
 // --concurrency low (WP is the slow part, ~0.9 s per cold call on staging).
@@ -14,10 +14,10 @@ const args = process.argv.slice(2);
 const opt = (name, def) => args.find((a) => a.startsWith(`--${name}=`))?.split("=").slice(1).join("=") ?? def;
 const site = opt("site", process.env.NEXT_PUBLIC_SITE_URL || "https://thelearningstore.vercel.app").replace(/\/$/, "");
 const wp = opt("wp", process.env.WP_URL || "https://thelearningstore-ie.stackstaging.com").replace(/\/$/, "");
-const max = Number(opt("max", 150));
+const max = Number(opt("max", 40));
 const levels = Number(opt("levels", 3)); // category depth: shop-by-category = 1, its children = 2 ...
-const concurrency = Math.max(1, Number(opt("concurrency", 3)));
-const delay = Number(opt("delay", 0)); // ms pause between starts of one worker
+const concurrency = Math.max(1, Number(opt("concurrency", 1)));
+const delay = Number(opt("delay", 500)); // ms pause between starts of one worker
 
 const EXCLUDED = ["uncategorized", "discount-allowed", "paint-adhesives"]; // same list as ShopView.tsx
 const ROOTS = ["shop-by-category", "special-offers"];

@@ -71,7 +71,7 @@ const EMPTY: Layout = { header: null, menus: [], categories: [], home: null };
 // null = the route is missing or failed: use GraphQL
 async function readCategoriesRoute(): Promise<LayoutCategory[] | null> {
   try {
-    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/layout-categories?parent=${PARENT_ID}`, { deadlineMs: 40_000, timeoutMs: 30_000 });
+    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/layout-categories?parent=${PARENT_ID}`, { deadlineMs: 20_000, timeoutMs: 15_000 });
     if (!res.ok) return null;
     const d = (await res.json()) as { categories?: LayoutCategory[] };
     return Array.isArray(d.categories) && d.categories.length ? d.categories : null;

@@ -31,7 +31,7 @@ function Content({ p }: { p: QuickViewData }) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const { rows } = useVariations(p.id, !!p.variable);
   // Lists come without the long description: the short one shows until the long one arrives ("" = none, keep the short one)
-  const desc = useDescription(p.id) || p.description;
+  const desc = useDescription(p.id, p.path.split("/").filter(Boolean).pop() ?? "") || p.description;
   const sale = salePercent({ onSale: !!p.onSale, price: p.price, regularPrice: p.regularPrice ?? 0 });
   return (
     <section id="adfy-quick-view-modal-content" className="adfy-quick-view-modal-content" data-content_layout="default">

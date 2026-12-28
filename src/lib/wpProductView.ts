@@ -40,7 +40,7 @@ async function readView(slug: string): Promise<ProductBundle | "failed"> {
   "use cache: remote";
   cacheTag(PRODUCTS_TAG, productTag(slug), REVIEWS_TAG);
   try {
-    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/product-view?slug=${encodeURIComponent(slug)}`, { deadlineMs: 40_000, timeoutMs: 30_000 });
+    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/product-view?slug=${encodeURIComponent(slug)}`, { deadlineMs: 20_000, timeoutMs: 15_000 });
     if (!res.ok) throw new Error(`product-view ${res.status}`);
     const d = (await res.json()) as Raw;
     cacheLife("hours");
@@ -92,7 +92,7 @@ export async function getRelatedPool(slug: string): Promise<Product[]> {
   "use cache: remote";
   cacheTag(PRODUCTS_TAG, productTag(slug));
   try {
-    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/product-related?slug=${encodeURIComponent(slug)}&desc=0`, { deadlineMs: 40_000, timeoutMs: 30_000 });
+    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/product-related?slug=${encodeURIComponent(slug)}&desc=0`, { deadlineMs: 20_000, timeoutMs: 15_000 });
     if (!res.ok) throw new Error(`product-related ${res.status}`);
     const d = (await res.json()) as Raw;
     const ids = ((d.ids ?? []) as number[]).filter((id) => id !== 0);

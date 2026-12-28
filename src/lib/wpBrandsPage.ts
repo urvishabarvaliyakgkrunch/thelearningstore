@@ -39,7 +39,7 @@ async function readBrandsPage(): Promise<BrandsPageData> {
   "use cache: remote";
   cacheTag(BRANDS_TAG, WP_PAGES_TAG, wpPageTag("brands"));
   try {
-    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/brands-page`, { deadlineMs: 40_000, timeoutMs: 30_000 });
+    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/brands-page`, { deadlineMs: 20_000, timeoutMs: 15_000 });
     if (!res.ok) throw new Error(`brands-page ${res.status}`);
     const d = (await res.json()) as { brands: Brand[]; heading: string; title: string };
     if (!d.brands.length) throw new Error("no brands");
