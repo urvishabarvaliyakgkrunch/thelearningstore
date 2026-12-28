@@ -25,8 +25,11 @@ const nextConfig: NextConfig = {
     // For a FAILED WordPress read (cacheLife("failed") in src/lib): retried after a minute.
     // Do NOT use cacheLife("seconds") for failures: an entry that expires in under 5 minutes is
     // "short-lived" and Next then leaves that part out of the static page, so one WP hiccup at build
-    // time makes the whole page dynamic (a function call per visit). expire 300 is the lowest that stays static.
-    failed: { stale: 60, revalidate: 60, expire: 300 },
+    // time makes the whole page dynamic (a function call per visit).
+    // expire is 1 day, NOT 300 s: with 300 s a page that had one failed part (e.g. related products during a host 429) EXPIRED
+    // every 5 minutes, and the next visitor waited for a blocking rebuild (seen: 19 s on a "second" visit). Now after 60 s the
+    // next visit still gets the old copy at once and the rebuild runs in the background.
+    failed: { stale: 60, revalidate: 60, expire: 86_400 },
   },
   partialPrefetching: true,
   images: {
