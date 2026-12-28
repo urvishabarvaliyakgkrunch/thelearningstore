@@ -19,8 +19,7 @@ export default function BrandFilter({ brands, active, base, query }: Props) {
             <li key={b.id} className={`woof_term_${b.id}`}>
               <Link href={toggleHref(base, query, "brand", b.slug)} scroll={false} rel="nofollow" className={`woof_checkbox_label${active.includes(b.slug) ? " woof_checkbox_label_selected" : ""}`} aria-pressed={active.includes(b.slug)}>
                 <span className="kg-brand-tile" data-kg-tooltip={b.name}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- 38px logo, same file the WP filter uses */}
-                  <Image className="kg-brand-logo" alt={b.name} width={38} height={38} sizes="38px" src={b.image ? wpImage(b.image) : "/filter-placeholder.svg"} />
+                  <Image className="kg-brand-logo" alt={b.name} width={38} height={38} sizes="38px" loading="eager" src={b.image ? wpImage(b.image) : "/filter-placeholder.svg"} />
                 </span>
               </Link>
             </li>

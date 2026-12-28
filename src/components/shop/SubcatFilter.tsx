@@ -16,8 +16,7 @@ function Rows({ nodes }: { nodes: SubcatNode[] }) {
       {nodes.map((n) => (
         <li key={n.id} className={`woof_term_${n.id}`}>
           <Link href={n.href} scroll={false} rel="nofollow" className={`woof_checkbox_label${n.selected ? " woof_checkbox_label_selected" : ""}`} aria-pressed={n.selected}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- 38px thumbnail */}
-            <Image className="kg-subcat-thumb" alt={n.name} width={38} height={38} sizes="38px" src={n.image || "/filter-placeholder.svg"} />
+            <Image className="kg-subcat-thumb" alt={n.name} width={38} height={38} sizes="38px" loading="eager" src={n.image || "/filter-placeholder.svg"} />
             <span className="kg-subcat-name">{n.name}</span>
           </Link>
           {n.children.length > 0 && (

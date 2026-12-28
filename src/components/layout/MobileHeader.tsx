@@ -33,7 +33,7 @@ export default function MobileHeader({ panels, rightMenu, logo }: { panels: Menu
           <div className="header-inner kg-mid-bar__inner">
             <div className="kg-logo-wrap">
               <NavLink href="/" className="kg-logo" title="The Learning Store">
-                {logo.src ? <Image src={wpImage(logo.src)} alt={logo.alt} width={240} height={104} sizes="240px" /> : <span>{logo.alt}</span>}
+                {logo.src ? <Image src={wpImage(logo.src)} alt={logo.alt} width={240} height={104} sizes="240px" loading="eager" /> : <span>{logo.alt}</span>}
               </NavLink>
             </div>
             <div className="kg-mid-bar__actions">

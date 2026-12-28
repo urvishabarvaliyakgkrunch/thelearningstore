@@ -32,7 +32,7 @@ export default function Hero({ hero }: { hero: HeroData }) {
         <div className="tls-home-hero__side">
           {hero.tiles.map((t) => (
             <Link key={t.href} className="tls-home-hero__tile" href={t.href}>
-              <Image src={wpImage(t.image)} alt={t.alt} width={1264} height={726} sizes="(max-width: 900px) 100vw, 450px" />
+              <Image src={wpImage(t.image)} alt={t.alt} width={1264} height={726} sizes="(max-width: 900px) 100vw, 450px" loading="eager" />
             </Link>
           ))}
         </div>

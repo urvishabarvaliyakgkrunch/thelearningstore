@@ -22,7 +22,7 @@ const Mag = () => (
   </svg>
 );
 
-function Card({ p }: { p: Product }) {
+function Card({ p, eager }: { p: Product; eager?: boolean }) {
   return (
     <article className="tls-product-card kg-sp-related__card">
       <div className="tls-product-card__image">
@@ -32,7 +32,7 @@ function Card({ p }: { p: Product }) {
           </QuickViewButton>
         </span>
         <Link href={p.path}>
-          <Image className="kg-thumb-crop" src={wpImageOr(p.image?.src)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 100vw, 300px" />
+          <Image className="kg-thumb-crop" src={wpImageOr(p.image?.src)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 100vw, 300px" loading={eager ? "eager" : "lazy"} />
         </Link>
       </div>
       <div className="tls-product-card__body">
@@ -79,7 +79,7 @@ export default function RelatedProducts({ pool }: Props) {
       </div>
       {tabs.map(([key, , list]) => (
         <div key={key} className={`kg-sp-related__panel${tab === key ? " is-active" : ""}`} role="tabpanel" hidden={tab !== key}>
-          <div className="kg-sp-related__grid">{list.map((p) => <Card key={p.id} p={p} />)}</div>
+          <div className="kg-sp-related__grid">{list.map((p, i) => <Card key={p.id} p={p} eager={i < 5} />)}</div>
         </div>
       ))}
     </section>

@@ -55,11 +55,11 @@ export default function CategorySlider({ intro, cats }: { intro: string; cats: S
         <div className="kg-category-slider__parent-name">subcategory</div>
         <div className="swiper kg-category-slider__swiper" ref={el}>
           <div className="swiper-wrapper">
-            {cats.map((c) => (
+            {cats.map((c, i) => (
               <div key={c.id} className="swiper-slide">
                 <Link className="kg-category-slider__card" href={c.path}>
                   <span className="kg-category-slider__image">
-                    <Image src={wpImageOr(c.image)} alt="" width={300} height={300} sizes="300px" />
+                    <Image src={wpImageOr(c.image)} alt="" width={300} height={300} sizes="300px" loading={i < 4 ? "eager" : "lazy"} /* Swiper lays slides out only after the JS runs: lazy ones waited for it */ />
                   </span>
                   <button type="button" className="kg-category-slider__view-all">View all</button>
                   <span className="kg-category-slider__body">

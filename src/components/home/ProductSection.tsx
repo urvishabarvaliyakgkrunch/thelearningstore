@@ -12,8 +12,8 @@ export default function ProductSection({ variant, title, products }: Props) {
       <div className="tls-home-products__inner">
         {title && <h2 className={`tls-home-products__title${isNew ? " tls-home-new-products__title" : ""}`}>{title}</h2>}
         <ProductSlider variant={variant}>
-          {products.map((p) => (
-            <ProductCard key={p.id} p={p} showNew={isNew} />
+          {products.map((p, i) => (
+            <ProductCard key={p.id} p={p} showNew={isNew} eager={i < 5} />
           ))}
         </ProductSlider>
       </div>

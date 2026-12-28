@@ -26,7 +26,8 @@ const CartSmall = () => (
 );
 
 // One slide of the product slider. Wishlist/compare icons come from the copied CSS (::before masks)
-export default function ProductCard({ p, showNew }: { p: ProductCardData; showNew?: boolean }) {
+// eager: a slide visible at first (Swiper lays slides out only after the JS runs, a lazy image waited for that)
+export default function ProductCard({ p, showNew, eager }: { p: ProductCardData; showNew?: boolean; eager?: boolean }) {
   const cart = p.inStock ? (
     <AddToCartButton
       productId={p.id}
@@ -62,7 +63,7 @@ export default function ProductCard({ p, showNew }: { p: ProductCardData; showNe
           <span className="tls-product-card__badges"><span className="tls-product-card__badge">New</span></span>
         )}
         <Link href={p.href}>
-          <Image className="kg-thumb-crop" src={wpImageOr(p.fullImage || p.image)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 50vw, 300px" />
+          <Image className="kg-thumb-crop" src={wpImageOr(p.fullImage || p.image)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 50vw, 300px" loading={eager ? "eager" : "lazy"} />
         </Link>
       </div>
       <div className="tls-product-card__body">

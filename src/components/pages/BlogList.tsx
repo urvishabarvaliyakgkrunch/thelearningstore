@@ -28,7 +28,7 @@ export default async function BlogList({ archive }: { archive?: { name: string; 
       crumbs={archive ? [{ name: list.title, href: LIST_HREF }, { name: archive.name, href: archive.href }] : [{ name: TITLE, href: LIST_HREF }]}
     >
       <div className="tls-blog__grid">
-        {posts.map((p) => {
+        {posts.map((p, i) => {
           const href = `/${p.slug}/`;
           return (
             <article key={p.slug} className="tls-blog__post post type-post">
@@ -36,7 +36,7 @@ export default async function BlogList({ archive }: { archive?: { name: string; 
                 <div className="tls-blog__image">
                   <Link href={href}>
                     <span className="tls-blog__date">{p.day} <em>{p.month}</em></span>
-                    <Image src={wpImageOr(p.image)} alt={p.title} width={300} height={225} sizes="300px" />
+                    <Image src={wpImageOr(p.image)} alt={p.title} width={300} height={225} sizes="300px" loading={i < 4 ? "eager" : "lazy"} />
                   </Link>
                 </div>
                 <div className="tls-blog__caption">
