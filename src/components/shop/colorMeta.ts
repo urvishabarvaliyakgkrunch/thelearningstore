@@ -12,5 +12,5 @@ export const splitColorPath = splitTagPath;
 export async function colorMetadata(path: string[]): Promise<Metadata> {
   const { slug, page } = splitColorPath(path);
   const term = await getAttrTerm(COLOR_TAXONOMY, slug);
-  return term ? { title: `${term.name}${page > 1 ? ` - Page ${page}` : ""}` } : {};
+  return term ? { title: `${term.name}${page > 1 ? ` - Page ${page}` : ""}`, alternates: { canonical: `${term.href}${page > 1 ? `page/${page}/` : ""}` } } : {};
 }

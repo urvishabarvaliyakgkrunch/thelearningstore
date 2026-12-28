@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { commentAction } from "@/app/actions/forms";
 import { checkEmail, checkRequired } from "@/lib/formValidation";
 
@@ -22,6 +23,7 @@ const Field = ({ id, label, required, textarea }: { id: string; label: string; r
 export default function BlogCommentForm({ slug }: { slug: string }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const ready = useHydrated(); // a submit before React runs would be a native GET (email in the address)
 
   return (
     <form
@@ -51,7 +53,7 @@ export default function BlogCommentForm({ slug }: { slug: string }) {
       <Field id="comment" label="Comments" required textarea />
       {msg && <p role="status" style={{ color: msg.ok ? "#2e7d32" : "#c62828", margin: "0 0 12px" }}>{msg.text}</p>}
       <div className="tls-blog-single__buttons">
-        <button type="submit" className="tls-blog-single__submit" name="submit" disabled={pending}>Submit</button>
+        <button type="submit" className="tls-blog-single__submit" name="submit" disabled={pending || !ready}>Submit</button>
       </div>
     </form>
   );

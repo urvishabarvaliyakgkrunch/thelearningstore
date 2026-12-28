@@ -11,6 +11,7 @@ export type BlogPost = {
   views?: number; // from the TLS Headless view counter (plugin), hidden when the plugin is missing
   comments?: number;
   category: [string, string] | never[];
+  categories: { href: string; name: string }[]; // all of them (blog category archives /category/<slug>/)
   tags: { href: string; name: string }[];
   contentHtml: string;
 };

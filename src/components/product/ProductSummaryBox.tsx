@@ -6,6 +6,7 @@ import AddingLabel from "@/components/cart/AddingLabel";
 import CompareButton from "@/components/lists/CompareButton";
 import WishlistButton from "@/components/lists/WishlistButton";
 import { useCart } from "@/hooks/useCart";
+import { useHydrated } from "@/hooks/useHydrated";
 import { addToCart } from "@/store/cartStore";
 import type { Product } from "@/types/shop";
 import ShareIcons from "./ShareIcons";
@@ -17,6 +18,7 @@ export default function ProductSummaryBox({ product }: { product: Product }) {
   const max = product.maxQty ?? 9999;
   const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}${product.path}`;
   const { busy } = useCart();
+  const ready = useHydrated(); // before React runs, a click would do a native form submit (reload, nothing added)
   return (
     <>
       {product.inStock && !product.variable && (
@@ -35,7 +37,7 @@ export default function ProductSummaryBox({ product }: { product: Product }) {
             </div>
             </div>
           )}
-          <button type="submit" className="single_add_to_cart_button button alt" disabled={busy}><AddingLabel addKey={product.id}>Add to cart</AddingLabel></button>
+          <button type="submit" className="single_add_to_cart_button button alt" disabled={busy || !ready} aria-busy={!ready || undefined}><AddingLabel addKey={product.id}>Add to cart</AddingLabel></button>
         </form>
       )}
       <div className="kg-sp-inline-actions">

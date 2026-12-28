@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import ProductPage from "@/components/product/ProductPage";
 import ProductSkeleton from "@/components/product/ProductSkeleton";
 import { getHomeProducts } from "@/lib/wpHome";
+import { plainText } from "@/lib/html";
 import { getProductBundle } from "@/lib/wpProductView";
 
 // ONE sample at deploy (the home page's first best seller, read from the home cache = no extra WP call). With a sample,
@@ -17,7 +18,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const { product: p } = await getProductBundle(slug); // never throws: a failed read = default title
-  return p ? { title: p.name } : {};
+  if (!p) return {};
+  const description = plainText(p.shortDescription || p.description).slice(0, 160);
+  return {
+    title: p.name,
+    ...(description ? { description } : {}),
+    alternates: { canonical: p.path },
+    openGraph: { title: p.name, url: p.path, ...(p.image ? { images: [p.image.src] } : {}) },
+  };
 }
 
 async function Inner({ params }: PageProps<"/product/[slug]">) {

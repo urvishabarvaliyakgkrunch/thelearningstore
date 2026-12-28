@@ -12,8 +12,8 @@ const PER_PAGE = ["25", "75", "100"]; // 50 is the default: left out
 // WP slugs: lower case; a non-English slug arrives decoded (é), so only commas, spaces and HTML characters are refused
 const okSlug = (x: string) => /^[^\s,<>"']{1,100}$/u.test(x);
 const slugList = (v: string) => listParam(v).map((x) => x.toLowerCase()).filter(okSlug).sort().join(",");
-// price: up to 2 decimals as typed (19.5 stays 19.5), "20.00" = "20"
-const price = (v: string) => (/^\d{1,6}(\.\d+)?$/.test(v) && Number(v) > 0 ? String(Math.round(Number(v) * 100) / 100) : "");
+// price: whole euros cut off, the same rule as the WP plugin ((int) in shop-view): 19.5 and 19 give the same products = one cache entry
+const price = (v: string) => (/^\d{1,6}(\.\d+)?$/.test(v) && Math.trunc(Number(v)) > 0 ? String(Math.trunc(Number(v))) : "");
 
 type Query = { [key: string]: string | string[] | undefined };
 

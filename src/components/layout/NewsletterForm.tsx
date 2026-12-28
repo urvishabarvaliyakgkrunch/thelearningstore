@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { newsletterAction } from "@/app/actions/forms";
 import { checkEmail, FORM_ERROR } from "@/lib/formValidation";
 
@@ -11,6 +12,7 @@ export default function NewsletterForm() {
   const [invalid, setInvalid] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const ready = useHydrated(); // a submit before React runs would be a native GET (email in the address)
 
   return (
     <div className="wpcf7">
@@ -43,7 +45,7 @@ export default function NewsletterForm() {
                 {error && <span className="wpcf7-not-valid-tip" aria-hidden="true">{error}</span>}
               </span>
             </label>
-            <input className="wpcf7-form-control wpcf7-submit has-spinner" type="submit" value="Send" disabled={pending} />
+            <input className="wpcf7-form-control wpcf7-submit has-spinner" type="submit" value="Send" disabled={pending || !ready} />
           </p>
         </div>
         <div className="tls-main-footer__agree">

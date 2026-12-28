@@ -5,9 +5,15 @@ import { getBlogList } from "@/lib/wpBlog";
 import { wpImageOr } from "@/lib/wpUrl";
 import PageFrame from "./PageFrame";
 import ViewCount from "./ViewCount";
+import type { BlogPost } from "@/types/blog";
 
-export default async function BlogList() {
-  const { posts, title: TITLE } = await getBlogList(); // posts + page title: one WP call
+const LIST_HREF = "/craft-ideas-latest-product-news-from-the-learning-store/";
+
+// archive = a blog category / tag page (its posts come from the same cached list); no archive = the whole blog list
+export default async function BlogList({ archive }: { archive?: { name: string; href: string; posts: BlogPost[] } }) {
+  const list = await getBlogList(); // posts + page title: one WP call
+  const posts = archive?.posts ?? list.posts;
+  const TITLE = archive?.name ?? list.title;
   return (
     <PageFrame
       prefix="tls-blog"
@@ -19,7 +25,7 @@ export default async function BlogList() {
           </a>
         </>
       }
-      crumbs={[{ name: TITLE, href: "/craft-ideas-latest-product-news-from-the-learning-store/" }]}
+      crumbs={archive ? [{ name: list.title, href: LIST_HREF }, { name: archive.name, href: archive.href }] : [{ name: TITLE, href: LIST_HREF }]}
     >
       <div className="tls-blog__grid">
         {posts.map((p) => {

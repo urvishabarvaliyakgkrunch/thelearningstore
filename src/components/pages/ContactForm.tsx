@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { contactAction } from "@/app/actions/forms";
 import { checkEmail, checkRequired, FORM_ERROR, type Errors } from "@/lib/formValidation";
 
@@ -24,6 +25,7 @@ export default function ContactForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const ready = useHydrated(); // a submit before React runs would be a native GET (email in the address)
   // the "Thank you" message goes away by itself after 6 seconds (errors stay until fixed)
   useEffect(() => {
     if (!result?.ok) return;
@@ -69,7 +71,7 @@ export default function ContactForm() {
           <Field label="Message" error={errors["your-message"]}>
             <textarea className={cls("your-message", "wpcf7-textarea wpcf7-validates-as-required")} name="your-message" cols={40} rows={10} maxLength={2000} placeholder="Message" aria-required="true" aria-invalid={!!errors["your-message"]} />
           </Field>
-          <p><input className="wpcf7-form-control wpcf7-submit has-spinner" type="submit" value="SUBMIT" disabled={pending} /></p>
+          <p><input className="wpcf7-form-control wpcf7-submit has-spinner" type="submit" value="SUBMIT" disabled={pending || !ready} /></p>
         </div>
         <div className="wpcf7-response-output" aria-hidden={!invalid && !result}>{result ? result.text : invalid ? FORM_ERROR : ""}</div>
       </form>

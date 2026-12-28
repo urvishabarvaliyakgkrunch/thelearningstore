@@ -7,6 +7,7 @@ import ShopBreadcrumb from "@/components/shop/ShopBreadcrumb";
 import { decode, euro, exTax, salePercent } from "@/lib/html";
 import { getProductBundle, getRelatedPool } from "@/lib/wpProductView";
 import ProductGallery from "./ProductGallery";
+import ProductJsonLd from "./ProductJsonLd";
 import ProductMeta from "./ProductMeta";
 import ProductPurchase from "./ProductPurchase";
 import ProductSummaryBox from "./ProductSummaryBox";
@@ -27,6 +28,7 @@ export default async function ProductPage({ slug }: { slug: string }) {
 
   return (
     <main id="main" className="site-main" role="main">
+      <ProductJsonLd product={product} reviews={reviews} />
       <ShopBreadcrumb crumbs={[{ name: decode(product.name) }]} />
       <div id={`product-${product.id}`} className={`product type-product ${product.inStock ? "instock" : "outofstock"} product-type-${product.variable ? "variable" : "simple"}`}>
         <h1 className="product_title entry-title">{product.name}</h1>

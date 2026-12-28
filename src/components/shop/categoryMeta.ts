@@ -3,7 +3,7 @@
 // Shared by the normal category route and its static copy (product-category-static). shopMetadata: the static shop copies.
 import type { Metadata } from "next";
 import { findByPath } from "@/lib/categoryTree";
-import { decode } from "@/lib/html";
+import { decode, plainText } from "@/lib/html";
 import { getCategories } from "@/lib/wc";
 import { getShopData } from "@/lib/wpShopView";
 import { pageMetadata } from "@/lib/wpPageTitle";
@@ -19,7 +19,8 @@ export function splitCategoryPath(path: string[]): { segments: string[]; page: n
 // read. Route missing / no title: the GraphQL page title as before.
 export async function shopMetadata(titleSlug: "shop" | "new-products", page: number): Promise<Metadata> {
   const data = await getShopData({ path: "", s: "", brandSlug: "", productCat: "", titleSlug, brand: "", subcat: "", page, perPage: 50, orderby: titleSlug === "new-products" ? "date" : "", minPrice: 0, maxPrice: 0, inStock: false });
-  return data?.title ? { title: data.title } : pageMetadata(titleSlug);
+  const canonical = { alternates: { canonical: `/${titleSlug}/${page > 1 ? `page/${page}/` : ""}` } };
+  return data?.title ? { title: data.title, ...canonical } : pageMetadata(titleSlug, canonical);
 }
 
 export async function categoryMetadata(path: string[]): Promise<Metadata> {
@@ -28,5 +29,11 @@ export async function categoryMetadata(path: string[]): Promise<Metadata> {
   const data = await getShopData({ path: segments.join("/"), s: "", brandSlug: "", productCat: "", titleSlug: "", brand: "", subcat: "", page: n, perPage: 50, orderby: "", minPrice: 0, maxPrice: 0, inStock: false });
   const cat = findByPath(data ? data.cats : await getCategories(), segments);
   if (!cat) return {};
-  return { title: `${decode(cat.name)}${n > 1 ? ` - Page ${n}` : ""}` };
+  const description = plainText(cat.description).slice(0, 160);
+  return {
+    title: `${decode(cat.name)}${n > 1 ? ` - Page ${n}` : ""}`,
+    ...(description ? { description } : {}),
+    // same address for every filter / sort of this category (they show the same products in another order)
+    alternates: { canonical: `${cat.path}${n > 1 ? `page/${n}/` : ""}` },
+  };
 }

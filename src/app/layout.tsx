@@ -13,6 +13,7 @@ import WishlistLoginPopup from "@/components/lists/WishlistLoginPopup";
 import CartSync from "@/components/cart/CartSync";
 import QuickViewModal from "@/components/quickview/QuickViewModal";
 import ScrollToTop from "@/components/layout/ScrollToTop";
+import { SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
 
 const ubuntu = Ubuntu({
@@ -23,7 +24,9 @@ const ubuntu = Ubuntu({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL), // relative canonical / Open Graph links become full URLs
   title: { default: "The Learning Store", template: "%s | The Learning Store" },
+  openGraph: { siteName: "The Learning Store", type: "website", locale: "en_IE" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

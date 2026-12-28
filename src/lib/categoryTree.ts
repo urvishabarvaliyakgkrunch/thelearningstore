@@ -2,8 +2,10 @@
 import type { Category, CategoryNode } from "@/types/shop";
 
 // Flat WP list -> tree (one pass, in memory)
+// The sidebar tree is a client component: its props go into the page (RSC payload). It shows names + links only, so the
+// category descriptions (HTML, up to 66KB for one category) and images are left out: ~130KB less per shop page.
 export function buildTree(cats: Category[]): CategoryNode[] {
-  const byId = new Map<number, CategoryNode>(cats.map((c) => [c.id, { ...c, children: [] }]));
+  const byId = new Map<number, CategoryNode>(cats.map((c) => [c.id, { ...c, description: "", image: null, children: [] }]));
   const roots: CategoryNode[] = [];
   for (const node of byId.values()) {
     const parent = byId.get(node.parent);

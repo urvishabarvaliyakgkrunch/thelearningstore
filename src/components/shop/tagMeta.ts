@@ -13,7 +13,7 @@ export function splitTagPath(path: string[]): { slug: string; page: number } {
 export async function tagMetadata(path: string[]): Promise<Metadata> {
   const { slug, page } = splitTagPath(path);
   const tag = await getTagBySlug(slug);
-  return tag ? { title: `${tag.name}${page > 1 ? ` - Page ${page}` : ""}` } : {};
+  return tag ? { title: `${tag.name}${page > 1 ? ` - Page ${page}` : ""}`, alternates: { canonical: `${tag.href}${page > 1 ? `page/${page}/` : ""}` } } : {};
 }
 
 // Cache Components needs at least one path at build: the first tag that has products (WP down = a placeholder, a 404 page)

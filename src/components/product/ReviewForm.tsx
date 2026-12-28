@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { reviewAction } from "@/app/actions/forms";
 import { checkEmail } from "@/lib/formValidation";
 
@@ -16,6 +17,7 @@ const RATING_LABELS = ["1 of 5 stars", "2 of 5 stars", "3 of 5 stars", "4 of 5 s
 export default function ReviewForm({ productId, productName, hasReviews }: { productId: number; productName: string; hasReviews: boolean }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const ready = useHydrated(); // before React runs, a submit would be a native GET (name + email in the address)
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0); // star under the mouse (preview)
   const loggedIn = useSyncExternalStore(subscribe, loggedInNow, () => false); // server + first paint = the logged-out form
@@ -91,7 +93,7 @@ export default function ReviewForm({ productId, productName, hasReviews }: { pro
               </>
             )}
             {msg && <p role="status" style={{ color: msg.ok ? "#2e7d32" : "#c62828", margin: "0 0 12px" }}>{msg.text}</p>}
-            <p className="form-submit"><input name="submit" type="submit" id="submit" className="submit" value="Submit" disabled={pending} /></p>
+            <p className="form-submit"><input name="submit" type="submit" id="submit" className="submit" value="Submit" disabled={pending || !ready} /></p>
           </form>
         </div>
       </div>

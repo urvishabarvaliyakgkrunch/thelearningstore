@@ -26,10 +26,11 @@ export default function ProductGallery({ images: all, name, inStock = true, sale
         </div>
       </div>
       {images.length > 1 && (
+        // thumbnails sit next to the main image (first screen): lazy ones loaded only after a scroll, so the first 8 load at once
         <ol className="flex-control-nav flex-control-thumbs">
           {images.map((img, n) => (
             <li key={img.src}>
-              <Image className={n === i ? "flex-active" : ""} src={wpImage(img.thumbnail)} alt={img.alt || name} width={100} height={100} sizes="100px" onClick={() => setI(n)} />
+              <Image className={n === i ? "flex-active" : ""} src={wpImage(img.thumbnail)} alt={img.alt || name} width={100} height={100} sizes="100px" loading={n < 8 ? "eager" : "lazy"} onClick={() => setI(n)} />
             </li>
           ))}
         </ol>

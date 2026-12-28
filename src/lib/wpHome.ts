@@ -1,7 +1,7 @@
 // src/lib/wpHome.ts
 // Home page product sliders from the WooCommerce Store API (2 calls, same rules as the theme: 8 best sellers, 8 newest).
 import { cacheLife, cacheTag } from "next/cache";
-import { HOME_PRODUCTS_TAG, PRODUCTS_TAG } from "@/lib/cacheTags";
+import { HOME_PRODUCTS_TAG, PRODUCTS_TAG, productTag } from "@/lib/cacheTags";
 import { euro } from "@/lib/html";
 import { getProducts, mapProduct } from "@/lib/wc";
 import { wpFetch } from "@/lib/wpFetch";
@@ -47,6 +47,9 @@ export async function getHomeProducts(): Promise<Pick<HomeData, "topSellers" | "
     cacheLife("failed");
     return { topSellers: [], newProducts: [] };
   }
-  cacheLife("hours");
+  // each shown product's own tag: WP cache-sync clears product-<slug> on a product / stock save, so the home cards follow at once.
+  // A NEW product clears home-products (cache-sync transition_post_status). Best-seller order may lag up to a day: fine for a slider.
+  cacheTag(...[...top.items, ...fresh.items].map((p) => productTag(p.slug)));
+  cacheLife("days");
   return { topSellers: top.items.map((p) => card(p, false)), newProducts: fresh.items.map((p) => card(p, true)) };
 }

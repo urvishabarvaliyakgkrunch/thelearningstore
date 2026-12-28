@@ -37,6 +37,7 @@ function toPost(n: Node): BlogPost {
     author: n.author?.node?.name ?? "",
     comments: n.commentCount ?? 0,
     category: cat ? [toPath(cat.uri), decode(cat.name)] : [],
+    categories: (n.categories?.nodes ?? []).map((c) => ({ href: toPath(c.uri), name: decode(c.name) })),
     tags: (n.tags?.nodes ?? []).map((t) => ({ href: toPath(t.uri), name: decode(t.name) })),
     contentHtml: n.content ?? "",
   };
@@ -85,3 +86,23 @@ async function readBlogPost(slug: string): Promise<BlogPost | null | undefined> 
 }
 export const getBlogList = cache(readBlogList); // one lookup per request
 export const getBlogPost = cache(readBlogPost); // one lookup per request
+
+// Blog category / tag archive (/category/<slug>/, /tag/<slug>/) from the SAME cached blog list: no WP call of its own.
+// null = no such term (404); undefined = the blog list read failed (error page, never a cached 404)
+type Archive = { name: string; href: string; posts: BlogPost[] };
+const termsOf = (kind: "category" | "tag", p: BlogPost) => (kind === "category" ? p.categories : p.tags) ?? []; // ?? []: an older cached list has no categories
+
+export async function getBlogArchive(kind: "category" | "tag", slug: string): Promise<Archive | null | undefined> {
+  const { posts } = await getBlogList();
+  if (!posts.length) return undefined;
+  const href = `/${kind}/${slug}/`;
+  const hits = posts.filter((p) => termsOf(kind, p).some((t) => t.href === href));
+  return hits.length ? { name: termsOf(kind, hits[0]).find((t) => t.href === href)?.name ?? slug, href, posts: hits } : null;
+}
+
+// One sample term for generateStaticParams (with a sample, every other archive is static after its first visit)
+export async function firstBlogTerm(kind: "category" | "tag"): Promise<string> {
+  const p = (await getBlogList()).posts.find((x) => termsOf(kind, x).length);
+  const href = p ? termsOf(kind, p)[0].href : "";
+  return href.split("/").filter(Boolean).pop() ?? "__placeholder__";
+}

@@ -5,7 +5,9 @@ import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
 import { pageMetadata } from "@/lib/wpPageTitle";
 
-export const generateMetadata = (): Promise<Metadata> => pageMetadata("shop");
+export async function generateMetadata({ params }: PageProps<"/shop/page/[n]">): Promise<Metadata> {
+  return pageMetadata("shop", { alternates: { canonical: `/shop/page/${Number((await params).n) || 1}/` } });
+}
 
 async function Inner({ params, searchParams }: PageProps<"/shop/page/[n]">) {
   const { n } = await params;
