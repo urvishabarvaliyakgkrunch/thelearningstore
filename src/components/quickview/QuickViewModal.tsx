@@ -42,7 +42,7 @@ function Content({ p }: { p: QuickViewData }) {
               {sale && <span className="onsale kg-qv-onsale">{sale}</span>}
               <div className="woocommerce-product-gallery__wrapper">
                 <div className="woocommerce-product-gallery__image" style={{ position: "relative", overflow: "hidden" }}>
-                  <Image className="wp-post-image" src={wpImageOr(p.image)} alt={p.name} width={600} height={600} sizes="320px" priority />
+                  <Image className="wp-post-image" src={wpImageOr(p.image)} alt={p.name} width={600} height={600} sizes="320px" loading="eager" />
                 </div>
               </div>
             </div>

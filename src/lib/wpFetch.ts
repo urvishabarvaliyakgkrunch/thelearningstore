@@ -9,6 +9,7 @@
 // Inside "use cache" no promise of another request may be awaited, so every waiter polls with its OWN timer.
 import { hideWpResponse } from "@/lib/hideWp";
 import { logWpCall } from "@/lib/wpLog";
+import { withClientUa } from "@/lib/wpClient";
 
 const MAX_TRIES = 5;
 const RETRY_READ_STATUS = new Set([500, 502, 504]);
@@ -127,12 +128,13 @@ export function forgetBadAnswers(match?: string): void {
 // keepOrigin: leave WP links as they are (only for links the visitor must open on WP, e.g. file downloads)
 export type WpFetchInit = RequestInit & { timeoutMs?: number; deadlineMs?: number; label?: string; keepOrigin?: boolean };
 
-function sendInit(init: WpFetchInit | undefined, deadline: number): RequestInit | undefined {
-  if (!init) return init;
-  const { timeoutMs, deadlineMs, label: _label, keepOrigin: _keep, ...rest } = init; // eslint-disable-line @typescript-eslint/no-unused-vars
+function sendInit(init: WpFetchInit | undefined, deadline: number): RequestInit {
+  const { timeoutMs, deadlineMs: _deadline, label: _label, keepOrigin: _keep, ...given } = init ?? {}; // eslint-disable-line @typescript-eslint/no-unused-vars
+  const rest: RequestInit = { ...given, headers: withClientUa(given.headers) };
   const left = deadline - Date.now();
-  if (deadlineMs && left <= 0) throw new WpDeadlineError();
-  const limit = Math.min(timeoutMs || Infinity, deadlineMs ? left : Infinity);
+  const hasDeadline = deadline !== Infinity; // the caller's deadlineMs, or the 25 s build default (wpFetchRaw)
+  if (hasDeadline && left <= 0) throw new WpDeadlineError();
+  const limit = Math.min(timeoutMs || Infinity, hasDeadline ? left : Infinity);
   if (limit === Infinity) return rest;
   const timeout = AbortSignal.timeout(limit);
   return { ...rest, signal: rest.signal ? AbortSignal.any([rest.signal, timeout]) : timeout };
@@ -194,7 +196,11 @@ async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
       return publicGet && REMEMBER_STATUS.has(res.status) ? remember(url, res) : res;
     }
     // 429: every call of this process waits out the block (acquire), no retry into it
-    if (res.status === 429 && LIMIT_PARALLEL) continue;
+    // 429: ONE retry after the pause (more tries into a running block only count against us); then the caller's fallback
+    if (res.status === 429 && LIMIT_PARALLEL) {
+      if (attempt >= 2) return res;
+      continue;
+    }
     // 503 (or dev): Retry-After if sent, else 1s, 2s, 4s... (+ random so parallel calls do not retry together)
     const asked = Number(res.headers.get("retry-after")) * 1000;
     const pause = Math.min(asked || 1000 * 2 ** (attempt - 1), 15000) + Math.random() * 500;

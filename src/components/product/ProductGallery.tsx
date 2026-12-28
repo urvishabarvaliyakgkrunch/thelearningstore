@@ -20,7 +20,7 @@ export default function ProductGallery({ images: all, name, inStock = true, sale
         <div className="woocommerce-product-gallery__wrapper">
           <div className="woocommerce-product-gallery__image flex-active-slide">
             <a href={wpImage(current.src)} onClick={(e) => e.preventDefault()}>
-              <Image className="wp-post-image" src={wpImage(current.src)} alt={current.alt || name} width={600} height={600} sizes="(max-width: 900px) 100vw, 660px" priority />
+              <Image className="wp-post-image" src={wpImage(current.src)} alt={current.alt || name} width={600} height={600} sizes="(max-width: 900px) 100vw, 660px" preload fetchPriority="high" /* the LCP image: ahead of thumbnails / related */ />
             </a>
           </div>
         </div>

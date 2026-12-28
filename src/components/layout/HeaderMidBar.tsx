@@ -13,7 +13,7 @@ export default async function HeaderMidBar() {
       <div className="header-inner mid-bar__inner">
         <div className="logo-wrap">
           <NavLink href="/" className="logo" title="The Learning Store">
-            {logo.src ? <Image src={wpImage(logo.src)} alt={logo.alt} width={240} height={104} sizes="240px" priority /> : <span>{logo.alt}</span>}
+            {logo.src ? <Image src={wpImage(logo.src)} alt={logo.alt} width={240} height={104} sizes="240px" loading="eager" /> : <span>{logo.alt}</span>}
           </NavLink>
         </div>
         <HeaderCart />

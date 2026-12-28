@@ -16,7 +16,7 @@ export default function ContentPage({ slug, title, html, heading, image }: Props
         {isAbout && heading && <h2 className="tls-about-us__heading">{heading}</h2>}
         {isAbout && image && (
           <p className="tls-about-us__image-wrap">
-            <Image className="tls-about-us__image" src={wpImage(image)} alt={title} width={1200} height={600} sizes="(max-width: 1320px) 100vw, 1280px" priority />
+            <Image className="tls-about-us__image" src={wpImage(image)} alt={title} width={1200} height={600} sizes="(max-width: 1320px) 100vw, 1280px" preload fetchPriority="high" />
           </p>
         )}
         {/* Trusted HTML from our own WordPress editor */}

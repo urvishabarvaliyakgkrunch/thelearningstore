@@ -29,7 +29,7 @@ export default async function ProductMeta({ product, logo: given }: { product: P
       {brand && (
         <div className="kg-single-product-meta__brand">
           <NavLink className="kg-single-product-meta__brand-link" href={brand.path}>
-            {logo && <Image className="kg-single-product-meta__brand-logo" src={logo} alt={brand.name} width={72} height={48} sizes="72px" />}
+            {logo && <Image className="kg-single-product-meta__brand-logo" src={logo} alt={brand.name} width={72} height={48} sizes="72px" loading="eager" />}
             <span className="kg-single-product-meta__brand-text">{brand.name}</span>
           </NavLink>
         </div>

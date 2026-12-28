@@ -15,7 +15,7 @@ export default function ShopSidebar({ searchTerm, tree, current, activeIds, maxP
     <aside className="kg-shop-layout__sidebar">
       {current && (
         <figure className="kg-shop-layout__cat-media">
-          <Image className="kg-shop-layout__cat-img" src={wpImageOr(current.image)} alt={current.name} width={475} height={335} sizes="(max-width: 900px) 100vw, 280px" priority />
+          <Image className="kg-shop-layout__cat-img" src={wpImageOr(current.image)} alt={current.name} width={475} height={335} sizes="(max-width: 900px) 100vw, 280px" loading="eager" />
         </figure>
       )}
       <div className="kg-shop-cats__title-wrap">

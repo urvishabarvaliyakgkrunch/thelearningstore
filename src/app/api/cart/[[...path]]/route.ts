@@ -8,11 +8,25 @@ import { NextResponse } from "next/server";
 import { SESSION_COOKIE } from "@/lib/account/session";
 import { EMPTY_STORE_CART } from "@/lib/emptyCart";
 import { hideWpUrls } from "@/lib/hideWp";
+import { withClientUa } from "@/lib/wpClient";
 
 const API = `${process.env.WP_URL ?? ""}/wp-json/wc/store/v1/cart`;
 const NONCE_COOKIE = "tls_cart_nonce";
 const ALLOWED = new Set(["", "add-item", "update-item", "remove-item", "apply-coupon", "remove-coupon", "update-customer", "select-shipping-rate", "extensions", "items"]);
 const nonceOf = (res: Response) => res.headers.get("Nonce") ?? res.headers.get("X-WC-Store-API-Nonce");
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const BUSY = "The shop is busy right now. Please try again in a moment.";
+
+// The WP host (not WordPress) answers 429 / 503 with an HTML page when it rate-limits our server: the request never reached
+// WooCommerce, so asking again is safe even for add-item. Two more tries, 1.2 s and 2.5 s later.
+async function sendWp(url: string, init: RequestInit): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, { ...init, headers: withClientUa(init.headers) });
+    if (![429, 503].includes(res.status) || attempt >= 2) return res;
+    console.warn(`[cart] WP host ${res.status} on ${new URL(url).pathname}, retry ${attempt + 1}/2`);
+    await wait(attempt ? 2500 : 1200);
+  }
+}
 
 async function forward(request: Request, ctx: RouteContext<"/api/cart/[[...path]]">, method: "GET" | "POST" | "DELETE") {
   const { path = [] } = await ctx.params;
@@ -22,7 +36,9 @@ async function forward(request: Request, ctx: RouteContext<"/api/cart/[[...path]
 
   try {
     return await relay(request, sub, method);
-  } catch {
+  } catch (e) {
+    // shows in Vercel logs: a timeout / dropped connection to WP (was a silent 504)
+    console.warn(`[cart] ${method} /${sub} failed: ${(e as { cause?: { code?: string } })?.cause?.code ?? (e as Error)?.name ?? e}`);
     return NextResponse.json({ message: "The shop is not answering. Please try again in a moment." }, { status: 504, headers: { "Cache-Control": "no-store" } });
   }
 }
@@ -37,7 +53,7 @@ async function relay(request: Request, sub: string, method: "GET" | "POST" | "DE
 
   let identity: Record<string, string> = session ? { "X-TLS-Token": session } : token ? { "Cart-Token": token } : {};
   const call = (url: string, init: RequestInit, nonce?: string) =>
-    fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(25_000), headers: { "Content-Type": "application/json", ...identity, ...(nonce ? { Nonce: nonce } : {}) } });
+    sendWp(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(25_000), headers: { "Content-Type": "application/json", ...identity, ...(nonce ? { Nonce: nonce } : {}) } });
 
   const write = method !== "GET";
   // A guest with no Cart-Token yet: WooCommerce wants a token (or a nonce) for the first write, so ask for a fresh cart token first
@@ -61,7 +77,16 @@ async function relay(request: Request, sub: string, method: "GET" | "POST" | "DE
 
   // DELETE /cart/items answers the (empty) list of items; the page wants the whole cart
   // the WP address (images, links) never goes to the browser
-  const data: unknown = JSON.parse(hideWpUrls(await (method === "DELETE" ? await call(API, { method: "GET" }) : res).text()));
+  const final = method === "DELETE" ? await call(API, { method: "GET" }) : res;
+  const text = await final.text();
+  let data: unknown;
+  try {
+    data = JSON.parse(hideWpUrls(text));
+  } catch {
+    // not JSON = the host's own error page (rate limit, firewall), never a WooCommerce answer: say so instead of crashing into a 504
+    console.warn(`[cart] WP answered ${final.status} ${final.headers.get("content-type") ?? ""} (not JSON) on ${method} /${sub}`);
+    return NextResponse.json({ message: BUSY }, { status: final.status >= 400 ? final.status : 502, headers: { "Cache-Control": "no-store" } });
+  }
   const out = NextResponse.json(data, { status: res.status });
   const freshToken = res.headers.get("cart-token");
   if (freshToken && !session) out.headers.set("Cart-Token", freshToken);

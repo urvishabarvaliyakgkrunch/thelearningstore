@@ -19,7 +19,7 @@ export default function LoopCard({ p, priority }: { p: Product; priority?: boole
       <Link href={p.path} className="woocommerce-LoopProduct-link woocommerce-loop-product__link">
         {sale && <span className="onsale">{sale}</span>}
         {!p.inStock && <span className="kg-product__oos-badge">Out of Stock</span>}
-        <Image className="kg-thumb-crop" src={wpImageOr(p.image?.src)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 100vw, 300px" priority={priority} />
+        <Image className="kg-thumb-crop" src={wpImageOr(p.image?.src)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 100vw, 300px" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} />
       </Link>
       <QuickViewButton className="button addonify-qvm-button" data={{ id: p.id, name: p.name, path: p.path, image: p.image?.src ?? null, price: p.price, regularPrice: p.regularPrice, onSale: p.onSale, exTax: p.exTax, inStock: p.inStock, description: p.description || p.shortDescription, variable: p.variable, maxQty: p.maxQty }} />
       <div className="tls-product-card__wrap">

@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import Link from "@/components/layout/SkelLink";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import CompareButton from "@/components/lists/CompareButton";
 import WishlistButton from "@/components/lists/WishlistButton";
 import QuickViewButton from "@/components/quickview/QuickViewButton";
@@ -22,7 +22,7 @@ const Mag = () => (
   </svg>
 );
 
-function Card({ p, eager }: { p: Product; eager?: boolean }) {
+function Card({ p }: { p: Product }) {
   return (
     <article className="tls-product-card kg-sp-related__card">
       <div className="tls-product-card__image">
@@ -32,7 +32,7 @@ function Card({ p, eager }: { p: Product; eager?: boolean }) {
           </QuickViewButton>
         </span>
         <Link href={p.path}>
-          <Image className="kg-thumb-crop" src={wpImageOr(p.image?.src)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 100vw, 300px" loading={eager ? "eager" : "lazy"} />
+          <Image className="kg-thumb-crop" src={wpImageOr(p.image?.src)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 100vw, 300px" />
         </Link>
       </div>
       <div className="tls-product-card__body">
@@ -59,13 +59,9 @@ function Card({ p, eager }: { p: Product; eager?: boolean }) {
 // "Related Products" / "People Also Bought" tabs under the product
 export default function RelatedProducts({ pool }: Props) {
   const [tab, setTab] = useState<"related" | "bought">("related");
-  // server render = first 10 of the pool; after mount shuffle it (like WP: new random 10 on every refresh)
-  const [list, setList] = useState(() => pool.slice(0, 10));
-  useEffect(() => {
-    const a = [...pool];
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    setList(a.slice(0, 10));
-  }, [pool]);
+  // first 10 of the pool, as rendered on the server (WP's related ids are already a random pick, cached with the page).
+  // No shuffle after mount: it swapped the cards once the page JS ran, so their images only started loading then (~5 s).
+  const list = pool.slice(0, 10);
   const related = list.slice(0, 5);
   const bought = list.slice(5, 10);
   const tabs = ([["related", "Related Products", related], ["bought", "People Also Bought", bought]] as const).filter(([, , list]) => list.length > 0);
@@ -79,7 +75,7 @@ export default function RelatedProducts({ pool }: Props) {
       </div>
       {tabs.map(([key, , list]) => (
         <div key={key} className={`kg-sp-related__panel${tab === key ? " is-active" : ""}`} role="tabpanel" hidden={tab !== key}>
-          <div className="kg-sp-related__grid">{list.map((p, i) => <Card key={p.id} p={p} eager={i < 5} />)}</div>
+          <div className="kg-sp-related__grid">{list.map((p) => <Card key={p.id} p={p} />)}</div>
         </div>
       ))}
     </section>

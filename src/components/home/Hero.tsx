@@ -11,7 +11,7 @@ export default function Hero({ hero }: { hero: HeroData }) {
     <section className="tls-home-hero">
       <div className="tls-home-hero__grid">
         <div className="tls-home-hero__main">
-          {hero.image && <Image className="tls-home-hero__main-bg" src={wpImage(hero.image)} alt="Homepage" width={1370} height={782} sizes="(max-width: 900px) 100vw, 900px" priority />}
+          {hero.image && <Image className="tls-home-hero__main-bg" src={wpImage(hero.image)} alt="Homepage" width={1370} height={782} sizes="(max-width: 900px) 100vw, 900px" preload fetchPriority="high" />}
           <div className="tls-home-hero__main-content">
             <h1 className="tls-home-hero__title">
               {hero.title.map((line, i) => (

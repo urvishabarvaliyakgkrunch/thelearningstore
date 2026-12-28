@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/account/session";
 import { plainText } from "@/lib/html";
 import type { PlaceOrderReply } from "@/types/checkout";
+import { withClientUa } from "@/lib/wpClient";
 
 const URL_CHECKOUT = `${process.env.WP_URL ?? ""}/wp-json/wc/store/v1/checkout`;
 const reply = (status: number, body: PlaceOrderReply) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -47,14 +48,22 @@ export async function POST(request: NextRequest) {
     payment_method: body.payment_method,
     payment_data: [],
   });
-  const send = (nonce?: string) =>
+  const sendOnce = (nonce?: string) =>
     fetch(URL_CHECKOUT, {
       method: "POST",
       cache: "no-store",
-      headers: { "Content-Type": "application/json", ...(session ? { "X-TLS-Token": session } : { "Cart-Token": token ?? "" }), ...(nonce ? { Nonce: nonce } : {}) },
+      headers: withClientUa({ "Content-Type": "application/json", ...(session ? { "X-TLS-Token": session } : { "Cart-Token": token ?? "" }), ...(nonce ? { Nonce: nonce } : {}) }),
       body: payload,
     }).catch(() => null);
-  const freshNonce = async () => nonceOf(await fetch(URL_CART, { cache: "no-store", headers: { "X-TLS-Token": session ?? "" } }).catch(() => new Response(null))) ?? undefined;
+  // The WP HOST (not WooCommerce) answers 429 / 503 when it rate-limits our server: the order never reached WP, so one more try is safe
+  const send = async (nonce?: string) => {
+    const first = await sendOnce(nonce);
+    if (!first || ![429, 503].includes(first.status)) return first;
+    console.warn(`[checkout] WP host ${first.status}, one retry`);
+    await new Promise((r) => setTimeout(r, 2000));
+    return sendOnce(nonce);
+  };
+  const freshNonce = async () => nonceOf(await fetch(URL_CART, { cache: "no-store", headers: withClientUa({ "X-TLS-Token": session ?? "" }) }).catch(() => new Response(null))) ?? undefined;
   let res: Response | null;
   if (session) {
     res = await send(jar.get(NONCE_COOKIE)?.value ?? (await freshNonce()));
