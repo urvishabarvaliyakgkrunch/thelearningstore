@@ -41,7 +41,7 @@ function mapCart(c: Raw): Cart {
       id: i.id,
       name: decode(i.name),
       path: pathOf(i.permalink),
-      sku: i.sku || "",
+      sku: decode(i.sku || ""),
       image: i.images?.[0]?.thumbnail ?? null,
       quantity: i.quantity,
       min: i.quantity_limits?.minimum ?? 1,

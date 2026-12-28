@@ -36,7 +36,7 @@ export const mapProduct = (p: Raw): Product => ({
   name: decode(p.name),
   slug: p.slug,
   path: pathOf(p.permalink),
-  sku: p.sku || "",
+  sku: decode(p.sku || ""), // WC sends entities: NTS41&#8211;21 = NTS41–21
   upc: p.extensions?.["tls-meta"]?.upc || undefined,
   model: p.extensions?.["tls-meta"]?.model || undefined,
   price: Number(p.prices?.price ?? 0),
@@ -230,7 +230,7 @@ export function mapVariations(parent: Raw, rows: Raw[]): VariationRow[] {
     const open = (v.attributes ?? []).filter((a: Raw) => !a.value).map((a: Raw) => ({ attribute: a.name as string, options: terms(a.name) }));
     const label = set.map((a) => terms(a.name).find((t) => t.slug === a.value)?.name ?? a.value).join(" / ");
     return [{
-      id: v.id, group: decode(parent.attributes?.[0]?.name ?? "Option"), label: label || decode(r.sku || "Option"), sku: r.sku || "", price: Number(r.prices?.price ?? 0),
+      id: v.id, group: decode(parent.attributes?.[0]?.name ?? "Option"), label: label || decode(r.sku || "Option"), sku: decode(r.sku || ""), price: Number(r.prices?.price ?? 0),
       exTax: Number(r.extensions?.["tls-tax"]?.ex_tax ?? 0) || undefined, inStock: !!r.is_in_stock, maxQty: r.add_to_cart?.maximum ?? 9999,
       open: open.filter((o: { options: unknown[] }) => o.options.length > 1),
       // an open attribute with one term has nothing to choose: sent automatically
