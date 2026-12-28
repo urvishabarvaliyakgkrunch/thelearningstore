@@ -259,7 +259,23 @@ async function readVariations(parentId: number): Promise<VariationRow[]> {
     return [];
   }
 }
+// Long description HTML of one product, for the quick view: list routes are read with desc=0 (no description, lighter
+// for WP), so the quick view asks for it when it opens. "" = the product has none. null = WP did not answer.
+async function readProductDescription(id: number): Promise<string | null> {
+  "use cache: remote";
+  cacheTag(PRODUCTS_TAG);
+  try {
+    const p: Raw = await (await get(`/products/${id}?_fields=description`)).json();
+    cacheLife("hours");
+    return typeof p.description === "string" ? p.description : "";
+  } catch {
+    cacheLife("failed");
+    return null;
+  }
+}
+
 export const getCategories = cache(readCategories); // one lookup per request
+export const getProductDescription = cache(readProductDescription); // one lookup per request
 export const getBrandTerms = cache(readBrandTerms); // one lookup per request
 export const getProductResult = cache(readProductResult); // one lookup per request
 export const getVariations = cache(readVariations); // one lookup per request

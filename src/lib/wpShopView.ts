@@ -55,7 +55,8 @@ export async function getShopData(q: ShopDataInput): Promise<ShopData | null> {
   cacheTag(PRODUCTS_TAG, CATEGORIES_TAG, BRANDS_TAG);
   if (q.s) cacheTag(SEARCH_TAG);
   if (q.titleSlug) cacheTag(WP_PAGES_TAG, wpPageTag(q.titleSlug));
-  const params = new URLSearchParams({ page: String(q.page), per_page: String(q.perPage), lite: "1" });
+  // desc=0: products without the long description (the quick view loads it), lighter for WP and a smaller page
+  const params = new URLSearchParams({ page: String(q.page), per_page: String(q.perPage), lite: "1", desc: "0" });
   for (const [k, v] of [["path", q.path], ["s", q.s], ["product_cat", q.productCat], ["title_slug", q.titleSlug], ["brand_slug", q.brandSlug], ["brand", q.brand], ["subcat", q.subcat], ["orderby", q.orderby]] as const) {
     if (v) params.set(k, v);
   }

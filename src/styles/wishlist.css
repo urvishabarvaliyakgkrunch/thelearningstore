@@ -1142,7 +1142,9 @@ body.rtl .woosw-list .woosw-share .woosw-share-label, body.rtl .woosw-list .woos
 	font-size: 15px;
 	text-align: center;
 	opacity: 1;
-	visibility: visible;
+	/* inherit, not visible: a visible child of the closed (hidden) popup still takes clicks over the whole page
+	   (it sat over the quick view "Show More" button) */
+	visibility: inherit;
 	order: -1;
 }
 #woosw_wishlist.woosw-popup .woosw-popup-content-bot .woosw-notice a {

@@ -78,7 +78,7 @@ export type QuickViewData = {
   regularPrice?: number; // minor units; with onSale = crossed-out price + "-44%" badge
   onSale?: boolean;
   inStock: boolean;
-  description: string; // short description HTML from WP
+  description: string; // HTML from WP shown first (short description when the list came without the long one); the modal loads the long one
   variable?: boolean;
   maxQty?: number; // most the buyer can add (stock); 1 = no quantity box
 };

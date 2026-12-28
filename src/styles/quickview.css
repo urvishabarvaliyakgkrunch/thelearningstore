@@ -910,3 +910,10 @@
 	margin-left: 8px;
 	flex: 0 0 auto;
 }
+
+/* Addonify sets z-index: calc(10000000000000000 - 30): past the browser's z-index limit, Chrome computes 69, so the
+   sticky header (z-index 100) lay over the top of the modal on short windows. A real number: above the header and
+   the page, below the wishlist popup (99999989) that the quick view's heart button opens. */
+#addonify-quick-view-modal-wrapper {
+	z-index: 99999900;
+}

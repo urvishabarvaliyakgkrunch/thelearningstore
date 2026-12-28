@@ -26,7 +26,7 @@ const card = (p: Product, isNew: boolean): ProductCardData => ({
 
 async function readOne(): Promise<[ProductPage, ProductPage] | null> {
   try {
-    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/home-products`, { deadlineMs: 40_000, timeoutMs: 30_000 });
+    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/home-products?desc=0`, { deadlineMs: 40_000, timeoutMs: 30_000 });
     if (!res.ok) return null;
     const d = (await res.json()) as { top: Record<string, unknown>[]; fresh: Record<string, unknown>[] };
     const page = (rows: Record<string, unknown>[]): ProductPage => ({ items: rows.map(mapProduct), total: rows.length, totalPages: 1 });

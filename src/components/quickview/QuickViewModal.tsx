@@ -9,6 +9,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import CompareButton from "@/components/lists/CompareButton";
 import VariationPicker from "@/components/product/VariationPicker";
 import WishlistButton from "@/components/lists/WishlistButton";
+import { useDescription } from "@/hooks/useDescription";
 import { useVariations } from "@/hooks/useVariations";
 import { euro, exTax, salePercent } from "@/lib/html";
 import { wpImageOr } from "@/lib/wpUrl";
@@ -29,6 +30,8 @@ function Content({ p }: { p: QuickViewData }) {
   const [more, setMore] = useState(false);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const { rows } = useVariations(p.id, !!p.variable);
+  // Lists come without the long description: the short one shows until the long one arrives ("" = none, keep the short one)
+  const desc = useDescription(p.id) || p.description;
   const sale = salePercent({ onSale: !!p.onSale, price: p.price, regularPrice: p.regularPrice ?? 0 });
   return (
     <section id="adfy-quick-view-modal-content" className="adfy-quick-view-modal-content" data-content_layout="default">
@@ -47,8 +50,8 @@ function Content({ p }: { p: QuickViewData }) {
               <div className="summary-content">
                 <h1 className="product_title entry-title">{p.name}</h1>
                 {/* Trusted HTML from our own WordPress editor */}
-                <div className={`woocommerce-product-details__short-description${more ? "" : " kg-qv-desc--collapsed"}`} dangerouslySetInnerHTML={{ __html: optimizeHtmlImages(p.description) }} />
-                {p.description && (
+                <div className={`woocommerce-product-details__short-description${more ? "" : " kg-qv-desc--collapsed"}`} dangerouslySetInnerHTML={{ __html: optimizeHtmlImages(desc) }} />
+                {desc && (
                   <span className="kg-qv-show-more" role="button" tabIndex={0} onClick={() => setMore((v) => !v)}>{more ? "Show Less" : "Show More"}</span>
                 )}
                 <div className={`kg-qv-stock ${p.inStock ? "in-stock" : "out-of-stock"}`}>

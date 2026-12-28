@@ -1,11 +1,12 @@
 // src/lib/wpLayout.ts
-// Everything the layout shows on every page in ONE WPGraphQL call (same idea as the MCG shop's global-layout):
-// options page "Global Header Footer" (logo, top bar, footer), the menus by theme location, and the product
-// categories under the home ACF field `home_categories_parent` (header mega menu + home category grid).
+// Everything the layout shows on every page: ONE WPGraphQL call (options page "Global Header Footer" = logo, top bar,
+// footer; the menus by theme location; the home hero) and, in parallel, the plugin route with the product categories
+// under the home ACF field `home_categories_parent` (header mega menu + home category grid).
 // wpGlobal.ts, wpMenus.ts and wpCategoryMenu.ts only map this answer. Failed / incomplete read: kept 1 minute.
 import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { CATEGORIES_TAG, FOOTER_TAG, GLOBAL_TAG, HEADER_TAG, HOME_PAGE_TAG, MAIN_MENU_TAG } from "@/lib/cacheTags";
+import { wpFetch } from "@/lib/wpFetch";
 import { wpQuery } from "@/lib/wpGraphql";
 
 type Img = { node?: { sourceUrl?: string | null; altText?: string | null } | null } | null;
@@ -47,32 +48,51 @@ const QUERY = `{
   page(id:"home", idType:URI){ template{ ... on Template_TLSHomepage{ homePage{
     heroTitle heroTagline heroButtons{title url} heroImage{node{sourceUrl}} heroSideTiles{url alt image{node{sourceUrl}}}
     topSellersTitle newProductsTitle
-    homeCategoriesParent{ nodes{ ... on ProductCategory{ ${CATEGORY_FIELDS} } } }
   } } } }
 }`;
 
-// Only when the home ACF parent is empty: the parent from env (default 11959), one extra call
+// The categories are NOT in QUERY: WPGraphQL resolved them one by one (~1.2 s of a ~2.4 s call on staging). The plugin
+// route tls-shop/v1/layout-categories gives the same JSON from one get_terms, read in parallel with QUERY.
+// An old plugin without that route (404): the categories come from GraphQL as before (one more call after QUERY).
+const PARENT_ID = String(Number(process.env.HOME_CATEGORIES_PARENT_ID ?? 11959)); // only when the home ACF field is empty
+const HOME_CATS_QUERY = `{ page(id:"home", idType:URI){ template{ ... on Template_TLSHomepage{ homePage{
+  homeCategoriesParent{ nodes{ ... on ProductCategory{ ${CATEGORY_FIELDS} } } } } } } } }`;
 const FALLBACK_QUERY = `query($id:ID!){ productCategory(id:$id, idType:DATABASE_ID){ ${CATEGORY_FIELDS} } }`;
 
 type Cats = { children?: { nodes: LayoutCategory[] } } | null;
 type Res = {
   globalHeaderFooter?: { header?: LayoutHeader | null } | null;
   menus?: { nodes: { locations: string[]; menuItems: { nodes: LayoutMenuItem[] } }[] } | null;
-  page?: { template?: { homePage?: LayoutHome & { homeCategoriesParent?: { nodes: Cats[] } | null } } } | null;
+  page?: { template?: { homePage?: LayoutHome } } | null;
 };
 
 const EMPTY: Layout = { header: null, menus: [], categories: [], home: null };
+
+// null = the route is missing or failed: use GraphQL
+async function readCategoriesRoute(): Promise<LayoutCategory[] | null> {
+  try {
+    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/layout-categories?parent=${PARENT_ID}`, { deadlineMs: 40_000, timeoutMs: 30_000 });
+    if (!res.ok) return null;
+    const d = (await res.json()) as { categories?: LayoutCategory[] };
+    return Array.isArray(d.categories) && d.categories.length ? d.categories : null;
+  } catch {
+    return null;
+  }
+}
+
+async function readCategoriesGraphql(): Promise<LayoutCategory[]> {
+  const data = await wpQuery<{ page?: { template?: { homePage?: { homeCategoriesParent?: { nodes: Cats[] } | null } } } | null }>(HOME_CATS_QUERY, undefined, "layout-home-categories");
+  const categories = data.page?.template?.homePage?.homeCategoriesParent?.nodes?.[0]?.children?.nodes ?? [];
+  if (categories.length) return categories;
+  return (await wpQuery<{ productCategory: Cats }>(FALLBACK_QUERY, { id: PARENT_ID }, "layout-categories")).productCategory?.children?.nodes ?? [];
+}
 
 async function readLayout(): Promise<Layout> {
   "use cache: remote";
   cacheTag(GLOBAL_TAG, HEADER_TAG, FOOTER_TAG, MAIN_MENU_TAG, CATEGORIES_TAG, HOME_PAGE_TAG);
   try {
-    const data = await wpQuery<Res>(QUERY, undefined, "layout");
-    let categories = data.page?.template?.homePage?.homeCategoriesParent?.nodes?.[0]?.children?.nodes ?? [];
-    if (!categories.length) {
-      const id = String(Number(process.env.HOME_CATEGORIES_PARENT_ID ?? 11959));
-      categories = (await wpQuery<{ productCategory: Cats }>(FALLBACK_QUERY, { id }, "layout-categories")).productCategory?.children?.nodes ?? [];
-    }
+    const [data, fromRoute] = await Promise.all([wpQuery<Res>(QUERY, undefined, "layout"), readCategoriesRoute()]);
+    const categories = fromRoute ?? (await readCategoriesGraphql());
     const layout: Layout = {
       header: data.globalHeaderFooter?.header ?? null,
       menus: (data.menus?.nodes ?? []).map((m) => ({ locations: m.locations, items: m.menuItems.nodes })),
