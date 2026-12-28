@@ -31,11 +31,28 @@ export const getServerState = () => serverState;
 
 let noticeSeq = 0;
 
+// A new guest cart gets WooCommerce's default customer location = the store base location, which is still the WooCommerce
+// factory value US:CA here (the shop is in Ireland): the cart page said "Shipping to California, United States" and priced
+// shipping for it, while the checkout form starts at Ireland. Exactly that untouched default (US / CA, no city, no
+// postcode) is replaced by Ireland, once per page load; an address the visitor typed is never touched.
+const BLANK: StoreAddressInput = { first_name: "", last_name: "", company: "", address_1: "", address_2: "", city: "", state: "", postcode: "", country: "IE", phone: "" };
+let defaultAddressTried = false;
+async function irishDefault(cart: Cart): Promise<Cart> {
+  const t = cart.shipTo;
+  if (defaultAddressTried || !cart.items.length || !cart.needsShipping || t.country !== "US" || t.state !== "CA" || t.city || t.postcode) return cart;
+  defaultAddressTried = true;
+  try {
+    return await api.updateCustomer(null, BLANK);
+  } catch {
+    return cart; // keep the cart as it was
+  }
+}
+
 // add = { key, id }: key marks the waiting button, id is the product to show in the popup once it is in the cart
 async function run(job: () => Promise<Cart>, add?: { key: string; id: number }) {
   set({ busy: true, addingKey: add?.key ?? null, error: null, ...(add ? { addError: null } : {}) });
   try {
-    const cart = await job();
+    const cart = await irishDefault(await job());
     saveCart(cart);
     const item = add ? cart.items.find((i) => i.id === add.id) : undefined;
     set({ cart, ready: true, busy: false, addingKey: null, ...(item ? { notice: { seq: ++noticeSeq, name: item.name, path: item.path, image: item.image } } : {}) });
