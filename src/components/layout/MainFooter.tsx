@@ -18,7 +18,7 @@ export default async function MainFooter() {
                 <ul className="tls-main-footer__links">
                   {col.links.map((l) => (
                     <li key={l.name} className="menu-item">
-                      <Link href={l.href}>{l.name}</Link>
+                      <Link prefetch={false} href={l.href}>{l.name}</Link>
                     </li>
                   ))}
                 </ul>

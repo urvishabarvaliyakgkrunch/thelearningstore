@@ -18,7 +18,7 @@ export default async function HeaderTopBar() {
         ) : <span />}
         <nav className="top-bar__links" aria-label="Account">
           {topBar.links.map((l) => (
-            /^(log ?in|sign ?in)$/i.test(l.title) ? <AuthMenu key={l.title} label={l.title} href={l.href} /> : <Link key={l.title} href={l.href}>{l.title}</Link>
+            /^(log ?in|sign ?in)$/i.test(l.title) ? <AuthMenu key={l.title} label={l.title} href={l.href} /> : <Link prefetch={false} key={l.title} href={l.href}>{l.title}</Link>
           ))}
         </nav>
       </div>

@@ -29,7 +29,7 @@ export default function HeaderMenuBar({ panels, rightMenu }: { panels: MenuPanel
           <nav className="main-nav" aria-label="Main">
             <ul className="main-nav__list">
               {rightMenu.map((m) => (
-                <li key={m.href} className="menu-item main-nav__item"><Link href={m.href}>{m.name}</Link></li>
+                <li key={m.href} className="menu-item main-nav__item"><Link prefetch={false} href={m.href}>{m.name}</Link></li>
               ))}
             </ul>
           </nav>

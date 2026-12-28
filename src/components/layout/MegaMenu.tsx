@@ -41,12 +41,12 @@ export default function MegaMenu({ panels }: { panels: MenuPanel[] }) {
                     <div className="mm-panel-eyebrow">Shop by category</div>
                     <h3 className="mm-panel-title">{p.title}</h3>
                   </div>
-                  <Link href={p.href} className="mm-panel-viewall">View all in {p.title}</Link>
+                  <Link prefetch={false} href={p.href} className="mm-panel-viewall">View all in {p.title}</Link>
                 </div>
                 <ul className="mm-panel-subs">
                   {p.subs.map((s) => (
                     <li key={s.href}>
-                      <Link href={s.href} className="mm-sub-link">
+                      <Link prefetch={false} href={s.href} className="mm-sub-link">
                         <span className="mm-sub-dot" />
                         <span className="mm-sub-name">{s.name}</span>
                       </Link>

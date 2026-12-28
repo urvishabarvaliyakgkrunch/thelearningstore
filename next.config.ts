@@ -44,8 +44,11 @@ const nextConfig: NextConfig = {
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
     // Optimized images are kept 31 days (default is 4 hours). WP gives a new upload a new file name.
     minimumCacheTTL: 2678400,
-    deviceSizes: [640, 720, 1080, 1320, 1920],
-    imageSizes: [128, 160, 256, 512],
+    // Every width a browser asks for is one billed "image transformation" on Vercel (even when the file is smaller than that
+    // width), so a short list = fewer variants per image: desktop 1x and 2x cards share 640, phones share 1080.
+    // Was [640, 720, 1080, 1320, 1920] + [128, 160, 256, 512].
+    deviceSizes: [640, 1080, 1320, 1920],
+    imageSizes: [128, 256],
   },
   // WP images and uploads are read through our own /media/ path: the browser never sees the WordPress address
   async rewrites() {

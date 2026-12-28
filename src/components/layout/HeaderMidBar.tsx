@@ -12,7 +12,7 @@ export default async function HeaderMidBar() {
     <div className="mid-bar">
       <div className="header-inner mid-bar__inner">
         <div className="logo-wrap">
-          <Link href="/" className="logo" title="The Learning Store">
+          <Link prefetch={false} href="/" className="logo" title="The Learning Store">
             {logo.src ? <Image src={wpImage(logo.src)} alt={logo.alt} width={240} height={104} sizes="240px" priority /> : <span>{logo.alt}</span>}
           </Link>
         </div>
