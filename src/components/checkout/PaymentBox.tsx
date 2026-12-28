@@ -9,6 +9,9 @@ type Props = {
   onPayment: (id: string) => void; onTerms: (v: boolean) => void;
 };
 
+// "/media/plugins/x/logo.svg" -> "/api/wp-icon/?p=plugins/x/logo.svg"; anything else (PNG, other hosts) = null
+const svgFile = (src: string) => (/^\/media\/(?:plugins|uploads)\/.+\.svg$/i.test(src) ? `/api/wp-icon/?p=${src.slice("/media/".length)}` : null);
+
 // Payment methods + terms + Place order (same markup as WooCommerce so the copied CSS applies)
 export default function PaymentBox({ config, payment, terms, errors, pending, message, onPayment, onTerms }: Props) {
   return (
@@ -19,7 +22,13 @@ export default function PaymentBox({ config, payment, terms, errors, pending, me
             <input id={`payment_method_${m.id}`} type="radio" className="input-radio" name="payment_method" checked={payment === m.id} onChange={() => onPayment(m.id)} />
             <label htmlFor={`payment_method_${m.id}`}>
               {m.title}
-              {m.icon_urls?.map((src) => <Image key={src} src={src} alt={m.title} width={96} height={24} sizes="96px" />)}
+              {m.icon_urls?.map((src) => (
+                svgFile(src)
+                  // an SVG is shown as it is by next/image, so the browser would ask /media/ itself (403 from the WP firewall): our server reads it
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img key={src} src={svgFile(src)!} alt={m.title} width={96} height={24} />
+                  : <Image key={src} src={src} alt={m.title} width={96} height={24} sizes="96px" />
+              ))}
             </label>
             {payment === m.id && m.description ? <div className="payment_box"><p>{m.description}</p></div> : null}
           </li>
