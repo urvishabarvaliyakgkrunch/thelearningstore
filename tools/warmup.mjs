@@ -2,7 +2,7 @@
 // Warms the Next.js cache after a deploy / revalidate: visits the shop pages once so the first REAL visitor never waits for
 // WordPress (a cold category = one slow WP shop-view call). Plain category URLs only (no filters), shallow + biggest first.
 //
-//   node tools/warmup.mjs                       -> live site, top 40 pages, one at a time, 0.5 s apart (gentle on WordPress)
+//   node tools/warmup.mjs                       -> live site, top 40 pages, one at a time, 1.5 s apart (gentle on WordPress)
 //   node tools/warmup.mjs --site=http://localhost:3000 --wp=https://localhost.thelearningstore2312.com
 //   node tools/warmup.mjs --max=150 --levels=4 --concurrency=2 --delay=300   (more, faster: only when WP is idle)
 //
@@ -17,7 +17,7 @@ const wp = opt("wp", process.env.WP_URL || "https://thelearningstore-ie.stacksta
 const max = Number(opt("max", 40));
 const levels = Number(opt("levels", 3)); // category depth: shop-by-category = 1, its children = 2 ...
 const concurrency = Math.max(1, Number(opt("concurrency", 1)));
-const delay = Number(opt("delay", 500)); // ms pause between starts of one worker
+const delay = Number(opt("delay", 1500)); // ms pause between pages (gentle: the WP host answers 429 to bursts)
 
 const EXCLUDED = ["uncategorized", "discount-allowed", "paint-adhesives"]; // same list as ShopView.tsx
 const ROOTS = ["shop-by-category", "special-offers"];
@@ -48,8 +48,15 @@ async function worker() {
     const path = paths[i++];
     const t = Date.now();
     try {
-      const res = await fetch(site + path, { signal: AbortSignal.timeout(60_000), headers: { "User-Agent": "tls-warmup" } });
-      await res.arrayBuffer();
+      // A non-200 (429 / 5xx / 404 from a failed WP read) is asked again after a growing pause, up to 3 times: the site does not cache a failed view
+      let res;
+      for (let attempt = 1; ; attempt++) {
+        res = await fetch(site + path, { signal: AbortSignal.timeout(60_000), headers: { "User-Agent": "tls-warmup" } });
+        await res.arrayBuffer();
+        if (res.ok || attempt >= 3) break;
+        console.log(`${res.status} retry ${attempt}/2 in ${attempt * 10}s  ${path}`);
+        await new Promise((r) => setTimeout(r, attempt * 10_000));
+      }
       const cache = res.headers.get("x-vercel-cache") ?? "-";
       if (!res.ok) fail++; else if (cache === "HIT") hit++; else miss++;
       console.log(`${res.status} ${cache.padEnd(5)} ${String(Date.now() - t).padStart(5)} ms  ${path}`);
