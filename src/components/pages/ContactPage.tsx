@@ -1,11 +1,9 @@
 // src/components/pages/ContactPage.tsx
-import Image from "next/image";
 import Link from "@/components/layout/SkelLink";
 import { PhoneBoxIcon, PinIcon } from "./ContactIcons";
 import ContactForm from "./ContactForm";
 import { getContactSettings } from "@/lib/wpContactPage";
 import { getGlobal } from "@/lib/wpGlobal";
-import { wpImage } from "@/lib/wpUrl";
 
 
 // Address + phone come from the WP options page "Global Header Footer" (same as the footer; cached, tags global/footer).
@@ -34,14 +32,14 @@ export default async function ContactPage() {
               <div className="kg-info-grid">
                 <div className="kg-info-content">
                   <div className="kg-info-block">
-                    <div className="kg-icon">{c.addressIcon ? <Image src={wpImage(c.addressIcon)} alt="" width={64} height={64} unoptimized={c.addressIcon.endsWith(".svg")} /> : <PinIcon />}</div>
+                    <div className="kg-icon"><PinIcon /></div>
                     <div className="kg-info-content-inner">
                       {c.addressTitle && <h5>{c.addressTitle}</h5>}
                       <p>{lines.map((l, i) => <span key={i}>{l}{i < lines.length - 1 ? ", " : ""}{i < lines.length - 1 && <br />}</span>)}</p>
                     </div>
                   </div>
                   <div className="kg-info-block">
-                    <div className="kg-icon">{c.phoneIcon ? <Image src={wpImage(c.phoneIcon)} alt="" width={64} height={64} unoptimized={c.phoneIcon.endsWith(".svg")} /> : <PhoneBoxIcon />}</div>
+                    <div className="kg-icon"><PhoneBoxIcon /></div>
                     <div className="kg-info-content-inner">
                       {c.phoneTitle && <h5>{c.phoneTitle}</h5>}
                       <p>Tel: <a href={footer.phoneHref}>{footer.phone}</a></p>

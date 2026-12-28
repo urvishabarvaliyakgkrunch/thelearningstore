@@ -7,26 +7,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import ShopSkeleton from "@/components/shop/ShopSkeleton";
 import ShopRoute from "@/components/shop/ShopRoute";
-import { ancestors } from "@/lib/categoryTree";
-import { getCategories } from "@/lib/wc";
-import { getShopCategories } from "@/lib/wpShopView";
 import { categoryMetadata, splitCategoryPath } from "@/components/shop/categoryMeta";
 
-// Built at deploy: the root + its sub-categories (2 levels, ~25 pages), so the first visitor of those
-// does not wait for WordPress. Deeper categories are built on their first visit. WP down at build = root only.
-export async function generateStaticParams() {
-  const root = [{ path: ["shop-by-category"] }];
-  try {
-    // the site-wide shop part (1 cached call, the category pages read it anyway); Store API list (6 calls) only as fallback
-    const cats = (await getShopCategories()) ?? (await getCategories());
-    const ok = cats.filter((c) => c.count > 0 && !["uncategorized", "discount-allowed", "paint-adhesives"].includes(c.slug));
-    const paths = ok
-      .map((c) => [...ancestors(cats, c).map((a) => a.slug)])
-      .filter((segs) => segs[0] === "shop-by-category" && segs.length <= 2);
-    return paths.length ? paths.map((path) => ({ path })) : root;
-  } catch {
-    return root;
-  }
+// Built at deploy: ONLY the root (Next needs at least one). Every other category is built on its first visit and then cached;
+// the post-deploy warm-up (npm run warmup / .github/workflows/warmup.yml) visits the top ones, so deploys stay short (was ~25 pages = 25 WP calls).
+export function generateStaticParams() {
+  return [{ path: ["shop-by-category"] }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/product-category-static/[...path]">): Promise<Metadata> {
