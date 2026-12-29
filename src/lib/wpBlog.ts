@@ -10,6 +10,8 @@ import type { BlogPost } from "@/types/blog";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+const LIST_MAX = 100; // posts in the one list call
+
 const FIELDS = `slug title date excerpt commentCount
   author{node{name}} featuredImage{node{sourceUrl}}
   categories{nodes{name uri}} tags{nodes{name uri}}`;
@@ -51,7 +53,7 @@ async function readBlogList(): Promise<{ posts: BlogPost[]; title: string }> {
   cacheTag(BLOG_LIST_TAG, WP_PAGES_TAG, wpPageTag(BLOG_LIST_SLUG));
   try {
     const data = await wpQuery<{ posts: { nodes: Node[] }; listPage: { nodes: { title: string }[] } }>(
-      `query($slug:String!){ posts(first:100, where:{status:PUBLISH, orderby:{field:DATE, order:DESC}}){ nodes{ ${FIELDS} } }
+      `query($slug:String!){ posts(first:${LIST_MAX}, where:{status:PUBLISH, orderby:{field:DATE, order:DESC}}){ nodes{ ${FIELDS} } }
         listPage: pages(first:1, where:{name:$slug}){ nodes{ title } } }`,
       { slug: BLOG_LIST_SLUG },
       "blog-list",
@@ -85,7 +87,21 @@ async function readBlogPost(slug: string): Promise<BlogPost | null | undefined> 
   }
 }
 export const getBlogList = cache(readBlogList); // one lookup per request
-export const getBlogPost = cache(readBlogPost); // one lookup per request
+// Every unknown root address (/abc/, bots) lands on app/[slug]: the cached blog list already says it is no post, so no WP call.
+// List failed, or full (LIST_MAX: older posts are not in it) = ask WP for this one post.
+const slugKey = (slug: string) => {
+  try {
+    return decodeURIComponent(slug).toLowerCase(); // a non-English slug comes encoded from one side and decoded from the other
+  } catch {
+    return slug.toLowerCase();
+  }
+};
+export const getBlogPost = cache(async (slug: string): Promise<BlogPost | null | undefined> => {
+  const { posts } = await getBlogList();
+  const complete = posts.length > 0 && posts.length < LIST_MAX;
+  if (complete && !posts.some((p) => slugKey(p.slug) === slugKey(slug))) return null;
+  return readBlogPost(slug);
+}); // one lookup per request
 
 // Blog category / tag archive (/category/<slug>/, /tag/<slug>/) from the SAME cached blog list: no WP call of its own.
 // null = no such term (404); undefined = the blog list read failed (error page, never a cached 404)

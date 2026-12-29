@@ -4,6 +4,7 @@ import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { BRANDS_TAG, CATEGORIES_TAG, PRODUCTS_TAG, SEARCH_TAG, brandTag, categoryTag, productTag } from "@/lib/cacheTags";
 import { decode } from "@/lib/html";
+import { WpBusyError, orFallback } from "@/lib/keepLastGood";
 import { wpFetch } from "@/lib/wpFetch";
 import type { Category, Product, ProductAttribute, ProductImage, ProductPage, ProductQuery, VariationRow } from "@/types/shop";
 
@@ -239,12 +240,18 @@ export function mapVariations(parent: Raw, rows: Raw[]): VariationRow[] {
   });
 }
 
-// Choices of one variable product: 2 calls (parent for attribute names, then all variations by id)
+// Choices of one variable product: 2 calls (parent for attribute names, then all variations by id). WP busy THROWS (lib/keepLastGood.ts)
 async function readVariations(parentId: number): Promise<VariationRow[]> {
   "use cache: remote";
   cacheTag(PRODUCTS_TAG);
   try {
-    const parent: Raw = await (await get(`/products/${parentId}`)).json();
+    const res = await wpFetch(`${API}/products/${parentId}`, { deadlineMs: 40_000, timeoutMs: 20_000 });
+    if (res.status === 404) {
+      cacheLife("hours"); // no such product: a real answer, not a failure
+      return [];
+    }
+    if (!res.ok) throw new Error(`Store API ${res.status}`);
+    const parent: Raw = await res.json();
     const ids: number[] = (parent.variations ?? []).map((v: Raw) => v.id);
     if (!ids.length) {
       cacheLife("hours");
@@ -254,11 +261,11 @@ async function readVariations(parentId: number): Promise<VariationRow[]> {
     const out = mapVariations(parent, rows);
     cacheLife("hours");
     return out;
-  } catch {
-    cacheLife("failed");
-    return [];
+  } catch (err) {
+    throw new WpBusyError(`variations ${parentId} (${(err as Error)?.message ?? err})`);
   }
 }
+
 // Long description HTML of one product, for the quick view: list routes are read with desc=0 (no description, lighter
 // for WP), so the quick view asks for it when it opens. "" = the product has none. null = WP did not answer.
 async function readProductDescription(id: number, slug: string): Promise<string | null> {
@@ -280,4 +287,5 @@ export const getCategories = cache(readCategories); // one lookup per request
 export const getProductDescription = cache(readProductDescription); // one lookup per request
 export const getBrandTerms = cache(readBrandTerms); // one lookup per request
 export const getProductResult = cache(readProductResult); // one lookup per request
-export const getVariations = cache(readVariations); // one lookup per request
+// null = WP did not answer ([] = the product has no choices); one lookup per request
+export const getVariations = cache((id: number) => orFallback<VariationRow[] | null>(readVariations(id), null, `variations ${id}`));

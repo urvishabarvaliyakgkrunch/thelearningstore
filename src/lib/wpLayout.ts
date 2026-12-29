@@ -2,10 +2,12 @@
 // Everything the layout shows on every page: ONE WPGraphQL call (options page "Global Header Footer" = logo, top bar,
 // footer; the menus by theme location; the home hero) and, in parallel, the plugin route with the product categories
 // under the home ACF field `home_categories_parent` (header mega menu + home category grid).
-// wpGlobal.ts, wpMenus.ts and wpCategoryMenu.ts only map this answer. Failed / incomplete read: kept 1 minute.
+// wpGlobal.ts, wpMenus.ts and wpCategoryMenu.ts only map this answer. Incomplete read: kept 1 minute.
+// WP / host busy: nothing is cached, the last good header / footer stays (lib/keepLastGood.ts).
 import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { CATEGORIES_TAG, FOOTER_TAG, GLOBAL_TAG, HEADER_TAG, HOME_PAGE_TAG, MAIN_MENU_TAG } from "@/lib/cacheTags";
+import { WpBusyError, orFallback } from "@/lib/keepLastGood";
 import { wpFetch } from "@/lib/wpFetch";
 import { wpQuery } from "@/lib/wpGraphql";
 
@@ -68,16 +70,14 @@ type Res = {
 
 const EMPTY: Layout = { header: null, menus: [], categories: [], home: null };
 
-// null = the route is missing or failed: use GraphQL
+// null = the route is missing (404) or has no categories: use GraphQL.
+// WP / host busy (429, 5xx, timeout) THROWS: no GraphQL instead (more calls into the rate limit)
 async function readCategoriesRoute(): Promise<LayoutCategory[] | null> {
-  try {
-    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/layout-categories?parent=${PARENT_ID}`, { deadlineMs: 20_000, timeoutMs: 15_000 });
-    if (!res.ok) return null;
-    const d = (await res.json()) as { categories?: LayoutCategory[] };
-    return Array.isArray(d.categories) && d.categories.length ? d.categories : null;
-  } catch {
-    return null;
-  }
+  const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/layout-categories?parent=${PARENT_ID}`, { deadlineMs: 20_000, timeoutMs: 15_000 });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`layout-categories ${res.status}`);
+  const d = (await res.json()) as { categories?: LayoutCategory[] };
+  return Array.isArray(d.categories) && d.categories.length ? d.categories : null;
 }
 
 async function readCategoriesGraphql(): Promise<LayoutCategory[]> {
@@ -87,9 +87,14 @@ async function readCategoriesGraphql(): Promise<LayoutCategory[]> {
   return (await wpQuery<{ productCategory: Cats }>(FALLBACK_QUERY, { id: PARENT_ID }, "layout-categories")).productCategory?.children?.nodes ?? [];
 }
 
+// A failed read is not cached, and every page needs the layout: without this pause each page view would ask a busy WP again
+const RETRY_AFTER_MS = 60_000;
+let retryAt = 0;
+
 async function readLayout(): Promise<Layout> {
   "use cache: remote";
   cacheTag(GLOBAL_TAG, HEADER_TAG, FOOTER_TAG, MAIN_MENU_TAG, CATEGORIES_TAG, HOME_PAGE_TAG);
+  if (Date.now() < retryAt) throw new WpBusyError("layout (failed less than a minute ago)");
   try {
     const [data, fromRoute] = await Promise.all([wpQuery<Res>(QUERY, undefined, "layout"), readCategoriesRoute()]);
     const categories = fromRoute ?? (await readCategoriesGraphql());
@@ -103,9 +108,12 @@ async function readLayout(): Promise<Layout> {
     if (!layout.header || !layout.menus.length || !categories.length || !layout.home?.heroImage) cacheLife("failed");
     else cacheLife("weeks");
     return layout;
-  } catch {
-    cacheLife("failed");
-    return EMPTY;
+  } catch (err) {
+    retryAt = Date.now() + RETRY_AFTER_MS;
+    throw new WpBusyError(`layout (${(err as Error)?.message ?? err})`);
   }
 }
-export const getLayout = cache(readLayout); // one lookup per request
+// Live site: a failed read THROWS. A page that is being rebuilt then fails and Next keeps its last good copy; an empty fallback here was
+// saved INTO the rebuilt page = no menu / footer. Build and `next dev`: empty parts instead, one hiccup must not fail the deploy.
+const KEEP_OLD_PAGE = process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
+export const getLayout = cache(() => (KEEP_OLD_PAGE ? readLayout() : orFallback(readLayout(), EMPTY, "layout"))); // one lookup per request
