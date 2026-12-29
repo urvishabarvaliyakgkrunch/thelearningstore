@@ -18,8 +18,12 @@ const MAX_PARALLEL = 2;
 const RETRY_NETWORK_CODES = new Set(["UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "ECONNRESET", "ETIMEDOUT", "ECONNREFUSED", "EAI_AGAIN"]);
 const MAX_NETWORK_TRIES = 3;
 const BLOCK_PAUSE_MS = 8_000; // was 30 s: longer than the 20 s call deadline, so the page failed instead of retrying
-// Off only in `next dev`: its hang check reports a "use cache" call waiting on a slot held by another request as a deadlock
-const LIMIT_PARALLEL = process.env.NODE_ENV !== "development";
+// `next dev`: a "use cache" call that is silent for 10 s is run a SECOND time by Next's hang check (= one more WP call) and reported
+// as a deadlock. So in dev nothing waits long: a slot is waited for 3 s at most (then the call goes anyway), and a 429 is not waited
+// out or retried: until the pause is over every call is answered 429 here, without asking the host.
+const DEV = process.env.NODE_ENV === "development";
+const DEV_SLOT_WAIT_MS = 3_000;
+const DEV_MAX_TRIES = 2;
 // `next build`: a 429 is NOT waited out (no 8 s pause + retry). Next gives a cache fill 50 s while it prerenders; a page with
 // many WP reads waiting out several 429s ran past that and FAILED THE DEPLOY. Failing fast gives the 1-minute "failed"
 // fallback instead, and the page is built on its first visit. Every build call also gets a 25 s deadline.
@@ -45,15 +49,15 @@ let active = 0;
 let pausedUntil = 0;
 
 async function acquire(deadline: number) {
-  if (!LIMIT_PARALLEL) return;
+  const devLimit = DEV ? Date.now() + DEV_SLOT_WAIT_MS : Infinity;
   for (;;) {
     const now = Date.now();
     if (now >= deadline) throw new WpDeadlineError();
-    if (now < pausedUntil) {
+    if (!DEV && now < pausedUntil) {
       await waitBefore(pausedUntil - now, deadline);
       continue;
     }
-    if (active < MAX_PARALLEL) {
+    if (active < MAX_PARALLEL || now >= devLimit) {
       active++;
       return;
     }
@@ -62,7 +66,7 @@ async function acquire(deadline: number) {
 }
 
 function release() {
-  if (LIMIT_PARALLEL) active--;
+  active--;
 }
 
 function blocked(res: Response) {
@@ -158,6 +162,10 @@ async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
   const deadline = deadlineMs ? Date.now() + Math.min(deadlineMs, BUILD ? BUILD_DEADLINE_MS : Infinity) : Infinity;
   for (let attempt = 1; ; attempt++) {
     await acquire(deadline);
+    if (DEV && Date.now() < pausedUntil) {
+      release();
+      return Response.json({ message: "The shop is busy right now. Please try again in a moment." }, { status: 429 });
+    }
     let res: Response;
     let networkPause = 0;
     try {
@@ -165,7 +173,7 @@ async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
       res = await fetch(url, sendInit(init, deadline));
       logWpCall(url, init?.label, res.status, started);
       // Set the cooldown before releasing the slot, including on the last try
-      if (res.status === 429 && LIMIT_PARALLEL && !BUILD) {
+      if (res.status === 429 && !BUILD) {
         console.warn(`[wp-429] host rate limit (retry-after: ${res.headers.get("retry-after") ?? "none"}, server: ${res.headers.get("server") ?? "?"}) on ${url}: all WP calls of this instance pause`);
         blocked(res);
       }
@@ -191,17 +199,17 @@ async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
       continue;
     }
     // A POST (cart, order) must never be sent twice: only reads retry on 5xx
-    const retry = (res.status === 429 && !BUILD) || res.status === 503 || (isRead && RETRY_READ_STATUS.has(res.status));
-    if (!retry || attempt >= MAX_TRIES) {
+    const retry = (res.status === 429 && !BUILD && !DEV) || res.status === 503 || (isRead && RETRY_READ_STATUS.has(res.status));
+    if (!retry || attempt >= (DEV ? DEV_MAX_TRIES : MAX_TRIES)) {
       return publicGet && REMEMBER_STATUS.has(res.status) ? remember(url, res) : res;
     }
     // 429: every call of this process waits out the block (acquire), no retry into it
     // 429: ONE retry after the pause (more tries into a running block only count against us); then the caller's fallback
-    if (res.status === 429 && LIMIT_PARALLEL) {
+    if (res.status === 429) {
       if (attempt >= 2) return res;
       continue;
     }
-    // 503 (or dev): Retry-After if sent, else 1s, 2s, 4s... (+ random so parallel calls do not retry together)
+    // 503: Retry-After if sent, else 1s, 2s, 4s... (+ random so parallel calls do not retry together)
     const asked = Number(res.headers.get("retry-after")) * 1000;
     const pause = Math.min(asked || 1000 * 2 ** (attempt - 1), 15000) + Math.random() * 500;
     // No time left for another try: the busy answer goes back to the caller (not ok, so handled as a failure)

@@ -17,13 +17,13 @@ import SummaryTabs from "./SummaryTabs";
 
 export default async function ProductPage({ slug }: { slug: string }) {
   // First screen = ONE bundle (cold: one WP call): product, reviews, variations, brand logo
-  // Related is started NOW, side by side with the bundle (it only needs the slug), so it is ready before the visitor scrolls
-  const relatedPool = getRelatedPool(slug);
   const bundle = await getProductBundle(slug);
   // WP did not answer: "Try again" page, never a 404 (at `next build` the old rule stays: 404 for a minute, so one hiccup cannot fail the deploy)
   if (bundle.failed && process.env.NEXT_PHASE !== "phase-production-build") throw new Error("The shop could not load this product right now.");
   const product = bundle.product;
   if (!product) notFound();
+  // Second call only for a product that exists: a wrong address or a busy WP costs one call, not two. Not awaited: it streams in below.
+  const relatedPool = getRelatedPool(slug);
   const reviews = bundle.reviews;
 
   return (
