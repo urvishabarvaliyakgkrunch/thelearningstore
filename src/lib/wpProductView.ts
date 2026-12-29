@@ -44,7 +44,7 @@ async function readView(slug: string): Promise<ProductBundle | "missing"> {
   cacheTag(PRODUCTS_TAG, productTag(slug), REVIEWS_TAG);
   let d: Raw;
   try {
-    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/product-view?slug=${encodeURIComponent(slug)}&v=2`, { deadlineMs: 20_000, timeoutMs: 15_000 });
+    const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/product-view?slug=${encodeURIComponent(slug)}`, { deadlineMs: 20_000, timeoutMs: 15_000 });
     if (res.status === 404) {
       cacheLife("failed");
       return "missing";
