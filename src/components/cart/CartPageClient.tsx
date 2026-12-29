@@ -34,7 +34,7 @@ export default function CartPageClient({ countries = [] }: { countries?: Checkou
   };
 
   if (!ready) return <p role="status" aria-label="Loading cart">Loading your cart…</p>;
-  if (cart.items.length === 0 && error) return <div className="woocommerce-error" role="alert">{error} <button type="button" className="button" onClick={() => loadCart()}>Try again</button></div>;
+  if (cart.items.length === 0 && error) return <div className="woocommerce-error" role="alert">{error} <button type="button" className="button" onClick={() => loadCart(true)}>Try again</button></div>;
   if (cart.items.length === 0) return <EmptyCart />;
 
   return (

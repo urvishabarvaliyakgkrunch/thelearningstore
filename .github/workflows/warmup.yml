@@ -1,9 +1,15 @@
-# Warms the Vercel cache after every PRODUCTION deploy (tools/warmup.mjs): first real visitors do not wait for WordPress.
-# Also runnable by hand: GitHub > Actions > "Warm cache" > Run workflow.
+# Warms the Vercel cache after a PRODUCTION deploy (tools/warmup.mjs): first real visitors do not wait for WordPress.
+# Every deploy starts with an EMPTY page cache, and every warmed page is ~100-200 billed ISR write units (HTML + RSC):
+# 150 pages x 20 deploys a day used ~45K of the 200K monthly Hobby units in one day. So after a deploy only the top 40 pages
+# are warmed; the rest are built on their first real visit. For a bigger warm-up: GitHub > Actions > "Warm cache" > Run workflow.
 name: Warm cache
 on:
   deployment_status:
   workflow_dispatch:
+    inputs:
+      max:
+        description: "How many pages to warm (each page = ISR write units)"
+        default: "40"
 
 jobs:
   warmup:
@@ -16,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node tools/warmup.mjs --max=150 --delay=1500
+      - run: node tools/warmup.mjs --max=${{ github.event.inputs.max || '40' }} --delay=1500
         env:
           NEXT_PUBLIC_SITE_URL: https://thelearningstore.vercel.app
           WP_URL: https://thelearningstore-ie.stackstaging.com

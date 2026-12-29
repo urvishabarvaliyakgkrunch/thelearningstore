@@ -25,7 +25,7 @@ export default function CartSync() {
         localStorage.removeItem(WAS_IN);
         clearCartToken();
         clearSavedCart();
-        loadCart();
+        loadCart(true);
       }
       return;
     }
@@ -35,7 +35,7 @@ export default function CartSync() {
     clearCartToken(); // the guest token must never be used for the customer
     clearSavedCart();
     (async () => {
-      await loadCart(); // the customer cart
+      await loadCart(true); // the customer cart
       const have = new Set(lines().map(sig));
       let added = false;
       for (const g of guest.filter((x) => !have.has(sig(x)))) {
@@ -46,7 +46,7 @@ export default function CartSync() {
           // out of stock / removed product: skip it
         }
       }
-      if (added) await loadCart();
+      if (added) await loadCart(true);
     })();
   }, [pathname]);
 

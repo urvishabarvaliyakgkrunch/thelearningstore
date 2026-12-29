@@ -4,10 +4,10 @@ import Skeleton from "@/components/ui/Skeleton";
 
 function Frame({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <main id="content" className="site-main" role="status" aria-label={label}>
+    <main id="content" className="site-main tls-skel-main" role="status" aria-label={label}>
       <div className="tls-skel-wrap">
-        <Skeleton className="tls-skel--title" />
         <Skeleton className="tls-skel--crumb" />
+        <Skeleton className="tls-skel--title" />
         {children}
       </div>
     </main>

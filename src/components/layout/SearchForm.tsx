@@ -65,7 +65,7 @@ export default function SearchForm({ id }: { id: string }) {
       } catch {
         /* aborted by a newer key press */
       }
-    }, 250);
+    }, 350); // wait for a short pause in typing: fewer search calls to WP (each new word = one WP search)
     return () => {
       clearTimeout(t);
       ctl.abort();

@@ -65,11 +65,18 @@ async function run(job: () => Promise<Cart>, add?: { key: string; id: number }) 
 export const addVariations = (picks: VariationPick[]) => run(() => api.addItems(picks), { key: "variations", id: picks[picks.length - 1].id });
 // The last cart of this tab shows at once (cart page, header), the live one replaces it when WordPress answers
 // One cart read at a time: two callers in the same moment (React Strict Mode, header + page) share the same request
+// Fewer WP calls (host 429s): a full page load on a normal page uses this tab's cart from the last 5 minutes as it is (every
+// add / change in this tab writes it). The cart and checkout pages, login / logout, "Try again" and an older snapshot ask WordPress.
+const SNAPSHOT_FRESH_MS = 5 * 60 * 1000;
+const needsLiveCart = () => /^\/(cart|checkout)(\/|$)/.test(window.location.pathname);
 let loading: Promise<unknown> | null = null;
-export const loadCart = () => {
+export const loadCart = (live = false) => {
   if (loading) return loading;
   const saved = state.ready ? null : readSavedCart();
-  if (saved) set({ cart: saved, ready: true });
+  if (saved) {
+    set({ cart: saved.cart, ready: true });
+    if (!live && !needsLiveCart() && Date.now() - saved.at < SNAPSHOT_FRESH_MS) return Promise.resolve();
+  }
   const p = run(api.fetchCart);
   loading = p;
   const done = () => { if (loading === p) loading = null; };

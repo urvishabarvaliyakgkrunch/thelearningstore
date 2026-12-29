@@ -14,7 +14,7 @@ import { getTagBySlug } from "@/lib/wpTags";
 import { getAttrTerm } from "@/lib/wpAttrTerms";
 import { getPageTitle } from "@/lib/wpPageTitle";
 import { getCategoryOrder, getSearchIds } from "@/lib/wpShop";
-import { getShopDataOrThrow, getShopGlobalOrThrow } from "@/lib/wpShopView";
+import { getShopDataOrThrow, getShopGlobalOrThrow, termInput } from "@/lib/wpShopView";
 import { WpBusyError, orFallback } from "@/lib/keepLastGood";
 import BrandFilter from "./BrandFilter";
 import SubcatFilter, { type SubcatNode } from "./SubcatFilter";
@@ -56,18 +56,18 @@ async function readShopView({ segments, page, sp, mode, items }: ShopInput): Pro
   const maxPriceQ = num(sp.max_price);
   const inStock = sp.stock === "1";
   const search = mode.search;
-  // the only WP page title this view shows: /shop/ or /new-products/ (category, brand and search have their own)
-  const titleSlug = mode.newest ? "new-products" : !segments && !mode.brandSlug && search === undefined ? "shop" : "";
+  // the only WP page title this view shows: /shop/ or /new-products/ (category, brand, tag, colour and search have their own)
+  const titleSlug = mode.newest ? "new-products" : !segments && !mode.brandSlug && !mode.tagSlug && !mode.attr && search === undefined ? "shop" : "";
 
-  // Shop, category, new-products, brand and search: ONE plugin call gives categories, order, brands, page title, ids, grid and price
-  // range (null = a sort or page type the route does not do, or the route is missing: the separate reads below are used).
+  // Shop, category, new-products, brand, search, tag and colour: ONE plugin call gives categories, order, brands, page title, ids,
+  // tag / colour term, grid and price range (null = a sort the route does not do, or the route is missing: the separate reads below).
   // WP / host busy (429): the call throws, no old reads (more calls into the rate limit)
-  const data = !mode.tagSlug && !mode.attr && (search === undefined || search !== "") && !["title-desc", "model", "model-desc"].includes(orderby ?? "")
-    ? await getShopDataOrThrow({ path: segments?.join("/") ?? "", s: search ?? "", brandSlug: mode.brandSlug ?? "", productCat: sp.product_cat ?? "", titleSlug, brand: sp.brand ?? "", subcat: sp.subcat ?? "", page, perPage, orderby: orderby ?? "", minPrice: minPrice ?? 0, maxPrice: maxPriceQ ?? 0, inStock })
+  const data = (search === undefined || search !== "") && !["title-desc", "model", "model-desc"].includes(orderby ?? "")
+    ? await getShopDataOrThrow({ path: segments?.join("/") ?? "", s: search ?? "", brandSlug: mode.brandSlug ?? "", productCat: sp.product_cat ?? "", titleSlug, brand: sp.brand ?? "", subcat: sp.subcat ?? "", page, perPage, orderby: orderby ?? "", minPrice: minPrice ?? 0, maxPrice: maxPriceQ ?? 0, inStock, ...termInput(mode) })
     : null;
   const combined = data === "missing" ? null : data;
 
-  // no page call (tag / colour page, title-desc / model sort): the site-wide part (ONE cached call) instead of 4 old reads
+  // no page call (title-desc / model sort, or an old plugin): the site-wide part (ONE cached call) instead of 4 old reads
   const site = combined ?? (await getShopGlobalOrThrow());
   const g = site === "missing" ? null : site;
   // Everything that does not depend on another read, in parallel
@@ -76,8 +76,8 @@ async function readShopView({ segments, page, sp, mode, items }: ShopInput): Pro
     // sidebar brands = WP attribute pa_brand (same 24 terms as the WP filter), logos from the product_brand with the same slug
     mode.brandSlug ? Promise.resolve([]) : g ? g.brandTerms : getBrandTerms(),
     combined ? combined.title : titleSlug ? getPageTitle(titleSlug) : Promise.resolve(""),
-    mode.tagSlug ? getTagBySlug(mode.tagSlug) : Promise.resolve(null),
-    mode.attr ? getAttrTerm(mode.attr.taxonomy, mode.attr.slug) : Promise.resolve(null),
+    !mode.tagSlug ? Promise.resolve(null) : combined ? combined.tag : getTagBySlug(mode.tagSlug),
+    !mode.attr ? Promise.resolve(null) : combined ? combined.attrTerm : getAttrTerm(mode.attr.taxonomy, mode.attr.slug),
   ]);
   const cats = sortByOrder(allCats, order).filter((c, i, a) => a.findIndex((x) => x.id === c.id) === i); // no duplicate ids (React keys) // same order as the WP sidebar
   const current = segments ? findByPath(cats, segments) : null;

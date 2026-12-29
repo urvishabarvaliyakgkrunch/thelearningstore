@@ -5,7 +5,7 @@ import { ProductCardsSkeleton } from "@/components/shop/ShopSkeleton";
 
 export default function ProductSkeleton() {
   return (
-    <main id="main" className="site-main" role="status" aria-label="Loading product">
+    <main id="main" className="site-main tls-skel-main" role="status" aria-label="Loading product">
       <div className="tls-skel-wrap">
         <Skeleton className="tls-skel--crumb" />
         <Skeleton className="tls-skel--title" style={{ width: "min(560px, 90%)" }} />

@@ -34,7 +34,9 @@ export function useCheckout(config: CheckoutConfig) {
 
   // A logged-in customer gets the saved addresses (only until they type something)
   useEffect(() => {
-    fetch("/api/account/addresses/").then((r) => r.json() as Promise<Saved>).then((saved) => {
+    // a guest has no saved address: no call (one Vercel function run less per checkout view)
+    const loggedIn = document.cookie.split("; ").includes("tls_logged_in=1");
+    (loggedIn ? fetch("/api/account/addresses/") : Promise.reject(new Error("guest"))).then((r) => r.json() as Promise<Saved>).then((saved) => {
       if (!saved || touched.current) return;
       setForm((f) => ({
         ...f,

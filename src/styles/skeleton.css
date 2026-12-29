@@ -9,7 +9,10 @@
 .tls-skel--btn { height: 36px; width: 120px; }
 .tls-skel--sq { aspect-ratio: 1 / 1; width: 100%; }
 
-.tls-skel-wrap { max-width: 1320px; margin: 0 auto; padding: 24px 15px 40px; }
+/* Same box as the real pages (.kg-shop-layout, div.product, page headers, content containers): 1320px wide incl. 20px side padding */
+.tls-skel-wrap { width: 100%; max-width: 1320px; margin: 0 auto; padding: 24px 20px 40px; box-sizing: border-box; }
+.tls-skel-wrap--head { padding-bottom: 0; }
+.tls-skel-wrap--list { max-width: 1180px; }
 .tls-skel-stack > * + * { margin-top: 10px; }
 
 /* product grid (shop, tag, brand, colour, search, home) */
@@ -28,3 +31,7 @@
 @media (max-width: 800px) { .tls-skel-hero { min-height: 220px; } }
 .tls-skel-cats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 900px) { .tls-skel-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* A skeleton <main> must be as wide as the real page's <main> (those have their own class, e.g. .tls-about-us, that lifts the theme's
+   1140px .site-main limit). Without this the content-page / product skeletons were 1100px and jumped to 1280px when the page came. */
+body .site-main.tls-skel-main { max-width: none !important; width: 100%; }

@@ -5,10 +5,13 @@ import type { Cart } from "@/types/cart";
 // sessionStorage = this tab only, gone when the tab closes
 const KEY = "tls_cart_snapshot";
 
-export function readSavedCart(): Cart | null {
+// at = when WordPress last answered with this cart (ms); an old snapshot without it counts as old
+export function readSavedCart(): { cart: Cart; at: number } | null {
   try {
     const raw = sessionStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Cart) : null;
+    if (!raw) return null;
+    const data = JSON.parse(raw) as Cart & { cart?: Cart; at?: number };
+    return data.cart ? { cart: data.cart, at: Number(data.at) || 0 } : { cart: data, at: 0 };
   } catch {
     return null;
   }
@@ -16,7 +19,7 @@ export function readSavedCart(): Cart | null {
 
 export function saveCart(cart: Cart) {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify(cart));
+    sessionStorage.setItem(KEY, JSON.stringify({ cart, at: Date.now() }));
   } catch {
     // storage full or blocked: the cart still works, just no instant first paint
   }

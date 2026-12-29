@@ -30,6 +30,13 @@ const nextConfig: NextConfig = {
     // every 5 minutes, and the next visitor waited for a blocking rebuild (seen: 19 s on a "second" visit). Now after 60 s the
     // next visit still gets the old copy at once and the rebuild runs in the background.
     failed: { stale: 60, revalidate: 60, expire: 86_400 },
+    // User decision (2026-12-29): the cache is cleared ONLY by hand (/api/revalidate/?tag=..&mode=max), never by a WP save and
+    // never by time. The built-in "days" (pages, products, shop data: was refresh once a day) and "weeks" (layout, menus) are
+    // overridden here, NOT in src/lib: changing those files would make the remote WP data cache cold after the deploy (= 429s).
+    // No time refresh = no daily WP call per page = far fewer host 429s and ISR writes. Stock / price on a page change only after
+    // a manual clear (cart + checkout are always live). To get the daily refresh back: delete these two lines.
+    days: { stale: 300, revalidate: 31_536_000, expire: 31_622_400 },
+    weeks: { stale: 300, revalidate: 31_536_000, expire: 31_622_400 },
   },
   partialPrefetching: true,
   images: {
@@ -45,8 +52,9 @@ const nextConfig: NextConfig = {
     qualities: [90],
     // Local WP host can resolve to a LAN IP, which the optimizer blocks by default
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
-    // Optimized images are kept 31 days (default is 4 hours). WP gives a new upload a new file name.
-    minimumCacheTTL: 2678400,
+    // Optimized images are kept 1 year (default is 4 hours; was 31 days). WP gives a new upload a new file name, so an image is
+    // transformed (billed) once per width when it is first shown, and again only after a year. Redeploys keep this cache.
+    minimumCacheTTL: 31536000,
     // Every width a browser asks for is one billed "image transformation" on Vercel (even when the file is smaller than that
     // width), so a short list = fewer variants per image: desktop 1x and 2x cards share 640, phones share 1080.
     // Was [640, 720, 1080, 1320, 1920] + [128, 160, 256, 512].
@@ -97,7 +105,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Files from WP: an upload gets a new name when replaced, so the browser may keep it 31 days
+        // Files from WP: an upload gets a new name when replaced, so the browser may keep it 31 days.
+        // The Vercel CDN copy (1 year, no WP fetch per view) is switched on in vercel.json (x-vercel-enable-rewrite-caching).
         source: "/media/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=2678400, s-maxage=2678400" }],
       },

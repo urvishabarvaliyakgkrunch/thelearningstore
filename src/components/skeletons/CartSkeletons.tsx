@@ -2,11 +2,13 @@
 // Cart, checkout, wishlist / compare, my account and order received: same frames as the real pages, blocks inside
 import Skeleton from "@/components/ui/Skeleton";
 
-function Frame({ title, label, bodyClass, children }: { title: string; label: string; bodyClass: string; children: React.ReactNode }) {
+// The inner tls-skel-wrap = the 1320px box of the real page (its breadcrumb, title and form all sit in it); without it the blocks
+// ran the full screen width and jumped in when the page came. list = wishlist / compare (narrower content, 1140px).
+function Frame({ title, label, bodyClass, children, list = false }: { title: string; label: string; bodyClass: string; children: React.ReactNode; list?: boolean }) {
   return (
     <div className={`woocommerce woocommerce-page ${bodyClass}`} role="status" aria-label={label}>
       <main id="content" className="site-main page type-page hentry">
-        <div className="page-content">
+        <div className={`page-content tls-skel-wrap${list ? " tls-skel-wrap--list" : ""}`}>
           <Skeleton className="tls-skel--crumb" style={{ margin: "20px 0" }} />
           <h1 className="page-title entry-title">{title}</h1>
           {children}
@@ -35,7 +37,7 @@ export function CartSkeleton({ title = "Cart", bodyClass = "woocommerce-cart", l
 
 export function ListSkeleton({ title }: { title: string }) {
   return (
-    <Frame title={title} label={`Loading ${title.toLowerCase()}`} bodyClass="kg-wishlist-page">
+    <Frame title={title} label={`Loading ${title.toLowerCase()}`} bodyClass="kg-wishlist-page" list>
       {rows(4, 80)}
     </Frame>
   );

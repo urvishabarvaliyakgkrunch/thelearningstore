@@ -1,12 +1,14 @@
 // src/lib/wpShopView.ts
 // The whole data of a shop / category / new-products / search page in ONE WP call (plugin route tls-shop/v1/shop-view):
-// brand page too (brand_slug). categories, category order, brand terms + logos, WP page title, matching ids (search), grid products and price range.
+// brand page too (brand_slug), tag page (tag) and colour page (attr + attr_term). categories, category order, brand terms + logos, WP page title, matching ids (search), grid products and price range.
 // null = plugin route missing / failed: the caller then uses the old separate reads (getCategories, getProducts ...).
 import { cacheLife, cacheTag } from "next/cache";
 import { BRANDS_TAG, CATEGORIES_TAG, PRODUCTS_TAG, SEARCH_TAG, WP_PAGES_TAG, brandTag, categoryTag, wpPageTag } from "@/lib/cacheTags";
 import { mapCategory, mapProduct, type BrandTerm } from "@/lib/wc";
 import { mapCollection, type CollectionData } from "@/lib/wcCollection";
 import type { Brand } from "@/lib/wpBrands";
+import type { ProductTag } from "@/lib/wpTags";
+import { ATTR_ROUTES, type AttrTerm } from "@/lib/wpAttrTerms";
 import { decode } from "@/lib/html";
 import { wpFetch } from "@/lib/wpFetch";
 import { WpBusyError, orFallback } from "@/lib/keepLastGood";
@@ -15,10 +17,13 @@ import type { Category, ProductPage } from "@/types/shop";
 export type ShopDataInput = {
   path: string; s: string; brandSlug: string; productCat: string; titleSlug: string; brand: string; subcat: string;
   page: number; perPage: number; orderby: string; minPrice: number; maxPrice: number; inStock: boolean;
+  // tag / colour page only (left out otherwise, so the other pages keep their cache keys)
+  tagSlug?: string; attrTaxonomy?: string; attrSlug?: string;
 };
 export type ShopData = {
   cats: Category[]; order: Record<string, number>; brandTerms: BrandTerm[]; brands: Brand[]; title: string;
   ids: number[] | null; result: ProductPage; collection: CollectionData;
+  tag: ProductTag | null; attrTerm: AttrTerm | null; // null = not asked, or no such tag / colour
 };
 
 type Raw = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- plugin JSON, narrowed below
@@ -82,7 +87,7 @@ export async function getShopDataOrThrow(q: ShopDataInput): Promise<ShopData | "
   if (q.titleSlug) cacheTag(WP_PAGES_TAG, wpPageTag(q.titleSlug));
   // desc=0: products without the long description (the quick view loads it), lighter for WP and a smaller page
   const params = new URLSearchParams({ page: String(q.page), per_page: String(q.perPage), lite: "1", desc: "0" });
-  for (const [k, v] of [["path", q.path], ["s", q.s], ["product_cat", q.productCat], ["title_slug", q.titleSlug], ["brand_slug", q.brandSlug], ["brand", q.brand], ["subcat", q.subcat], ["orderby", q.orderby]] as const) {
+  for (const [k, v] of [["path", q.path], ["s", q.s], ["product_cat", q.productCat], ["title_slug", q.titleSlug], ["brand_slug", q.brandSlug], ["brand", q.brand], ["subcat", q.subcat], ["orderby", q.orderby], ["tag", q.tagSlug ?? ""], ["attr", q.attrTaxonomy ?? ""], ["attr_term", q.attrSlug ?? ""]] as const) {
     if (v) params.set(k, v);
   }
   if (q.minPrice) params.set("min_price", String(q.minPrice));
@@ -100,10 +105,19 @@ export async function getShopDataOrThrow(q: ShopDataInput): Promise<ShopData | "
     cacheLife("failed");
     return "missing";
   }
+  // a tag / colour page on a plugin without that support ("terms" not 1: it answered the whole shop): the old reads. "hours", not
+  // "failed": the 1-minute life would make every tag / colour page short-lived until the plugin is updated (= more WP calls)
+  if ((q.tagSlug || q.attrSlug) && answer.terms !== 1) {
+    cacheLife("hours");
+    return "missing";
+  }
   const d = answer;
   if (d.catId) cacheTag(categoryTag(d.catId));
   if (d.brandId) cacheTag(brandTag(d.brandId));
   const total = Number(d.total ?? 0);
+  const t = d.tag as Raw | null;
+  const a = d.attrTerm as Raw | null;
+  const route = a ? ATTR_ROUTES[String(a.taxonomy)] : undefined;
   cacheLife("days");
   return {
     ...g,
@@ -111,8 +125,22 @@ export async function getShopDataOrThrow(q: ShopDataInput): Promise<ShopData | "
     ids: d.ids ?? null,
     result: { items: ((d.products ?? []) as Raw[]).map(mapProduct), total, totalPages: Math.max(1, Math.ceil(total / q.perPage)) },
     collection: d.collection ? mapCollection(d.collection) : { range: null, categoryIds: [] },
+    tag: t ? { id: Number(t.id), slug: String(t.slug), name: decode(String(t.name)), href: String(t.href) } : null,
+    attrTerm: a && route ? { id: Number(a.id), slug: String(a.slug), name: decode(String(a.name)), taxonomy: String(a.taxonomy), attrName: decode(String(a.attrName)), href: `/${route}/${a.slug}/` } : null,
   };
 }
+
+// shop-view input of a tag / colour page (nothing for the other pages: their cache keys stay the same). ShopView, tagMeta and
+// colorMeta all build it with this, so the page title comes from the page's own cache entry (no separate GraphQL / term reads).
+export const termInput = (mode: { tagSlug?: string; attr?: { taxonomy: string; slug: string } }) => ({
+  ...(mode.tagSlug ? { tagSlug: mode.tagSlug } : {}),
+  ...(mode.attr ? { attrTaxonomy: mode.attr.taxonomy, attrSlug: mode.attr.slug } : {}),
+});
+
+// Plain list view of a tag / colour page (no filter, first sort): the same input as ShopView without search params
+export const plainTermInput = (mode: { tagSlug?: string; attr?: { taxonomy: string; slug: string } }, page: number): ShopDataInput => ({
+  path: "", s: "", brandSlug: "", productCat: "", titleSlug: "", brand: "", subcat: "", page, perPage: 50, orderby: "", minPrice: 0, maxPrice: 0, inStock: false, ...termInput(mode),
+});
 
 // Never throws: "failed" = WP busy and no good copy yet (metadata then uses its defaults)
 export function getShopData(q: ShopDataInput): Promise<ShopData | WpMiss> {

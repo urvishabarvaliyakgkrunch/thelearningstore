@@ -9,5 +9,7 @@ export async function GET(request: Request) {
   if (!(id > 0)) return NextResponse.json({ description: "" }, { status: 400 });
   const description = await getProductDescription(id, slug);
   if (description === null) return NextResponse.json({ description: "" }, { status: 502 });
-  return NextResponse.json({ description }, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } });
+  // Browser 10 min, CDN 1 hour (+1 day stale): a quick view opened again costs no function run. WP is read once per product anyway
+  // (remote cache, cleared by hand with ?product=<slug>); after such a clear the CDN copy can be up to 1 hour old.
+  return NextResponse.json({ description }, { headers: { "Cache-Control": "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400" } });
 }

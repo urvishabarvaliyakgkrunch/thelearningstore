@@ -20,11 +20,15 @@ export function ProductCardsSkeleton({ count = 9, columns = 3 }: { count?: numbe
   );
 }
 
-export default function ShopSkeleton({ sidebar = true }: { sidebar?: boolean }) {
-  return (
-    <main id="main" className="site-main" role="status" aria-label="Loading products">
-      <Skeleton className="tls-skel--crumb" />
-      <Skeleton className="tls-skel--title" />
+// wrap: the .woocommerce-page box the real shop page sits in (its CSS gives .kg-shop-layout the 1320px width). ShopRoute already
+// has it around its Suspense fallback, so it passes wrap={false}; loading.tsx / NavGate need it here, or the skeleton is full width.
+export default function ShopSkeleton({ sidebar = true, wrap = true }: { sidebar?: boolean; wrap?: boolean }) {
+  const body = (
+    <main id="main" className="site-main tls-skel-main" role="status" aria-label="Loading products">
+      <div className="tls-skel-wrap tls-skel-wrap--head">
+        <Skeleton className="tls-skel--crumb" />
+        <Skeleton className="tls-skel--title" />
+      </div>
       <div className={`kg-shop-layout${sidebar ? "" : " kg-shop-layout--no-sidebar"}`}>
         {sidebar && (
           <aside className="kg-shop-layout__sidebar tls-skel-stack">
@@ -43,4 +47,5 @@ export default function ShopSkeleton({ sidebar = true }: { sidebar?: boolean }) 
       </div>
     </main>
   );
+  return wrap ? <div className="woocommerce woocommerce-page">{body}</div> : body;
 }
