@@ -8,7 +8,7 @@ import { NextResponse } from "next/server";
 import { SESSION_COOKIE } from "@/lib/account/session";
 import { EMPTY_STORE_CART } from "@/lib/emptyCart";
 import { hideWpUrls } from "@/lib/hideWp";
-import { withClientUa } from "@/lib/wpClient";
+import { wpServerFetch } from "@/lib/wpClient";
 
 const API = `${process.env.WP_URL ?? ""}/wp-json/wc/store/v1/cart`;
 const NONCE_COOKIE = "tls_cart_nonce";
@@ -21,7 +21,7 @@ const BUSY = "The shop is busy right now. Please try again in a moment.";
 // WooCommerce, so asking again is safe even for add-item. Two more tries, 1.2 s and 2.5 s later.
 async function sendWp(url: string, init: RequestInit): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(url, { ...init, headers: withClientUa(init.headers) });
+    const res = await wpServerFetch(url, init);
     if (![429, 503].includes(res.status) || attempt >= 2) return res;
     console.warn(`[cart] WP host ${res.status} on ${new URL(url).pathname}, retry ${attempt + 1}/2`);
     await wait(attempt ? 2500 : 1200);

@@ -5,11 +5,11 @@
 //  - a 429 pauses all calls of this process, then retries; 503 and 500/502/504 (reads only) are retried with backoff
 //  - deadlineMs: the WHOLE call (waiting for a slot + request + retries) must end in time, else WpDeadlineError.
 //    Needed inside "use cache": Next gives a cache fill 50 s while it renders a page, a slower call fails the build.
-//  - "bad request" memory: a public GET answered 400/401/403/404/405/410 is remembered 10 min (see below)
+//  - "bad request" memory: a public GET answered 400/401/403/404/405/410 is remembered 1 hour (see below)
 // Inside "use cache" no promise of another request may be awaited, so every waiter polls with its OWN timer.
 import { hideWpResponse } from "@/lib/hideWp";
 import { logWpCall } from "@/lib/wpLog";
-import { withClientUa } from "@/lib/wpClient";
+import { realStatus, withClientUa } from "@/lib/wpClient";
 
 const MAX_TRIES = 5;
 const RETRY_READ_STATUS = new Set([500, 502, 504]);
@@ -73,10 +73,10 @@ function blocked(res: Response) {
 // ---- "Bad request" memory ---------------------------------------------------------------------------------------
 // Shared hosts answer 429 to a whole IP after many 404/403 answers. The same missing product / page asked again and
 // again could block the site for everyone. A PUBLIC read (GET, no login / cart / nonce header) answered with one of
-// these statuses is kept for 10 minutes and answered from memory. 429 / 5xx are never kept (busy, retried instead),
+// these statuses is kept for 1 hour and answered from memory. 429 / 5xx are never kept (busy, retried instead),
 // nor anything per-user. Plain data is stored (never a promise), so a "use cache" function can read it safely.
 const REMEMBER_STATUS = new Set([400, 401, 403, 404, 405, 410]);
-const REMEMBER_MS = 10 * 60 * 1000;
+const REMEMBER_MS = 60 * 60 * 1000; // 1 h (was 10 min): WP changes reach Next only by the manual clear, which forgets these too
 const REMEMBER_MAX = 5000;
 const REMEMBER_BODY_MAX = 4000;
 type BadAnswer = { status: number; body: string; contentType: string; until: number };
@@ -162,7 +162,7 @@ async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
     let networkPause = 0;
     try {
       const started = Date.now();
-      res = await fetch(url, sendInit(init, deadline));
+      res = realStatus(await fetch(url, sendInit(init, deadline))); // WP's soft 200 + X-TLS-Status back to the real 4xx
       logWpCall(url, init?.label, res.status, started);
       // Set the cooldown before releasing the slot, including on the last try
       if (res.status === 429 && LIMIT_PARALLEL && !BUILD) {
