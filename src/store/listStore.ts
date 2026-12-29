@@ -1,7 +1,9 @@
 // src/store/listStore.ts
 // Small localStorage lists of product ids (wishlist, compare). One store per key, shared by every button.
+// otherTab = the list was changed in another tab of this browser (that tab saves it, see WishlistSync)
+type Listener = (otherTab?: boolean) => void;
 export type ListStore = {
-  subscribe: (l: () => void) => () => void;
+  subscribe: (l: Listener) => () => void;
   get: () => number[];
   getServer: () => number[];
   toggle: (id: number) => void;
@@ -13,7 +15,7 @@ export type ListStore = {
 const EMPTY: number[] = [];
 
 export function createListStore(key: string, max: number): ListStore {
-  const listeners = new Set<() => void>();
+  const listeners = new Set<Listener>();
   let raw: string | null = null;
   let cache: number[] = EMPTY;
 
@@ -37,7 +39,7 @@ export function createListStore(key: string, max: number): ListStore {
   };
 
   if (typeof window !== "undefined") {
-    window.addEventListener("storage", (e) => e.key === key && listeners.forEach((l) => l()));
+    window.addEventListener("storage", (e) => e.key === key && listeners.forEach((l) => l(true)));
   }
 
   return {

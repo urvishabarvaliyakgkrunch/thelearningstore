@@ -48,13 +48,20 @@ export function useCheckout(config: CheckoutConfig) {
   }, [config]);
 
   // Tell WooCommerce the address (delivery options + tax) once it is complete; waits a moment while typing
+  // sent = the places + number of items WooCommerce already knows: a corrected name changes no price, so it is no new call
+  // (the order itself always carries the full address)
   const { billing, shipping, shipToDifferent } = form;
+  const sent = useRef("");
   useEffect(() => {
     const target = shipToDifferent ? shipping : billing;
     if (!complete(target, config) || cart.items.length === 0) return;
-    const timer = setTimeout(() => {
-      const { billing: b, shipping: s } = storeAddresses({ ...form, billing, shipping, shipToDifferent });
-      saveCustomer(/^\S+@\S+\.\S+$/.test(b.email ?? "") ? b : null, s);
+    const { billing: b, shipping: s } = storeAddresses({ ...form, billing, shipping, shipToDifferent });
+    const key = JSON.stringify([...[b, s].map((a) => [a.country, a.state, a.postcode, a.city, a.address_1]), cart.items.length]);
+    if (key === sent.current) return;
+    const timer = setTimeout(async () => {
+      sent.current = key;
+      const ok = await saveCustomer(/^\S+@\S+\.\S+$/.test(b.email ?? "") ? b : null, s);
+      if (!ok && sent.current === key) sent.current = ""; // failed: the next change sends it again
     }, 700);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- form is only read for notes/payment, which do not matter here

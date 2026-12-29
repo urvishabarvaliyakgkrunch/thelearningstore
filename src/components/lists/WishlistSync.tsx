@@ -48,11 +48,12 @@ export default function WishlistSync() {
       });
   });
 
-  // Every change of a logged-in customer is saved after 600 ms
+  // Every change of a logged-in customer is saved after 600 ms, only by the tab where it was made: when every open tab saved it,
+  // one click with 5 tabs open was 5 WP calls (host 429s)
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const unsub = wishlistStore.subscribe(() => {
-      if (!ready.current || !loggedIn()) return;
+    const unsub = wishlistStore.subscribe((otherTab) => {
+      if (otherTab || !ready.current || !loggedIn()) return;
       clearTimeout(timer);
       timer = setTimeout(() => save(wishlistStore.get()), 600); // one save per burst of clicks
     });

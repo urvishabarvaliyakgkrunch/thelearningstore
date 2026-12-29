@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { addItem, clearCartToken } from "@/lib/cartApi";
 import { clearSavedCart } from "@/lib/cartSnapshot";
 import { readSavedCart } from "@/lib/cartSnapshot";
-import { CART_PING, getState, loadCart } from "@/store/cartStore";
+import { CART_PING, SNAPSHOT_FRESH_MS, getState, loadCart, needsLiveCart } from "@/store/cartStore";
 
 type Line = { id: number; qty: number; variation: { attribute: string; value: string }[] };
 
@@ -51,16 +51,27 @@ export default function CartSync() {
     })();
   }, [pathname]);
 
-  // Same browser, other tab changed the cart: read it again at once; a tab that was in the background reads it when it is shown again
+  // Same browser, other tab changed the cart: a tab on screen reads it again at once, a background tab only when it is shown again
+  // (5 open tabs = 4 more WP calls per cart change otherwise, host 429s)
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let outdated = false;
     const refresh = () => {
+      outdated = false;
       clearTimeout(timer);
       timer = setTimeout(() => loadCart(true), 150);
     };
-    const onStorage = (e: StorageEvent) => e.key === CART_PING && refresh();
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== CART_PING) return;
+      if (document.visibilityState === "visible") refresh();
+      else outdated = true;
+    };
+    // Changes made in this browser are known (outdated). The age only covers another device: 30 s on the cart / checkout page,
+    // elsewhere the same 5 minutes as a page load (cartStore), so just switching tabs is no WP call each time
     const onShow = () => {
-      if (document.visibilityState === "visible" && Date.now() - (readSavedCart()?.at ?? 0) > 30_000) refresh();
+      if (document.visibilityState !== "visible") return;
+      const age = Date.now() - (readSavedCart()?.at ?? 0);
+      if (outdated || age > (needsLiveCart() ? 30_000 : SNAPSHOT_FRESH_MS)) refresh();
     };
     window.addEventListener("storage", onStorage);
     document.addEventListener("visibilitychange", onShow);

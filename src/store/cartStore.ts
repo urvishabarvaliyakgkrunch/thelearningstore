@@ -81,8 +81,8 @@ export const addVariations = (picks: VariationPick[]) => run(() => api.addItems(
 // One cart read at a time: two callers in the same moment (React Strict Mode, header + page) share the same request
 // Fewer WP calls (host 429s): a full page load on a normal page uses this tab's cart from the last 5 minutes as it is (every
 // add / change in this tab writes it). The cart and checkout pages, login / logout, "Try again" and an older snapshot ask WordPress.
-const SNAPSHOT_FRESH_MS = 5 * 60 * 1000;
-const needsLiveCart = () => /^\/(cart|checkout)(\/|$)/.test(window.location.pathname);
+export const SNAPSHOT_FRESH_MS = 5 * 60 * 1000;
+export const needsLiveCart = () => /^\/(cart|checkout)(\/|$)/.test(window.location.pathname);
 let loading: Promise<unknown> | null = null;
 export const loadCart = (live = false) => {
   if (loading) return loading;
