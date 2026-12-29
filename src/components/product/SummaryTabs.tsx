@@ -78,8 +78,9 @@ export default function SummaryTabs({ description, attributes, reviews, productI
                   {reviews.items.map((r) => (
                     <li key={r.id} className="review">
                       <div className="comment_container">
+                        <span className="avatar kg-review-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#b9b9b9" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z" /></svg></span>
                         <div className="comment-text">
-                          <div className="star-rating" role="img" aria-label={`Rated ${r.rating} out of 5`}><span style={{ width: `${r.rating * 20}%` }}>Rated {r.rating} out of 5</span></div>
+                          {r.rating > 0 && <div className="star-rating" role="img" aria-label={`Rated ${r.rating} out of 5`}><span style={{ width: `${r.rating * 20}%` }}>Rated {r.rating} out of 5</span></div>}
                           <p className="meta"><strong className="woocommerce-review__author">{r.author}</strong> <span className="woocommerce-review__dash">&ndash;</span> <time className="woocommerce-review__published-date">{r.date}</time></p>
                           <div className="description"><p>{r.content}</p></div>
                         </div>

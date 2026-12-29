@@ -29,9 +29,12 @@ export default function VariationPicker({ rows, inStock, onAdded, wrapClass = ""
     }
     if (!picks.length) return setNote("Please enter a quantity for at least one option.");
     setNote("");
-    addVariations(picks);
-    setQty({});
-    onAdded?.();
+    // Quantities stay in the boxes when WooCommerce refuses (e.g. not enough stock), so the visitor can fix them
+    void addVariations(picks).then((ok) => {
+      if (!ok) return;
+      setQty({});
+      onAdded?.();
+    });
   };
 
   if (!rows.length) return null;

@@ -1,72 +1,117 @@
-/* src/app/globals.css */
-@import "../styles/reset.css";
-@import "../styles/theme.css";
-@import "@fortawesome/fontawesome-free/css/all.min.css";
-@import "../styles/cf7.css";
-@import "../styles/woocommerce.css";
-@import "swiper/css";
-@import "swiper/css/navigation";
-@import "swiper/css/pagination";
-@import "../styles/aws.css";
-@import "../styles/header.css";
-@import "../styles/home.css";
-@import "../styles/footer.css";
-@import "../styles/about-policy.css";
-@import "../styles/contact.css";
-@import "../styles/blog.css";
-@import "../styles/brands.css";
-@import "../styles/filters.css";
-@import "../styles/shop.css";
-@import "../styles/product.css";
-@import "../styles/cart-checkout.css";
-@import "../styles/account.css";
-@import "../styles/quickview.css";
-@import "../styles/compare.css";
-@import "../styles/wishlist.css";
-@import "../styles/skeleton.css";
+/* src/app/globals.css (entry: Tailwind + legacy CSS) */
+/* Layer order: Tailwind utilities come last, so a utility class always wins over the old WP-copied CSS (layer "legacy").
+   Tailwind preflight is NOT loaded: the WP parent reset.css stays the base, so the site looks like WP. */
+@layer theme, legacy, utilities;
 
-/* ========== Global Site Settings (copied from WP theme kg-custom.css) ========== */
-:root {
-  --tls-blue: #1375bc;
-  --tls-blue-dark: #04568b;
-  --tls-white: #ffffff;
-  --tls-border: #e2e2e2;
-  --tls-font-size-p: 16px;
-}
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+/* Own Tailwind utilities for things a class string cannot hold well (long SVG masks, ...) */
+@import "../styles/utilities.css";
 
-/* Icon font used by ::before icons in the copied CSS */
-@font-face {
-  font-family: "icomoon";
-  src: url("/fonts/icomoon.woff2") format("woff2");
-  font-weight: normal;
-  font-style: normal;
-  font-display: block;
-}
 
-html {
-  scroll-behavior: smooth;
-}
+/* Old CSS copied 1:1 from the WP theme / plugins. It shrinks area by area as markup moves to Tailwind classes.
+   What stays here for good: CSS for WP HTML we print as-is (page / product / blog content), WooCommerce + plugin markup,
+   Swiper / Font Awesome internals. */
+@import "../styles/reset.css" layer(legacy);
+@import "../styles/theme.css" layer(legacy);
+@import "@fortawesome/fontawesome-free/css/all.min.css" layer(legacy);
+@import "../styles/cf7.css" layer(legacy);
+@import "../styles/woocommerce.css" layer(legacy);
+@import "swiper/css" layer(legacy);
+@import "swiper/css/navigation" layer(legacy);
+@import "swiper/css/pagination" layer(legacy);
+@import "../styles/aws.css" layer(legacy);
+@import "../styles/product-card.css" layer(legacy);
+@import "../styles/about-policy.css" layer(legacy);
+@import "../styles/contact.css" layer(legacy);
+@import "../styles/blog.css" layer(legacy);
+@import "../styles/brands.css" layer(legacy);
+@import "../styles/filters.css" layer(legacy);
+@import "../styles/shop.css" layer(legacy);
+@import "../styles/product.css" layer(legacy);
+@import "../styles/cart-checkout.css" layer(legacy);
+@import "../styles/account.css" layer(legacy);
+@import "../styles/quickview.css" layer(legacy);
+@import "../styles/compare.css" layer(legacy);
+@import "../styles/wishlist.css" layer(legacy);
+@import "../styles/site.css" layer(legacy);
 
-body {
-  margin: 0;
-  font-family: var(--font-ubuntu), "Ubuntu", sans-serif;
-  font-size: var(--tls-font-size-p);
-}
+/* public/ holds WP JSON + images, not markup: do not scan it for class names */
+@source not "../../public";
+/* WooCommerce / WP class names that are ALSO Tailwind utilities (col-1 = grid-column, columns-3 = CSS columns): never generate them */
+@source not inline("col-1 col-2 columns-3");
 
-/* Loading skeleton */
-.tls-loading__hero { min-height: 450px; background: #eee; }
-.tls-loading__row { height: 200px; margin-top: 15px; background: #f5f5f5; }
+/* Design tokens (rule D: no raw hex in components). Use as bg-tls-blue, text-tls-text, border-tls-border, ... */
+@theme {
+  /* Breakpoints = the WP theme's own max-width media queries. max-760: = @media (max-width: 760px), 760: = wider than 760px.
+     (.02 so "width < x" matches max-width: x exactly.) Min-width queries use min-[768px]: etc. */
+  --breakpoint-*: initial;
+  --breakpoint-359: 359.02px;
+  --breakpoint-460: 460.02px;
+  --breakpoint-480: 480.02px;
+  --breakpoint-575: 575.02px;
+  --breakpoint-600: 600.02px;
+  --breakpoint-640: 640.02px;
+  --breakpoint-760: 760.02px;
+  --breakpoint-767: 767.02px;
+  --breakpoint-768: 768.02px;
+  --breakpoint-782: 782.02px;
+  --breakpoint-800: 800.02px;
+  --breakpoint-900: 900.02px;
+  --breakpoint-980: 980.02px;
+  --breakpoint-991: 991.02px;
+  --breakpoint-1024: 1024.02px;
+  --breakpoint-1100: 1100.02px;
+  --breakpoint-1199: 1199.02px;
+  --breakpoint-1300: 1300.02px;
 
-/* Product card images: the full-size file (sharp on phones), cropped to a centred square like WooCommerce's 300x300 thumbnail */
-img.kg-thumb-crop { aspect-ratio: 1 / 1; object-fit: cover !important; }
-
-/* ========== Mobile side gutter: ONE value (20px) on every page, nothing doubled ========== */
-:root { --tls-gutter-m: 20px; }
-@media (max-width: 575px) {
-  body .site-main { padding-inline: 0 !important; }
-  /* home sliders: arrows are hidden on phones, so the 22px arrow space is not needed */
-  .tls-home-products .tls-home-products__inner .tls-topsellers-wrap,
-  .tls-home-products .tls-home-products__inner .tls-newproducts-wrap { padding-inline: 0 !important; }
-  .tls-topsellers-wrap .swiper-button-prev, .tls-topsellers-wrap .swiper-button-next,
-  .tls-newproducts-wrap .swiper-button-prev, .tls-newproducts-wrap .swiper-button-next { display: none !important; }
+  --color-tls-blue: #1375bc;
+  --color-tls-blue-dark: #04568b;
+  --color-tls-orange: #ffa616;
+  --color-tls-grey: #696973;
+  --color-tls-border: #e2e2e2;
+  --color-tls-text: #333333;
+  --color-tls-skel: #ececec;
+  --color-tls-panel: #eeeeee;
+  --color-tls-footer: #f0f0f0;
+  --color-tls-copyright: #707070;
+  --color-tls-slate: #3a4754;
+  --color-tls-muted: #8b9198;
+  --color-tls-placeholder: #999999;
+  --color-tls-light: #f5f5f5;
+  --color-tls-wash: #fafafa;
+  --color-tls-arrow: #2c3640;
+  --color-tls-dot: #d9d9d9;
+  /* header + mega menu */
+  --color-tls-ink: #1a2533;
+  --color-tls-blue-2: #1976bc;
+  --color-tls-blue-soft: #e8f1fa;
+  --color-tls-line: #e3e8ee;
+  --color-tls-divider: #eef2f6;
+  --color-tls-rail: #f3f8fc;
+  --color-tls-thumb: #c9d4df;
+  --color-tls-nav: #29292b;
+  --color-tls-head: #f0f2f5;
+  --color-tls-topbar: #f8f8f8;
+  --color-tls-badge: #f7941d;
+  --color-tls-dim: #555555;
+  --color-tls-empty: #666666;
+  --color-tls-green: #2e9e3f;
+  --color-tls-green-dark: #237d31;
+  --font-site: var(--font-ubuntu), "Ubuntu", system-ui, sans-serif;
+  --animate-tls-pulse: tls-pulse 1.4s ease-in-out infinite;
+  --animate-mm-slide: mm-slide-in 0.22s cubic-bezier(0.2, 0.7, 0.3, 1);
+  --animate-mm-panel: mm-panel-in 0.18s ease-out;
+  @keyframes mm-slide-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes mm-panel-in {
+    from { opacity: 0; transform: translateX(6px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes tls-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
 }

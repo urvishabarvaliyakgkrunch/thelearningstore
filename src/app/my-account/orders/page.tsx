@@ -5,7 +5,7 @@ import AccountFrame from "@/components/account/AccountFrame";
 import VerifyEmailBox from "@/components/account/VerifyEmailBox";
 import Notice from "@/components/account/Notice";
 import OrdersTable from "@/components/account/OrdersTable";
-import { requireUser } from "@/lib/account/currentUser";
+import { checkSession, requireUser } from "@/lib/account/currentUser";
 import { accountCall } from "@/lib/account/wpAccount";
 import type { OrderRow } from "@/types/account";
 
@@ -24,6 +24,8 @@ export default async function Page({ searchParams }: PageProps<"/my-account/orde
   const verified = await accountCall<{ verified: boolean }>("/verify-email", { token });
   const needsVerify = verified.ok && !verified.data.verified;
   const res = await accountCall<{ orders: OrderRow[]; pages: number }>(`/orders?page=${page}`, { token });
+  checkSession(verified);
+  checkSession(res); // WP refused the token: log out + login form, not an empty table under an error
   const data = res.ok ? res.data : { orders: [], pages: 0 };
   return (
     <AccountFrame active="orders" title="Orders">

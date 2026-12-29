@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { addItem, clearCartToken } from "@/lib/cartApi";
 import { clearSavedCart } from "@/lib/cartSnapshot";
-import { getState, loadCart } from "@/store/cartStore";
+import { readSavedCart } from "@/lib/cartSnapshot";
+import { CART_PING, getState, loadCart } from "@/store/cartStore";
 
 type Line = { id: number; qty: number; variation: { attribute: string; value: string }[] };
 
@@ -49,6 +50,26 @@ export default function CartSync() {
       if (added) await loadCart(true);
     })();
   }, [pathname]);
+
+  // Same browser, other tab changed the cart: read it again at once; a tab that was in the background reads it when it is shown again
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => loadCart(true), 150);
+    };
+    const onStorage = (e: StorageEvent) => e.key === CART_PING && refresh();
+    const onShow = () => {
+      if (document.visibilityState === "visible" && Date.now() - (readSavedCart()?.at ?? 0) > 30_000) refresh();
+    };
+    window.addEventListener("storage", onStorage);
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("storage", onStorage);
+      document.removeEventListener("visibilitychange", onShow);
+    };
+  }, []);
 
   return null;
 }

@@ -17,7 +17,8 @@ const SHOP_FILTER_KEYS = ["s", "orderby", "per_page", "min_price", "max_price", 
 
 const nextConfig: NextConfig = {
   // A package-lock.json also exists in F:\Wamp64\www (outside this repo): pin the root to this project
-  turbopack: { root: path.resolve(process.cwd()) },
+  // Tailwind v4 runs as a Turbopack CSS loader (globals.css imports it)
+  turbopack: { root: path.resolve(process.cwd()), rules: { "*.css": { loaders: ["@tailwindcss/turbopack"] } } },
   // Same URLs as WordPress (/slug/)
   trailingSlash: true,
   cacheComponents: true,

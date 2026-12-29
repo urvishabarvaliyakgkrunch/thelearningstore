@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import AccountFrame from "@/components/account/AccountFrame";
 import { orderDate } from "@/components/account/OrdersTable";
 import { decode } from "@/lib/html";
-import { requireUser } from "@/lib/account/currentUser";
+import { checkSession, requireUser } from "@/lib/account/currentUser";
 import { accountCall } from "@/lib/account/wpAccount";
 import OrderAddresses from "@/components/account/OrderAddresses";
 import type { OrderFull } from "@/types/account";
@@ -18,6 +18,7 @@ export const metadata: Metadata = { title: "Order", robots: { index: false, foll
 export default async function Page({ params }: PageProps<"/my-account/view-order/[id]">) {
   const { token } = await requireUser();
   const res = await accountCall<OrderFull>(`/orders/${Number((await params).id) || 0}`, { token });
+  checkSession(res); // WP refused the token: log out + login form
   if (!res.ok) {
     if (res.status === 404) notFound();
     return <AccountFrame active="orders" title="Order"><ul className="woocommerce-error"><li>{res.error}</li></ul></AccountFrame>;

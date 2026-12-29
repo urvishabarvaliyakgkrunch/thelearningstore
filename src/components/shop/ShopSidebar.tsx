@@ -5,6 +5,7 @@ import type { Category, CategoryNode } from "@/types/shop";
 import { wpImageOr } from "@/lib/wpUrl";
 import CategoryTree from "./CategoryTree";
 import FilterTips from "./FilterTips";
+import { SIDEBAR } from "./shopStyles";
 import { FilterBar, PriceFilter, StockFilter } from "./PriceFilter";
 
 type Props = { searchTerm?: string; tree: CategoryNode[]; current: Category | null; activeIds: number[]; maxPrice: number; minPrice?: number; clearHref: string; brandFilter?: ReactNode; subcatFilter?: ReactNode };
@@ -12,10 +13,10 @@ type Props = { searchTerm?: string; tree: CategoryNode[]; current: Category | nu
 // Left column: category image, category tree, then the WOOF-style filter (Filter/Clear, Price, Availability, Brands, Subcategories)
 export default function ShopSidebar({ searchTerm, tree, current, activeIds, maxPrice, minPrice = 0, clearHref, brandFilter, subcatFilter }: Props) {
   return (
-    <aside className="kg-shop-layout__sidebar">
+    <aside className={SIDEBAR}>
       {current && (
-        <figure className="kg-shop-layout__cat-media">
-          <Image className="kg-shop-layout__cat-img" src={wpImageOr(current.image)} alt={current.name} width={475} height={335} sizes="(max-width: 900px) 100vw, 280px" loading="eager" />
+        <figure className="mx-0 mt-0 mb-[30px] overflow-hidden bg-tls-light bg-none">
+          <Image className="block aspect-square h-auto w-full rounded-[5px] object-cover max-900:aspect-[16/9]" src={wpImageOr(current.image)} alt={current.name} width={475} height={335} sizes="(max-width: 900px) 100vw, 280px" loading="eager" />
         </figure>
       )}
       <div className="kg-shop-cats__title-wrap">

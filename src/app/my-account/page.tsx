@@ -5,17 +5,26 @@ import Link from "@/components/layout/SkelLink";
 import { logoutAction } from "@/app/actions/account";
 import AccountForms from "@/components/account/AccountForms";
 import AccountFrame, { GuestFrame } from "@/components/account/AccountFrame";
-import { getCurrentUser } from "@/lib/account/currentUser";
+import { endSession, getSession } from "@/lib/account/currentUser";
 import { getPageTitle } from "@/lib/wpPageTitle";
+import type { FormState } from "@/types/account";
 
 // Per-user data: this page may block on navigation (Next instant validation off)
 export const instant = false;
 
 export const generateMetadata = (): Promise<Metadata> => pageMetadata("my-account", { robots: { index: false, follow: false } });
 
-export default async function Page() {
-  const [current, title] = await Promise.all([getCurrentUser(), getPageTitle("my-account")]);
-  if (!current) return <GuestFrame title={title}><AccountForms privacyHref="/privacy/" /></GuestFrame>;
+// ?session= from /api/account/session-ended/: ended = WP refused the old login token; busy = WP could not be asked
+const SESSION_NOTICE: Record<string, FormState> = {
+  ended: { error: "Your session has ended. Please log in again." },
+  busy: { error: "Could not reach the shop. Please try again in a moment." },
+};
+
+export default async function Page({ searchParams }: PageProps<"/my-account">) {
+  const [{ current, ended }, title, sp] = await Promise.all([getSession(), getPageTitle("my-account"), searchParams]);
+  const flag = typeof sp.session === "string" ? sp.session : "";
+  if (ended && flag !== "busy") endSession(); // login cookies are still there: remove them first (route handler)
+  if (!current) return <GuestFrame title={title}><AccountForms privacyHref="/privacy/" notice={SESSION_NOTICE[flag] ?? null} /></GuestFrame>;
   const { user } = current;
   return (
     <AccountFrame active="dashboard" title={title}>

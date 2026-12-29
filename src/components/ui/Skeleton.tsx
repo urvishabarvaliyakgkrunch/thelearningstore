@@ -1,7 +1,7 @@
 // src/components/ui/Skeleton.tsx
-// One grey pulsing block (CSS in styles/skeleton.css). Skeleton screens put role="status" + aria-label on their root.
+// One grey pulsing block (shapes in ./skeletonStyles). Skeleton screens put role="status" + aria-label on their root.
 import type { CSSProperties } from "react";
 
 export default function Skeleton({ className = "", style }: { className?: string; style?: CSSProperties }) {
-  return <span aria-hidden="true" className={`tls-skel ${className}`} style={style} />;
+  return <span aria-hidden="true" className={`block animate-tls-pulse rounded-[3px] bg-tls-skel motion-reduce:animate-none ${className}`} style={style} />;
 }

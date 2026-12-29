@@ -4,7 +4,7 @@ import MainFooter from "./MainFooter";
 
 export default function Footer() {
   return (
-    <footer className="tls-site-footer">
+    <footer className="m-0 w-full max-w-full overflow-x-clip p-0">
       <AboveFooter />
       <MainFooter />
     </footer>

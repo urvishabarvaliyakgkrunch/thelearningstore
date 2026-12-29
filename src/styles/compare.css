@@ -192,5 +192,3 @@ body:has(#addonify-compare-products-comparison-table-on-page) .woocommerce-page 
 /* Added to compare = disabled (Addonify look): no hand cursor, no hover colour change anywhere the button is used */
 button.addonify-cp-button.selected,button.addonify-cp-button:disabled{cursor:not-allowed !important;opacity:.6 !important}
 #adfy-quick-view-modal-content .kg-qv-actions .addonify-cp-button.selected:hover{background:var(--kg-qv-blue) !important}
-.tls-product-card__action:has(.addonify-cp-button.selected){cursor:not-allowed}
-.tls-product-card__action .addonify-cp-button.selected:hover .addonify-cp-icon{color:inherit}

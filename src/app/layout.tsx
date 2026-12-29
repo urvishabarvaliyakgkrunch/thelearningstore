@@ -12,6 +12,7 @@ import WishlistSync from "@/components/lists/WishlistSync";
 import WishlistLoginPopup from "@/components/lists/WishlistLoginPopup";
 import CartSync from "@/components/cart/CartSync";
 import QuickViewModal from "@/components/quickview/QuickViewModal";
+import SelectOptionsModal from "@/components/shop/SelectOptionsModal";
 import ScrollToTop from "@/components/layout/ScrollToTop";
 import { SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <NavGate>{children}</NavGate>
         <Footer />
         <Suspense fallback={null}><QuickViewModal /></Suspense>
+        <Suspense fallback={null}><SelectOptionsModal /></Suspense>
         <Suspense fallback={null}><CompareDock /></Suspense>
         <CartNotice />
         <WishlistSync />

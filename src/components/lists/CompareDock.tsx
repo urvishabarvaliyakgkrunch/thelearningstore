@@ -4,7 +4,8 @@
 import Image from "next/image";
 import Link from "@/components/layout/SkelLink";
 import { usePathname } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import CompareSearchModal from "./CompareSearchModal";
 import { useList, useListProducts } from "@/hooks/useList";
 import { wpImageOr } from "@/lib/wpUrl";
 import { compareButtons } from "@/store/compareButtons";
@@ -13,6 +14,7 @@ import { compareStore } from "@/store/listStore";
 // Black bar at the bottom with the products chosen for comparison
 export default function CompareDock() {
   const ids = useList(compareStore);
+  const [searching, setSearching] = useState(false);
   const { products } = useListProducts(ids);
   const buttons = useSyncExternalStore(compareButtons.subscribe, compareButtons.count, () => 0);
   // bar shows from the first product, but only on pages that have a Compare button
@@ -27,6 +29,8 @@ export default function CompareDock() {
 
   if (!visible) return null;
   return (
+    <>
+    {searching && <CompareSearchModal onClose={() => setSearching(false)} />}
     <div id="addonify-compare-dock">
       <div id="addonify-compare-dock-message" className={ids.length > 1 ? "addonify-compare-hidden" : ""}>Select more than one item for comparison.</div>
       <div id="addonify-compare-dock-inner" className="full">
@@ -46,7 +50,7 @@ export default function CompareDock() {
           })}
         </div>
         <div className="addonify-compare-dock-components">
-          <button className="addonify-cp-fake-button" id="addonify-compare-dock-add-item" aria-label="Add product" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+          <button className="addonify-cp-fake-button" id="addonify-compare-dock-add-item" aria-label="Add product" onClick={() => setSearching(true)}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z" /></svg>
           </button>
         </div>
@@ -56,5 +60,6 @@ export default function CompareDock() {
         </div>
       </div>
     </div>
+    </>
   );
 }

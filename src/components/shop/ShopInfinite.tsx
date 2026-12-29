@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { loadMoreProducts } from "@/app/actions/shop";
 import type { ShopInput } from "./ShopView";
+import { CARD_LIST } from "./loopCardStyles";
 import ShopPagination from "./ShopPagination";
 
 // Pages already loaded (or loading) in this visit: coming back to a category (or scrolling again) shows them without a server call
@@ -68,7 +69,7 @@ export default function ShopInfinite({ input, base, query, totalPages, children 
 
   return (
     <>
-      <ul className="products columns-3">
+      <ul className={`products columns-3 ${CARD_LIST}`}>
         {children}
         {more}
       </ul>

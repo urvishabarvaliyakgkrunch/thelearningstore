@@ -7,16 +7,18 @@ import { loginAction, registerAction } from "@/app/actions/account";
 import Field from "@/components/account/Field";
 import Notice from "@/components/account/Notice";
 import SubmitButton from "@/components/account/SubmitButton";
+import type { FormState } from "@/types/account";
 
-// Login + Register boxes (guest view of /my-account/)
-export default function AccountForms({ privacyHref }: { privacyHref: string }) {
+// Login + Register boxes (guest view of /my-account/). notice: shown above the login form until the visitor submits it
+// (e.g. "Your session has ended" after WP refused the old login token)
+export default function AccountForms({ privacyHref, notice = null }: { privacyHref: string; notice?: FormState }) {
   const [login, doLogin, loginPending] = useActionState(loginAction, null);
   const [reg, doReg, regPending] = useActionState(registerAction, null);
   return (
     <div className="u-columns col2-set" id="customer_login">
       <div className="u-column1 col-1">
         <h2>Login</h2>
-        <Notice state={login} />
+        <Notice state={login ?? notice} />
         <form action={doLogin} className="woocommerce-form woocommerce-form-login login">
           <Field id="username" name="login" label="Username or email address" autoComplete="username" />
           <Field id="password" label="Password" type="password" autoComplete="current-password" />

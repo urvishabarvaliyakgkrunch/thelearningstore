@@ -2,15 +2,16 @@
 import type { ProductCardData } from "@/types/home";
 import ProductCard from "./ProductCard";
 import ProductSlider from "./ProductSlider";
+import { HOME_BAND, HOME_BOX, HOME_TITLE } from "./homeStyles";
 
 type Props = { variant: "topsellers" | "newproducts"; title: string; products: ProductCardData[] };
 
 export default function ProductSection({ variant, title, products }: Props) {
   const isNew = variant === "newproducts";
   return (
-    <section className={`tls-home-products tls-home-products--${isNew ? "new" : "topsellers"}`}>
-      <div className="tls-home-products__inner">
-        {title && <h2 className={`tls-home-products__title${isNew ? " tls-home-new-products__title" : ""}`}>{title}</h2>}
+    <section className={HOME_BAND}>
+      <div className={`${HOME_BOX} px-[60px] max-760:px-5`}>
+        {title && <h2 className={`${HOME_TITLE} ${isNew ? "text-[17px]" : "text-[14px]"}`}>{title}</h2>}
         <ProductSlider variant={variant}>
           {products.map((p, i) => (
             <ProductCard key={p.id} p={p} showNew={isNew} eager={i < 5} />

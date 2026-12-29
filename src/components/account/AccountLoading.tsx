@@ -1,6 +1,7 @@
 // src/components/account/AccountLoading.tsx
 "use client";
 
+import { SK } from "@/components/ui/skeletonStyles";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import AccountNav, { type AccountTab } from "@/components/account/AccountNav";
@@ -42,7 +43,7 @@ export default function AccountLoading() {
             <div className="woocommerce-MyAccount-content" role="status" aria-label="Loading your account">
               <Skeleton style={{ height: 24, width: "45%", marginBottom: 14 }} />
               {[0, 1, 2].map((i) => <Skeleton key={i} style={{ height: 46, marginBottom: 10 }} />)}
-              <Skeleton className="tls-skel--btn" />
+              <Skeleton className={SK.btn} />
             </div>
           </div>
         </div>

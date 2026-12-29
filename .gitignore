@@ -45,3 +45,6 @@ THELEARNING-CONTEXT.md
 CLAUDE.md
 backend-notes/
 /scripts/
+
+# local Tailwind conversion helpers
+tools/tailwind-convert/

@@ -7,6 +7,7 @@ import QuickViewButton from "@/components/quickview/QuickViewButton";
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import { wpImageOr } from "@/lib/wpUrl";
 import type { ProductCardData } from "@/types/home";
+import { BADGE, BADGES, HOME_QV, HOME_ACTION, HOME_BODY, HOME_CARD, HOME_CART_OOS, HOME_FOOTER, HOME_IMG, HOME_PRICE, IMG_LINK, OOS_RIBBON, QV_WRAP, homeActions, homeCart, homeImage, homeName } from "./cardStyles";
 
 const QuickViewIcon = () => (
   <svg className="kg-qv-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -32,44 +33,44 @@ export default function ProductCard({ p, showNew, eager }: { p: ProductCardData;
     <AddToCartButton
       productId={p.id}
       options={p.variable ? { id: p.id, name: p.name, path: p.href, image: p.fullImage ?? p.image, price: p.priceMinor ?? 0, exTax: p.exTaxMinor, inStock: p.inStock, description: p.description ?? "", variable: true } : undefined}
-      className="tls-product-card__cart add_to_cart_button ajax_add_to_cart"
+      className={`add_to_cart_button ajax_add_to_cart ${homeCart(!!showNew)}`}
       ariaLabel={`Add “${p.name}” to your cart`}
       label={showNew ? <><CartSmall /><span>Add to Cart</span></> : "Add to Cart"}
     />
   ) : (
-    <button type="button" className="tls-product-card__cart tls-product-card__cart--oos" disabled>Out Of Stock</button>
+    <button type="button" className={HOME_CART_OOS} disabled>Out Of Stock</button>
   );
   const actions = (
-    <div className="tls-product-card__actions">
-      <span className="tls-product-card__action" aria-label="Add to Wish List" data-tooltip="Add to Wish List">
+    <div className={homeActions(!!showNew)}>
+      <span className={HOME_ACTION} aria-label="Add to Wish List" data-tooltip="Add to Wish List">
         <WishlistButton productId={p.id} name={p.name} image={p.image} />
       </span>
-      <span className="tls-product-card__action" aria-label="Compare this Product" data-tooltip="Compare this Product">
+      <span className={HOME_ACTION} aria-label="Compare this Product" data-tooltip="Compare this Product">
         <CompareButton productId={p.id} className="button addonify-cp-button addonify-cp-shortcode-button" />
       </span>
     </div>
   );
 
   return (
-    <article className="swiper-slide tls-product-card">
-      <div className="tls-product-card__image">
-        <span className="tls-product-card__quickview-wrap">
-          <QuickViewButton tooltip className="button adfy-quick-view-button addonify-qvm-button tls-product-card__quickview" data={{ id: p.id, name: p.name, path: p.href, image: p.fullImage ?? p.image, price: p.priceMinor ?? Math.round(Number(p.price.replace(/[^0-9.]/g, "")) * 100), exTax: p.exTaxMinor, inStock: p.inStock, description: p.description ?? "", variable: p.variable }}>
+    <article className={HOME_CARD}>
+      <div className={homeImage(!!showNew)}>
+        <span className={QV_WRAP}>
+          <QuickViewButton tooltip className={`adfy-quick-view-button addonify-qvm-button ${HOME_QV}`} data={{ id: p.id, name: p.name, path: p.href, image: p.fullImage ?? p.image, price: p.priceMinor ?? Math.round(Number(p.price.replace(/[^0-9.]/g, "")) * 100), exTax: p.exTaxMinor, inStock: p.inStock, description: p.description ?? "", variable: p.variable }}>
             <span className="icon"><QuickViewIcon /></span>
           </QuickViewButton>
         </span>
-        {!p.inStock && <span className="tls-product-card__oos">Out Of Stock</span>}
+        {!p.inStock && <span className={OOS_RIBBON}>Out Of Stock</span>}
         {p.isNew && (
-          <span className="tls-product-card__badges"><span className="tls-product-card__badge">New</span></span>
+          <span className={BADGES}><span className={BADGE}>New</span></span>
         )}
-        <Link href={p.href}>
-          <Image className="kg-thumb-crop" src={wpImageOr(p.fullImage || p.image)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 50vw, 300px" loading={eager ? "eager" : "lazy"} />
+        <Link className={IMG_LINK} href={p.href}>
+          <Image className={`kg-thumb-crop ${HOME_IMG}`} src={wpImageOr(p.fullImage || p.image)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 50vw, 300px" loading={eager ? "eager" : "lazy"} />
         </Link>
       </div>
-      <div className="tls-product-card__body">
-        <Link className="tls-product-card__name" href={p.href}>{p.name}</Link>
-        <div className="tls-product-card__price">{p.price}</div>
-        {showNew ? <div className="tls-product-card__footer">{cart}{actions}</div> : <>{cart}{actions}</>}
+      <div className={HOME_BODY}>
+        <Link className={homeName(!!showNew)} href={p.href}>{p.name}</Link>
+        <div className={HOME_PRICE}>{p.price}</div>
+        {showNew ? <div className={HOME_FOOTER}>{cart}{actions}</div> : <>{cart}{actions}</>}
       </div>
     </article>
   );

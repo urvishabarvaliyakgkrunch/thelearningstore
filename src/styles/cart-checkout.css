@@ -612,12 +612,42 @@
 	color: #555;
 }
 
-.woocommerce-cart .return-to-shop .button {
-	background: #0074c8 !important;
+.woocommerce-cart .cart-empty,
+.woocommerce-cart .cart-empty.woocommerce-info,
+.woocommerce-checkout .cart-empty,
+.woocommerce-checkout .cart-empty.woocommerce-info {
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+/* no grey page background while the cart / checkout is empty */
+.woocommerce-cart:has(.cart-empty),
+.woocommerce-checkout:has(.cart-empty) {
+	background: #fff !important;
+}
+
+/* same look as the checkout "Place order" button */
+.woocommerce-cart .return-to-shop .button,
+.woocommerce-checkout .return-to-shop .button {
+	display: inline-block !important;
+	min-height: 42px;
+	padding: 14px 24px !important;
+	border: 0 !important;
+	border-radius: 5px !important;
+	background: #1375bc !important;
 	color: #fff !important;
-	border-radius: 3px !important;
-	padding: 12px 24px !important;
-	text-transform: uppercase;
+	font-size: 14px !important;
+	font-weight: 400 !important;
+	text-transform: uppercase !important;
+	text-align: center;
+	box-shadow: none !important;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.woocommerce-cart .return-to-shop .button:hover,
+.woocommerce-checkout .return-to-shop .button:hover {
+	background: #ffa616 !important;
 }
 
 .woocommerce-cart .shop_table.cart .product-price,

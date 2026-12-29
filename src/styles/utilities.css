@@ -1,0 +1,24 @@
+/* src/styles/utilities.css - own Tailwind utilities (@utility = works with hover:, before:, max-760: like any class).
+   Only for values too long for a class string (inline SVG icons). */
+
+/* Thin chevron "›" drawn in the element's background colour (footer links) */
+@utility mask-chevron-right {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12' fill='none'%3E%3Cpath d='M1.5 1.5L6 6L1.5 10.5' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+/* White envelope icon (newsletter Send button) */
+@utility bg-icon-envelope {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M2 6.5A2.5 2.5 0 0 1 4.5 4h15A2.5 2.5 0 0 1 22 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5v-11Z' stroke='white' stroke-width='1.5'/%3E%3Cpath d='M3 7l8.2 6.15a1.5 1.5 0 0 0 1.8 0L21 7' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+}
+
+/* Magnifier with + (quick view button on shop cards), drawn in the element's background colour */
+@utility mask-qv {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' stroke='black' stroke-width='2'/%3E%3Cpath d='M10.5 7.5v6M7.5 10.5h6' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M15.5 15.5 20 20' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}

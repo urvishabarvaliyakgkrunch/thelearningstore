@@ -23,6 +23,7 @@ import LoopCard from "./LoopCard";
 import ShopBreadcrumb from "./ShopBreadcrumb";
 import ShopInfinite from "./ShopInfinite";
 import ShopResults from "./ShopResults";
+import { shopLayout } from "./shopStyles";
 import ShopSidebar from "./ShopSidebar";
 import SearchBox from "./SearchBox";
 import SortChips, { SORT_LABELS } from "./SortChips";
@@ -165,9 +166,10 @@ async function readShopView({ segments, page, sp, mode, items }: ShopInput): Pro
           <div className="term-description"><p>{plainText(current.description)}</p></div>
         )}
       </header>
-      <div className={`kg-shop-layout${noSide ? " kg-shop-layout--no-sidebar" : ""}`}>
+      <div className={shopLayout(!noSide)}>
         {!noSide && <ShopSidebar searchTerm={search} tree={tree} current={current} activeIds={(searchCat ? ancestors(cats, searchCat) : chain).map((c) => c.id)} maxPrice={maxPrice} minPrice={minBound} clearHref={search !== undefined ? `${base}?s=${encodeURIComponent(search)}` : base} brandFilter={<BrandFilter brands={brands.map((b) => ({ ...b, image: allBrands.find((x) => x.slug === b.slug)?.image ?? "" }))} active={brandSlugs} base={base} query={new URLSearchParams(qs)} />} subcatFilter={<SubcatFilter nodes={subNodes} />} />}
         <ShopResults
+          sidebar={!noSide}
           hideToolbar={!hasProducts}
           slider={
             <>{search !== undefined ? (

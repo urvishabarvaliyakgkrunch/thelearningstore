@@ -1,4 +1,5 @@
 // src/components/product/ProductPage.tsx
+import { REL_SECTION } from "@/components/home/cardStyles";
 import NavLink from "@/components/layout/NavLink";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -71,7 +72,7 @@ export default async function ProductPage({ slug }: { slug: string }) {
           </div>
         )}
         {/* second call, streamed after the first screen */}
-        <Suspense fallback={<div className="kg-sp-related" role="status" aria-label="Loading related products" style={{ minHeight: 360 }}><ProductCardsSkeleton count={5} columns={4} /></div>}>
+        <Suspense fallback={<div className={REL_SECTION} role="status" aria-label="Loading related products" style={{ minHeight: 360 }}><ProductCardsSkeleton count={5} columns={4} /></div>}>
           <RelatedSection pool={relatedPool} productId={product.id} />
         </Suspense>
       </div>

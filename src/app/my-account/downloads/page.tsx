@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/layout/SkelLink";
 import AccountFrame from "@/components/account/AccountFrame";
-import { requireUser } from "@/lib/account/currentUser";
+import { checkSession, requireUser } from "@/lib/account/currentUser";
 import { accountCall } from "@/lib/account/wpAccount";
 import { decode } from "@/lib/html";
 import type { DownloadRow } from "@/types/account";
@@ -15,6 +15,7 @@ export const metadata: Metadata = { title: "Downloads", robots: { index: false, 
 export default async function Page() {
   const { token } = await requireUser();
   const res = await accountCall<{ downloads: DownloadRow[] }>("/downloads", { token });
+  checkSession(res); // WP refused the token: log out + login form
   const rows = res.ok ? res.data.downloads : [];
   return (
     <AccountFrame active="downloads" title="Downloads">

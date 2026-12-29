@@ -12,6 +12,9 @@ import { euro } from "@/lib/html";
 import { wpImageOr } from "@/lib/wpUrl";
 import type { Product } from "@/types/shop";
 
+import { REL_ACTION, REL_ACTIONS, REL_BODY, REL_CARD, REL_CART, REL_CART_OOS, REL_FOOTER, REL_GRID, REL_IMAGE, REL_IMG, REL_NAME, REL_PRICE, REL_PRICE_TEXT, REL_QV_WRAP, REL_SECTION, REL_TABS, relTab } from "@/components/home/cardStyles";
+import { IMG_LINK, REL_QV } from "@/components/home/cardStyles";
+
 type Props = { pool: Product[] };
 
 const Mag = () => (
@@ -24,31 +27,31 @@ const Mag = () => (
 
 function Card({ p }: { p: Product }) {
   return (
-    <article className="tls-product-card kg-sp-related__card">
-      <div className="tls-product-card__image">
-        <span className="tls-product-card__quickview-wrap">
-          <QuickViewButton tooltip className="button adfy-quick-view-button addonify-qvm-button tls-product-card__quickview" data={{ id: p.id, name: p.name, path: p.path, image: p.image?.src ?? null, price: p.price, regularPrice: p.regularPrice, onSale: p.onSale, exTax: p.exTax, inStock: p.inStock, description: p.description || p.shortDescription, variable: p.variable, maxQty: p.maxQty }}>
+    <article className={REL_CARD}>
+      <div className={REL_IMAGE}>
+        <span className={REL_QV_WRAP}>
+          <QuickViewButton tooltip className={`adfy-quick-view-button addonify-qvm-button ${REL_QV}`} data={{ id: p.id, name: p.name, path: p.path, image: p.image?.src ?? null, price: p.price, regularPrice: p.regularPrice, onSale: p.onSale, exTax: p.exTax, inStock: p.inStock, description: p.description || p.shortDescription, variable: p.variable, maxQty: p.maxQty }}>
             <span className="icon"><Mag /></span>
           </QuickViewButton>
         </span>
-        <Link href={p.path}>
-          <Image className="kg-thumb-crop" src={wpImageOr(p.image?.src)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 100vw, 300px" />
+        <Link className={IMG_LINK} href={p.path}>
+          <Image className={`kg-thumb-crop ${REL_IMG}`} src={wpImageOr(p.image?.src)} alt={p.name} width={300} height={300} sizes="(max-width: 760px) 100vw, 300px" />
         </Link>
       </div>
-      <div className="tls-product-card__body">
-        <Link className="tls-product-card__name" href={p.path}>{p.name}</Link>
-        <div className="tls-product-card__price">
-          <span className="tls-product-card__price-normal"><span className="woocommerce-Price-amount amount">{euro(p.price)}</span></span>
+      <div className={REL_BODY}>
+        <Link className={REL_NAME} href={p.path}>{p.name}</Link>
+        <div className={REL_PRICE}>
+          <span className={REL_PRICE_TEXT}><span className="woocommerce-Price-amount amount">{euro(p.price)}</span></span>
         </div>
-        <div className="tls-product-card__footer">
+        <div className={REL_FOOTER}>
           {p.inStock ? (
-            <AddToCartButton productId={p.id} options={p.variable ? { id: p.id, name: p.name, path: p.path, image: p.image?.src ?? null, price: p.price, exTax: p.exTax, inStock: p.inStock, description: p.description || p.shortDescription, variable: true } : undefined} className="tls-product-card__cart add_to_cart_button ajax_add_to_cart" label={<span>Add to Cart</span>} />
+            <AddToCartButton productId={p.id} options={p.variable ? { id: p.id, name: p.name, path: p.path, image: p.image?.src ?? null, price: p.price, exTax: p.exTax, inStock: p.inStock, description: p.description || p.shortDescription, variable: true } : undefined} className={`add_to_cart_button ajax_add_to_cart ${REL_CART}`} label={<span>Add to Cart</span>} />
           ) : (
-            <button type="button" className="tls-product-card__cart tls-product-card__cart--oos" disabled>Out Of Stock</button>
+            <button type="button" className={REL_CART_OOS} disabled>Out Of Stock</button>
           )}
-          <div className="tls-product-card__actions">
-            <span className="tls-product-card__action kg-sp-related__wish kg-action-tooltip" data-tooltip="Add to Wish List" aria-label="Add to Wish List"><WishlistButton productId={p.id} name={p.name} image={p.image?.src ?? null} /></span>
-            <span className="tls-product-card__action kg-sp-related__compare kg-action-tooltip" data-tooltip="Compare this Product" aria-label="Compare this Product"><CompareButton productId={p.id} /></span>
+          <div className={REL_ACTIONS}>
+            <span className={REL_ACTION} data-tooltip="Add to Wish List" aria-label="Add to Wish List"><WishlistButton productId={p.id} name={p.name} image={p.image?.src ?? null} /></span>
+            <span className={REL_ACTION} data-tooltip="Compare this Product" aria-label="Compare this Product"><CompareButton productId={p.id} /></span>
           </div>
         </div>
       </div>
@@ -67,15 +70,15 @@ export default function RelatedProducts({ pool }: Props) {
   const tabs = ([["related", "Related Products", related], ["bought", "People Also Bought", bought]] as const).filter(([, , list]) => list.length > 0);
   if (tabs.length === 0) return null;
   return (
-    <section className="kg-sp-related">
-      <div className="kg-sp-related__tabs" role="tablist" aria-label="Related products">
+    <section className={REL_SECTION}>
+      <div className={REL_TABS} role="tablist" aria-label="Related products">
         {tabs.map(([key, label]) => (
-          <button key={key} type="button" className={`kg-sp-related__tab${(tabs.some(([k]) => k === tab) ? tab : tabs[0][0]) === key ? " is-active" : ""}`} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{label}</button>
+          <button key={key} type="button" className={relTab((tabs.some(([k]) => k === tab) ? tab : tabs[0][0]) === key)} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{label}</button>
         ))}
       </div>
       {tabs.map(([key, , list]) => (
-        <div key={key} className={`kg-sp-related__panel${tab === key ? " is-active" : ""}`} role="tabpanel" hidden={tab !== key}>
-          <div className="kg-sp-related__grid">{list.map((p) => <Card key={p.id} p={p} />)}</div>
+        <div key={key} className="kg-sp-related__panel" role="tabpanel" hidden={tab !== key}>
+          <div className={REL_GRID}>{list.map((p) => <Card key={p.id} p={p} />)}</div>
         </div>
       ))}
     </section>

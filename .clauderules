@@ -35,7 +35,7 @@
 - First line of every file = path comment: `// src/components/shop/ProductCard.tsx`
 - Comments: simple English, one line, WHY not WHAT.
 - Folders: app/ routes only · components/<feature>/ · lib/ pure (no React) · hooks/ · store/ · types/.
-- One component per file (PascalCase.tsx); hooks useXxx.ts; lib camelCase.ts. Tailwind utilities only.
+- One component per file (PascalCase.tsx); hooks useXxx.ts; lib camelCase.ts. Tailwind utilities only (old WP CSS in src/styles is layer `legacy`, being converted area by area; new CSS only for WP HTML / plugin markup / library internals). Breakpoints = WP max-widths (`max-760:` etc., see globals.css @theme); colours = `tls-*` tokens; repeated class strings = a const in a `xxxStyles.ts` next to the components.
 - page.tsx is thin. No `any` (use unknown + narrowing); types in src/types/. Same data needed twice → one helper in lib/.
 - Accessibility: semantic HTML, alt text, focus states, labels. Mobile first (375px). Handle empty / error / out-of-stock explicitly.
 

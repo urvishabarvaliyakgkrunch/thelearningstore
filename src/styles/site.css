@@ -1,0 +1,46 @@
+/* src/styles/site.css - site-wide rules that were at the end of globals.css (legacy layer, loads last) */
+
+/* ========== Global Site Settings (copied from WP theme kg-custom.css) ========== */
+:root {
+  --tls-blue: #1375bc;
+  --tls-blue-dark: #04568b;
+  --tls-white: #ffffff;
+  --tls-border: #e2e2e2;
+  --tls-font-size-p: 16px;
+}
+
+/* Icon font used by ::before icons in the copied CSS */
+@font-face {
+  font-family: "icomoon";
+  src: url("/fonts/icomoon.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ubuntu), "Ubuntu", sans-serif;
+  font-size: var(--tls-font-size-p);
+}
+
+/* Product card images: the full-size file (sharp on phones), cropped to a centred square like WooCommerce's 300x300 thumbnail */
+img.kg-thumb-crop { aspect-ratio: 1 / 1; object-fit: cover !important; }
+
+/* ========== Mobile side gutter: ONE value (20px) on every page, nothing doubled ========== */
+:root { --tls-gutter-m: 20px; }
+@media (max-width: 575px) {
+  body .site-main { padding-inline: 0 !important; }
+}
+
+/* Shop / cart pages on phones: no side padding on main (moved from home.css) */
+@media (max-width: 575px) {
+	body.woocommerce-page .site-main{
+		padding-left: 0px !important;
+		padding-right: 0px !important;
+	}
+}

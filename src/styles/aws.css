@@ -113,8 +113,161 @@ body.aws-overlay{overflow:hidden!important;position:fixed;width:100%}
 .aws-container .aws-search-form>.aws-search-result{position:absolute;top:100%;left:0;margin-top:-1px}
 .aws-search-result button.tls-aws-result__btn{border:0;cursor:pointer;padding:0}
 /* Mobile search panel is a fixed box with overflow:auto, which would clip the result list: let it hang out below the panel */
-.kg-site-header .kg-off-canvas.kg-off-canvas-top{overflow:visible}
 .kg-site-header .kg-off-canvas-top .aws-search-result .aws_result_scroll{max-height:calc(100vh - 200px)}
 
 /* The AWS rule above squares every element in the form: keep the add-to-cart spinner round */
 .aws-container .aws-search-form .aws-search-result .tls-atc-spin{border-radius:50%!important}
+
+/* Plain link / list / button resets inside the header (moved from header.css). Kept as low-priority CSS so the AWS search box
+   and its result list (plugin markup) still get them; the header's own parts use Tailwind classes, which win over these. */
+.kg-site-header a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.kg-site-header ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kg-site-header button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* AWS search box inside the header - matches live kg-desktop-search (moved from header.css) */
+.kg-site-header .header-search,
+.kg-site-header .aws-container {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 550px;
+  justify-self: center;
+  padding: 8px 3px 8px 12px;
+  background-color: #fff;
+  border: 1px solid #1375bc;
+  border-radius: 0;
+  color: #1375bc;
+  margin: 10px 0;
+}
+
+.kg-site-header .aws-container .aws-search-form {
+  height: 100%;
+  margin: 0;
+}
+
+.kg-site-header .header-search input,
+.kg-site-header .aws-container .aws-search-field {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  border: none;
+  outline: none;
+  background: transparent !important;
+  color: #1375bc !important;
+  font-family: var(--font-ubuntu), "Ubuntu", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  padding: 0 12px;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.kg-site-header .header-search input::placeholder,
+.kg-site-header .aws-search-form input::placeholder {
+  color: #1375bc !important;
+  opacity: 0.8;
+}
+
+.kg-site-header .header-search input::-webkit-search-decoration,
+.kg-site-header .aws-search-form input::-webkit-search-decoration,
+.kg-site-header .header-search input::-webkit-search-cancel-button,
+.kg-site-header .aws-search-form input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.kg-site-header .header-search__btn,
+.kg-site-header .aws-container .aws-search-form .aws-form-btn {
+  order: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  max-width: 30px;
+  flex-shrink: 0;
+  color: #1375bc;
+  background: transparent;
+  border: 1px solid #1375bc;
+  border-radius: 50% !important;
+  padding: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.kg-site-header .header-search__btn svg {
+  display: block;
+}
+
+.kg-site-header .aws-container .aws-search-form .aws-search-btn_icon {
+  height: 16px;
+  width: 16px;
+}
+
+.kg-site-header .aws-container .aws-search-form .aws-search-btn svg path {
+  fill: #1375bc;
+}
+
+.kg-site-header .aws-container .aws-search-form .aws-form-btn:hover svg path {
+  fill: #fff;
+}
+
+.kg-site-header .header-search:hover .header-search__btn,
+.kg-site-header .header-search__btn:hover,
+.kg-site-header .aws-container .aws-search-form .aws-form-btn:hover {
+  background-color: #1375bc;
+  color: #fff;
+}
+
+.aws-search-result .aws_results .aws_result_item {
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(226, 226, 226, 1);
+  background-color: rgba(238, 238, 238, 1);
+  --background-color: rgba(238, 238, 238, 1);
+}
+
+.aws-search-result .aws_result_scroll .aws_results .aws_result_head {
+  color: rgba(255, 166, 22, 1);
+  text-transform: uppercase !important;
+}
+
+.aws-search-result .aws_result_scroll .aws_results .aws_result_head .aws_result_price {
+  color: rgba(105, 105, 115, 1);
+  ;
+}
+
+.aws-search-result {
+  float: left;
+  padding: 0;
+  font-size: 14px;
+  text-align: left;
+  list-style: none;
+  background-color: #fff;
+  background-clip: padding-box;
+  border: 2px solid #1375BC;
+  border-radius: 4px !important;
+  -webkit-box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, .175);
+}
+
+.aws-search-result .aws_result_scroll {
+  scrollbar-width: none;
+}

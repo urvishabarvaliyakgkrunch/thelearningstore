@@ -1,0 +1,30 @@
+/* src/styles/product-card.css - wishlist heart icon font (WP plugin woo-smart-wishlist), used by the product cards (Tailwind classes live in
+   components/home/cardStyles.ts and components/shop/loopCardStyles.ts). Stays CSS: font-face + icon glyph content. */
+
+/* Wishlist heart icon font (WP plugin woo-smart-wishlist) */
+@font-face {
+	font-family: "woosw";
+	src: url("/fonts/woosw.woff") format("woff");
+	font-weight: normal;
+	font-style: normal;
+	font-display: block;
+}
+
+[class^="woosw-icon-"],
+[class*=" woosw-icon-"] {
+	font-family: "woosw" !important;
+	font-style: normal;
+	font-weight: normal;
+	line-height: 1;
+	-webkit-font-smoothing: antialiased;
+}
+
+.woosw-icon-5:before {
+	content: "\e90d";
+}
+
+/* Wishlist heart when the product is in the list (filled icon) */
+.woosw-icon-6:before {
+	content: "\e90c";
+}
+

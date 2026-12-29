@@ -751,7 +751,8 @@
 	position: fixed;
 	top: 20px;
 	right: 20px;
-	z-index: 100002;
+	/* above the quick view modal (99999900) and the wishlist popup (99999989), so an add-to-cart notice from the quick view shows over its overlay */
+	z-index: 99999995;
 	width: 400px;
 	pointer-events: none;
 }
@@ -1405,6 +1406,7 @@ body.admin-bar #kg-wish-notice-root {
 	font-size: 13px;
 	text-transform: uppercase;
 	text-decoration: none;
+	text-align:center;
 }
 .woocommerce-account .woosw-list .woosw-item--atc .button:hover { background: #ffa616; }
 @media (max-width: 600px) {

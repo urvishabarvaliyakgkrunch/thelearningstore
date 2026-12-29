@@ -7,16 +7,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import AddingLabel from "@/components/cart/AddingLabel";
 import { euro } from "@/lib/html";
+import { suggestCache, type Answer } from "@/lib/suggestClient";
 import { wpImageOr } from "@/lib/wpUrl";
 import { addToCart } from "@/store/cartStore";
 import { AwsSearchIcon } from "./Icons";
 import { skeletonFor, startNav } from "./navPending";
 
-type Hit = { id: number; name: string; path: string; image: string | null; price: number; regularPrice: number; onSale: boolean; inStock: boolean; canAdd: boolean };
-type Answer = { items: Hit[]; total: number };
-
-// Answers kept for the whole visit (shared by the desktop + mobile search boxes), so a word is asked only once
-const cache = new Map<string, Answer>();
+// Answers kept for the whole visit (shared by the desktop + mobile search boxes and the compare popup), so a word is asked only once
+const cache = suggestCache;
 
 // Bold the typed words inside a title, like the AWS plugin does
 function Highlight({ text, term }: { text: string; term: string }) {

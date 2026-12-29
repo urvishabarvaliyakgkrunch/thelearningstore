@@ -48,17 +48,31 @@ async function irishDefault(cart: Cart): Promise<Cart> {
   }
 }
 
+// Another tab of this browser changed the cart (add / remove / quantity): tell it, so it reads the cart again (CartSync listens).
+// Only changes ping, never a plain cart read, so two tabs can not ping each other forever.
+export const CART_PING = "tls_cart_changed";
+const pingOtherTabs = () => {
+  try {
+    localStorage.setItem(CART_PING, String(Date.now()));
+  } catch {
+    // storage blocked: the other tab refreshes when it is shown again
+  }
+};
+
 // add = { key, id }: key marks the waiting button, id is the product to show in the popup once it is in the cart
 async function run(job: () => Promise<Cart>, add?: { key: string; id: number }) {
   set({ busy: true, addingKey: add?.key ?? null, error: null, ...(add ? { addError: null } : {}) });
   try {
     const cart = await irishDefault(await job());
     saveCart(cart);
+    if (job !== api.fetchCart) pingOtherTabs();
     const item = add ? cart.items.find((i) => i.id === add.id) : undefined;
     set({ cart, ready: true, busy: false, addingKey: null, ...(item ? { notice: { seq: ++noticeSeq, name: item.name, path: item.path, image: item.image } } : {}) });
+    return true;
   } catch (e) {
     const message = e instanceof Error ? e.message : "Cart error";
     set({ busy: false, addingKey: null, ready: true, error: message, ...(add ? { addError: { seq: ++noticeSeq, message } } : {}) });
+    return false;
   }
 }
 
