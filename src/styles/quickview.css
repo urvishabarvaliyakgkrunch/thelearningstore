@@ -566,6 +566,12 @@
 	float: none !important;
 }
 
+/* While the spinner shows the content is hidden; rules like the .qty one below force visible !important, so hide everything here */
+#adfy-quick-view-modal-content[aria-busy="true"] *,
+#adfy-quick-view-modal-content[aria-busy="true"] .kg-qv-footer form.cart .quantity .qty {
+	visibility: hidden !important;
+}
+
 #adfy-quick-view-modal-content .kg-qv-footer form.cart .quantity .qty {
 	width: 52px !important;
 	min-width: 52px !important;
