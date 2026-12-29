@@ -150,6 +150,8 @@ export async function wpFetch(url: string, init?: WpFetchInit): Promise<Response
   return init?.keepOrigin ? res : hideWpResponse(res);
 }
 
+let lastDetailLog = 0;
+
 async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
   const publicGet = isPublicGet(init);
   const method = (init?.method ?? "GET").toUpperCase();
@@ -175,6 +177,14 @@ async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
       // Set the cooldown before releasing the slot, including on the last try
       if (res.status === 429 && !BUILD) {
         console.warn(`[wp-429] host rate limit (retry-after: ${res.headers.get("retry-after") ?? "none"}, server: ${res.headers.get("server") ?? "?"}) on ${url}: all WP calls of this instance pause`);
+        // Who answered 429 (CDN / Apache / security module)? Headers + start of the body, for the host's support. Max 1 per 30 s.
+        if (Date.now() - lastDetailLog > 30_000) {
+          lastDetailLog = Date.now();
+          const hdr = ["server", "x-provided-by", "x-via", "x-cdn-cache-status", "x-sucuri-id", "cf-ray", "x-imunify", "content-type", "retry-after"]
+            .map((k) => [k, res.headers.get(k)] as const).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join(" | ");
+          const body = await res.clone().text().then((t) => t.replace(/\s+/g, " ").slice(0, 400), () => "(body unreadable)");
+          console.warn(`[wp-429-detail] ${method} ${url} headers: ${hdr || "none"} | body: ${body || "(empty)"}`);
+        }
         blocked(res);
       }
     } catch (err) {
