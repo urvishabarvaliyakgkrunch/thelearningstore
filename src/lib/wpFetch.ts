@@ -74,6 +74,11 @@ function blocked(res: Response) {
   pausedUntil = Math.max(pausedUntil, Date.now() + (asked > 0 ? Math.min(asked, 120_000) : BLOCK_PAUSE_MS));
 }
 
+// For WP callers that do not go through wpFetch (the cart relay): share the same host pause.
+// hostPaused() = the host blocked this instance a moment ago, do not ask it now. noteHostBlock() = it just answered 429.
+export const hostPaused = () => Date.now() < pausedUntil;
+export const noteHostBlock = (res: Response) => blocked(res);
+
 // ---- "Bad request" memory ---------------------------------------------------------------------------------------
 // Shared hosts answer 429 to a whole IP after many 404/403 answers. The same missing product / page asked again and
 // again could block the site for everyone. A PUBLIC read (GET, no login / cart / nonce header) answered with one of

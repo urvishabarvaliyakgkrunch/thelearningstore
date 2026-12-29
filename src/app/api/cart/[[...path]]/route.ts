@@ -9,6 +9,7 @@ import { SESSION_COOKIE } from "@/lib/account/session";
 import { EMPTY_STORE_CART } from "@/lib/emptyCart";
 import { hideWpUrls } from "@/lib/hideWp";
 import { wpServerFetch } from "@/lib/wpClient";
+import { hostPaused, noteHostBlock } from "@/lib/wpFetch";
 
 const API = `${process.env.WP_URL ?? ""}/wp-json/wc/store/v1/cart`;
 const NONCE_COOKIE = "tls_cart_nonce";
@@ -18,12 +19,23 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const BUSY = "The shop is busy right now. Please try again in a moment.";
 
 // The WP host (not WordPress) answers 429 / 503 with an HTML page when it rate-limits our server: the request never reached
-// WooCommerce, so asking again is safe even for add-item. Two more tries, 1.2 s and 2.5 s later.
+// WooCommerce, so asking again is safe even for add-item.
+// 429 = the host's IP block (Apache, lasts longer than a few seconds): NO retry into it (every try counted against us and
+// kept the block going), all WP calls of this instance pause instead, and while paused the cart does not ask the host at all.
+// 503 = busy for a moment: two more tries, 1.2 s and 2.5 s later.
+const busyAnswer = () => Response.json({ message: BUSY }, { status: 429 });
+
 async function sendWp(url: string, init: RequestInit): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
+    if (hostPaused()) return busyAnswer();
     const res = await wpServerFetch(url, init);
-    if (![429, 503].includes(res.status) || attempt >= 2) return res;
-    console.warn(`[cart] WP host ${res.status} on ${new URL(url).pathname}, retry ${attempt + 1}/2`);
+    if (res.status === 429) {
+      console.warn(`[cart] WP host 429 on ${new URL(url).pathname}: no retry, WP calls of this instance pause`);
+      noteHostBlock(res);
+      return res;
+    }
+    if (res.status !== 503 || attempt >= 2) return res;
+    console.warn(`[cart] WP host 503 on ${new URL(url).pathname}, retry ${attempt + 1}/2`);
     await wait(attempt ? 2500 : 1200);
   }
 }
