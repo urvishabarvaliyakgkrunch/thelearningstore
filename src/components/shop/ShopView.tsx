@@ -8,7 +8,7 @@ import { ancestors, buildTree, findByPath, sortByOrder } from "@/lib/categoryTre
 import { plainText, trimWords } from "@/lib/html";
 import { getBrandTerms, getCategories, getProducts } from "@/lib/wc";
 import { getCollectionData } from "@/lib/wcCollection";
-import { listParam, toggleHref } from "@/lib/filterUrl";
+import { listParam, sortedList, toggleHref } from "@/lib/filterUrl";
 import { getBrands } from "@/lib/wpBrands";
 import { getTagBySlug } from "@/lib/wpTags";
 import { getAttrTerm } from "@/lib/wpAttrTerms";
@@ -64,7 +64,7 @@ async function readShopView({ segments, page, sp, mode, items }: ShopInput): Pro
   // tag / colour term, grid and price range (null = a sort the route does not do, or the route is missing: the separate reads below).
   // WP / host busy (429): the call throws, no old reads (more calls into the rate limit)
   const data = (search === undefined || search !== "") && !["title-desc", "model", "model-desc"].includes(orderby ?? "")
-    ? await getShopDataOrThrow({ path: segments?.join("/") ?? "", s: search ?? "", brandSlug: mode.brandSlug ?? "", productCat: sp.product_cat ?? "", titleSlug, brand: sp.brand ?? "", subcat: sp.subcat ?? "", page, perPage, orderby: orderby ?? "", minPrice: minPrice ?? 0, maxPrice: maxPriceQ ?? 0, inStock, ...termInput(mode) })
+    ? await getShopDataOrThrow({ path: segments?.join("/") ?? "", s: search ?? "", brandSlug: mode.brandSlug ?? "", productCat: sp.product_cat ?? "", titleSlug, brand: sortedList(sp.brand), subcat: sortedList(sp.subcat), page, perPage, orderby: orderby ?? "", minPrice: minPrice ?? 0, maxPrice: maxPriceQ ?? 0, inStock, ...termInput(mode) })
     : null;
   const combined = data === "missing" ? null : data;
 
@@ -169,6 +169,7 @@ async function readShopView({ segments, page, sp, mode, items }: ShopInput): Pro
       <div className={shopLayout(!noSide)}>
         {!noSide && <ShopSidebar searchTerm={search} tree={tree} current={current} activeIds={(searchCat ? ancestors(cats, searchCat) : chain).map((c) => c.id)} maxPrice={maxPrice} minPrice={minBound} clearHref={search !== undefined ? `${base}?s=${encodeURIComponent(search)}` : base} brandFilter={<BrandFilter brands={brands.map((b) => ({ ...b, image: allBrands.find((x) => x.slug === b.slug)?.image ?? "" }))} active={brandSlugs} base={base} query={new URLSearchParams(qs)} />} subcatFilter={<SubcatFilter nodes={subNodes} />} />}
         <ShopResults
+          sig={`${base}|${page}|${qs}`}
           sidebar={!noSide}
           hideToolbar={!hasProducts}
           slider={

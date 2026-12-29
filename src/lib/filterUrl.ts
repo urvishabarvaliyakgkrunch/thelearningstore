@@ -6,6 +6,9 @@ export const listParam = (v: string | string[] | undefined): string[] => {
   return [...new Set(raw.split(",").map((x) => x.trim()).filter(Boolean))];
 };
 
+// Same list in a fixed order (a,b = b,a): the shop data cache key must not depend on the order the filters were clicked
+export const sortedList = (v: string | string[] | undefined): string => listParam(v).sort().join(",");
+
 // Same page with `value` added to / removed from the list `key`
 export function toggleHref(base: string, query: URLSearchParams, key: string, value: string): string {
   const q = new URLSearchParams(query);

@@ -2354,3 +2354,7 @@ body.woocommerce-cart .kg-cart-next>p {
 .kg-sp-summary-tabs .woocommerce-Reviews ol.commentlist li.review .comment-text p { margin: 0 0 1em; }
 .kg-sp-summary-tabs .woocommerce-Reviews ol.commentlist li.review .comment-text p.meta { font-size: 0.83em; color: #767676; }
 .kg-sp-summary-tabs .woocommerce-Reviews ol.commentlist li.review .comment-text .woocommerce-review__author { color: #555; }
+
+/* Filter / sort click on the same page: the old grid fades and a "Loading products..." line shows until the new grid is there */
+.kg-shop-filter-loading { margin: 10px 0; padding: 10px 15px; text-align: center; border: 1px solid #e2e2e2; border-radius: 4px; background: #fff; }
+.kg-shop-filtering ul.products { opacity: 0.4; pointer-events: none; transition: opacity 0.15s; }

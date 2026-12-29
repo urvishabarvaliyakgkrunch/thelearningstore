@@ -74,11 +74,13 @@ export default function ShopInfinite({ input, base, query, totalPages, children 
         {more}
       </ul>
       <ShopPagination base={base} page={page} totalPages={totalPages} query={query} />
-      <div className="kg-shop-infinite" hidden={!loading && !end}>
+      {/* overflow-anchor: none = the browser must not use these as its scroll anchor: when the grid is short (e.g. right after a filter) they are the
+          first thing on screen, and every page added above them made the browser scroll down with them = the next page loaded again, endlessly */}
+      <div className="kg-shop-infinite" hidden={!loading && !end} style={{ overflowAnchor: "none" }}>
         {!end && <span className="kg-shop-infinite__spinner" aria-hidden="true" />}
         <span className="kg-shop-infinite__text">{end ? "You have reached the end of the list." : "Loading more products..."}</span>
       </div>
-      <div ref={sentinel} className="kg-shop-infinite-sentinel" aria-hidden="true" />
+      <div ref={sentinel} className="kg-shop-infinite-sentinel" aria-hidden="true" style={{ overflowAnchor: "none" }} />
     </>
   );
 }

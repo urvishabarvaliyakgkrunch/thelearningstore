@@ -20,6 +20,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-anchor: none; /* Chrome scroll anchoring made the infinite shop grid scroll down by itself and load every page after a filter */
 }
 
 body {

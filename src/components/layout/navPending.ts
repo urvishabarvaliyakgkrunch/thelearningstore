@@ -16,6 +16,14 @@ const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 const sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
+// A filter / sort click on the SAME page (shop, category ...): the page stays, only the query changes; the grid shows a veil until the new one is there
+let filtering = false;
+let filterTimer: ReturnType<typeof setTimeout> | undefined;
+const setFiltering = (on: boolean) => { if (filtering !== on) { filtering = on; emit(); } };
+export const startFilter = () => { setFiltering(true); clearTimeout(filterTimer); filterTimer = setTimeout(() => setFiltering(false), 30_000); };
+export const endFilter = () => { clearTimeout(filterTimer); setFiltering(false); };
+export const useFiltering = () => useSyncExternalStore(sub, () => filtering, () => false);
+
 export const startNav = (k: SkelKind) => { kind = k; lastKind = k; emit(); };
 export const endNav = () => { if (kind) { kind = null; emit(); } };
 // remember the page type without hiding the old page (plain links, back / forward)
@@ -54,7 +62,11 @@ export function skeletonOnClick(e: MouseEvent, href: unknown, target?: string) {
   const k = skeletonFor(h);
   if (!k || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (target && target !== "_self")) return;
   if (/^https?:\/\//.test(h) && !h.startsWith(window.location.origin)) return;
-  if (h.split(/[?#]/)[0].replace(/^https?:\/\/[^/]+/, "") === window.location.pathname) return; // same page (filters): nothing to wait for
+  if (h.split(/[?#]/)[0].replace(/^https?:\/\/[^/]+/, "") === window.location.pathname) {
+    // same page, other filter: no skeleton, but the grid shows a veil (ShopResults)
+    if (h.includes("?") && /^\/(shop|product-category|new-products|brand|product-tag|color|tag|search)/.test(window.location.pathname)) startFilter();
+    return;
+  }
   startNav(k);
   window.scrollTo(0, 0);
 }
