@@ -1,11 +1,12 @@
 // src/lib/wpContactPage.ts
 // Contact page (WP: Pages > Contact Us) in ONE call: page title + ACF group block titles + icons. Tags wp-pages + wp-page-contact-us, weeks.
-// Failed read: empty titles, no icons (page then shows the built-in SVG icons).
+// Failed read: nothing cached, the page render fails and the last good copy stays (at build: empty titles, built-in SVG icons).
 import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { WP_PAGES_TAG, wpPageTag } from "@/lib/cacheTags";
 import { decode } from "@/lib/html";
 import { acfImage, wpQuery } from "@/lib/wpGraphql";
+import { WpBusyError, lastGoodOr } from "@/lib/keepLastGood";
 
 export type ContactSettings = { title: string; addressTitle: string; addressIcon: string; phoneTitle: string; phoneIcon: string; formTitle: string };
 
@@ -31,9 +32,9 @@ async function readContactSettings(): Promise<ContactSettings> {
       phoneIcon: acfImage(c.callUsIcon),
       formTitle: decode(c.leaveUsTitle ?? ""),
     };
-  } catch {
-    cacheLife("failed");
-    return { title: "", addressTitle: "", addressIcon: "", phoneTitle: "", phoneIcon: "", formTitle: "" };
+  } catch (err) {
+    throw new WpBusyError(`contact page (${(err as Error)?.message ?? err})`); // nothing cached: the last good copy stays
   }
 }
-export const getContactSettings = cache(readContactSettings); // one lookup per request
+const EMPTY: ContactSettings = { title: "", addressTitle: "", addressIcon: "", phoneTitle: "", phoneIcon: "", formTitle: "" };
+export const getContactSettings = cache(() => lastGoodOr(readContactSettings(), EMPTY, "contact page")); // one lookup per request

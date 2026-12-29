@@ -25,6 +25,15 @@ async function shortLived(): Promise<number> {
   return 0;
 }
 
+const BUILD = process.env.NEXT_PHASE === "phase-production-build";
+
+// For page parts with no own "Try again" state (content body, page titles, checkout settings): outside `next build` the failure
+// goes up to the page, so the page render fails and the last good page copy stays (a fallback render would REPLACE it).
+// At build the fallback is used: one 429 must not fail the deploy (the page is short-lived and rebuilt on a later visit).
+export function lastGoodOr<T>(read: Promise<T>, fallback: T, label: string): Promise<T> {
+  return BUILD ? orFallback(read, fallback, label) : read;
+}
+
 export async function orFallback<T>(read: Promise<T>, fallback: T, label: string): Promise<T> {
   try {
     return await read;

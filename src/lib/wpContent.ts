@@ -6,6 +6,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { WP_PAGES_TAG, wpPageTag } from "@/lib/cacheTags";
 import { decode } from "@/lib/html";
 import { acfImage, wpQuery } from "@/lib/wpGraphql";
+import { WpBusyError, lastGoodOr } from "@/lib/keepLastGood";
 
 type Img = { node?: { sourceUrl?: string | null } | null } | null;
 
@@ -32,9 +33,10 @@ async function readWpPage(slug: string): Promise<WpPage> {
     if (!html) throw new Error("empty page");
     cacheLife("weeks");
     return { title: decode(p.title), html, heading: about?.aboutHeading, image: acfImage(about?.aboutImage) || undefined };
-  } catch {
-    cacheLife("failed");
-    return { title: slug.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "), html: "" };
+  } catch (err) {
+    throw new WpBusyError(`page ${slug} (${(err as Error)?.message ?? err})`); // nothing cached: the last good copy stays
   }
 }
-export const getWpPage = cache(readWpPage); // one lookup per request
+const titleOf = (slug: string) => slug.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+// WP busy: the page render fails, so the last good copy stays (an empty body is never cached); at build the empty page
+export const getWpPage = cache((slug: string) => lastGoodOr<WpPage>(readWpPage(slug), { title: titleOf(slug), html: "" }, `page ${slug}`));

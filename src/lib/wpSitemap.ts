@@ -4,6 +4,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { BLOG_LIST_TAG, BRANDS_TAG, CATEGORIES_TAG, PRODUCTS_TAG, SEO_TAG } from "@/lib/cacheTags";
 import { wpFetch } from "@/lib/wpFetch";
+import { WpBusyError } from "@/lib/keepLastGood";
 
 export type SitemapRow = { path: string; lastmod?: string };
 
@@ -32,8 +33,8 @@ async function readXml(file: string): Promise<string | null> {
   return res.ok ? res.text() : null;
 }
 
-// null = WP did not answer (the sitemap is then empty for a minute only)
-export async function getSitemapRows(id: string): Promise<SitemapRow[] | null> {
+// WP did not answer = THROWS WpBusyError: nothing cached, the last good sitemap stays (an empty one told Google the URLs were gone)
+export async function getSitemapRows(id: string): Promise<SitemapRow[]> {
   "use cache: remote";
   const map = SITEMAPS[id];
   if (!map) return [];
@@ -53,8 +54,7 @@ export async function getSitemapRows(id: string): Promise<SitemapRow[] | null> {
     }
     cacheLife("days");
     return rows;
-  } catch {
-    cacheLife("failed");
-    return null;
+  } catch (err) {
+    throw new WpBusyError(`sitemap ${id} (${(err as Error)?.message ?? err})`);
   }
 }
