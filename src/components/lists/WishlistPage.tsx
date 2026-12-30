@@ -23,7 +23,7 @@ export default function WishlistPage({ account = false }: { account?: boolean })
     const on = isLoggedIn();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only value (no server / browser mismatch)
     setAuth(on);
-    if (on) void refreshWishlist(true).finally(() => setFresh(true));
+    if (on) void refreshWishlist(false).finally(() => setFresh(true));
   }, []);
 
   if (auth === null || (auth && !fresh && ids.length === 0)) return <div className="woosw-list" role="status" aria-label="Loading wishlist" style={{ minHeight: 200 }} />;

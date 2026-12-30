@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { addItems, clearCartToken } from "@/lib/cartApi";
 import { clearSavedCart } from "@/lib/cartSnapshot";
 import { readSavedCart } from "@/lib/cartSnapshot";
-import { cartChannel, forgetCart, getState, loadCart, needsLiveCart, receiveCart } from "@/store/cartStore";
+import { SNAPSHOT_FRESH_MS, cartChannel, forgetCart, getState, loadCart, needsLiveCart, receiveCart } from "@/store/cartStore";
 import type { Cart } from "@/types/cart";
 
 type Line = { id: number; qty: number; variation: { attribute: string; value: string }[] };
@@ -79,14 +79,14 @@ export default function CartSync() {
       timer = setTimeout(() => loadCart(true), 1500);
     };
     // Changes made in this browser arrive above. A change made somewhere else (WP admin, the WP shop, another device) is read when the
-    // tab is shown / focused again: on the cart + checkout page when the cart is 10 s old, elsewhere when it is 60 s old (host 429s),
+    // tab is shown / focused again: on the cart + checkout page when the cart is 10 s old, elsewhere when it is 5 minutes old (host 429s),
     // and while the cart / checkout page stays open and visible every 30 s. Never while the customer is changing the cart right now.
     const age = () => Date.now() - (readSavedCart()?.at ?? 0);
     const reread = (maxAge: number) => {
       if (document.visibilityState !== "visible" || getState().busy || !getState().ready) return;
       if (age() > maxAge) void loadCart(true);
     };
-    const onShow = () => reread(needsLiveCart() ? 10_000 : 60_000);
+    const onShow = () => reread(needsLiveCart() ? 10_000 : SNAPSHOT_FRESH_MS);
     const poll = setInterval(() => needsLiveCart() && reread(25_000), 30_000);
     tabs?.addEventListener("message", onCart);
     document.addEventListener("visibilitychange", onShow);

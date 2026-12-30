@@ -76,7 +76,8 @@ async function call(path: string, method: "GET" | "POST" | "DELETE" = "GET", bod
   const token = localStorage.getItem(TOKEN_KEY);
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 30_000); // never wait for ever on a slow WordPress
-  const res = await fetch(`${API}${path}`, {
+  // trailing slash like the site (trailingSlash: true): without it every call was first answered 308 and then asked again
+  const res = await fetch(`${API}${path}/`, {
     signal: ctl.signal,
     method,
     headers: { "Content-Type": "application/json", ...(token ? { "Cart-Token": token } : {}) },

@@ -8,13 +8,13 @@ import { wishlistStore } from "@/store/listStore";
 // so the SAME customer sees the SAME list on every browser / device, and a change made in WP shows here (and the other way round).
 // - Hearts are sent to WP as small changes (add / remove), never as "this is the whole list": an old or empty browser copy can not wipe it.
 // - A change not saved yet is kept in `tls_wl_pending` (survives reload / logout) and is sent again until WP says OK.
-// - The list is read again on login, on page load (every 30 s at most), when the tab gets focus, and when the wishlist page opens.
+// - The list is read again on login, on page load (every 5 minutes at most), when the tab gets focus, and when the wishlist page opens.
 // Renders nothing.
 
 const OWNER_KEY = "tls_wl_owner"; // localStorage: whose list is in the browser right now
 const SYNCED_KEY = "tls_wl_synced"; // localStorage: when the browser list was last read from / saved to WP (ms)
 const PENDING_KEY = "tls_wl_pending"; // localStorage: {add:[ids], remove:[ids]} not saved in WP yet
-const FRESH_MS = 30 * 1000;
+const FRESH_MS = 5 * 60 * 1000;
 const URL = "/api/account/wishlist/";
 
 type Pending = { add: number[]; remove: number[] };
@@ -65,7 +65,17 @@ export async function flushWishlist(keepalive = false): Promise<void> {
 }
 
 // Read the list from WP. force = even when it was read a moment ago. Resolves true when the browser list is now WP's list.
-export async function refreshWishlist(force = true): Promise<boolean> {
+let reading: Promise<boolean> | null = null; // one read at a time: the layout and the wishlist page ask in the same moment
+export function refreshWishlist(force = true): Promise<boolean> {
+  if (reading) return reading;
+  const p = readWishlist(force);
+  reading = p;
+  const done = () => { if (reading === p) reading = null; };
+  p.then(done, done);
+  return p;
+}
+
+async function readWishlist(force: boolean): Promise<boolean> {
   const cur = owner();
   if (!cur) return false;
   const same = localStorage.getItem(OWNER_KEY) === cur;
@@ -127,12 +137,15 @@ export default function WishlistSync() {
     });
     const wake = () => document.visibilityState === "visible" && loggedIn() && void refreshWishlist(false); // changes made in WP meanwhile
     const leave = () => void flushWishlist(true);
+    // the wishlist page stays open and visible: look again every 5 minutes (a change made in another browser / in WP shows without a reload)
+    const poll = setInterval(() => location.pathname.includes("wishlist") && wake(), 30_000);
     window.addEventListener("focus", wake);
     document.addEventListener("visibilitychange", wake);
     window.addEventListener("pagehide", leave);
     return () => {
       unsub();
       clearTimeout(timer);
+      clearInterval(poll);
       window.removeEventListener("focus", wake);
       document.removeEventListener("visibilitychange", wake);
       window.removeEventListener("pagehide", leave);
