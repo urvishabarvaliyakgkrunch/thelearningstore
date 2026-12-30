@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/wpPageTitle";
 import Link from "@/components/layout/SkelLink";
 import { logoutAction } from "@/app/actions/account";
 import AccountForms from "@/components/account/AccountForms";
+import { LINK } from "@/components/account/accountStyles";
 import AccountFrame, { GuestFrame } from "@/components/account/AccountFrame";
 import { endSession, getSession } from "@/lib/account/currentUser";
 import { getPageTitle } from "@/lib/wpPageTitle";
@@ -29,9 +30,9 @@ export default async function Page({ searchParams }: PageProps<"/my-account">) {
   return (
     <AccountFrame active="dashboard" title={title}>
       <form id="kg-logout-form" action={logoutAction} />
-      <p>Hello <strong>{user.display_name}</strong> (not <strong>{user.display_name}</strong>? <button type="submit" form="kg-logout-form" className="kg-logout-inline">Log out</button>)</p>
+      <p>Hello <strong>{user.display_name}</strong> (not <strong>{user.display_name}</strong>? <button type="submit" form="kg-logout-form" className="kg-logout-inline items-center justify-center [transition:background-color_0.15s_ease,border-color_0.15s_ease,box-shadow_0.15s_ease]">Log out</button>)</p>
       <p>
-        From your account dashboard you can view your <Link href="/my-account/orders/">recent orders</Link>, manage your <Link href="/my-account/edit-address/">shipping and billing addresses</Link>, and <Link href="/my-account/edit-account/">edit your password and account details</Link>.
+        From your account dashboard you can view your <Link className={LINK} href="/my-account/orders/">recent orders</Link>, manage your <Link className={LINK} href="/my-account/edit-address/">shipping and billing addresses</Link>, and <Link className={LINK} href="/my-account/edit-account/">edit your password and account details</Link>.
       </p>
     </AccountFrame>
   );

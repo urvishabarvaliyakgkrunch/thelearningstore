@@ -245,14 +245,8 @@
 
 /* List view — reference layout */
 
-.kg-shop-layout .kg-shop-layout__main input[type=number]::-webkit-inner-spin-button,
-.single-product .product .summary form.cart .quantity .qty::-webkit-inner-spin-button {
+.kg-shop-layout .kg-shop-layout__main input[type=number]::-webkit-inner-spin-button {
 	opacity: 1;
-}
-
-
-.single-product .product .summary .kg-sp-variable-form .kg-qv-var-table .kg-qv-var-qty::-webkit-inner-spin-button {
-	display: none;
 }
 
 .kg-shop-layout .kg-shop-layout__sidebar .woof .woof_container_product_cat .woof_container_inner_category .woof_block_html_items .woof_list>li {

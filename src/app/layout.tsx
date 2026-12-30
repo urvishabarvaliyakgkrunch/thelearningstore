@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL), // relative canonical / Open Graph links become full URLs
   title: { default: "The Learning Store", template: "%s | The Learning Store" },
   openGraph: { siteName: "The Learning Store", type: "website", locale: "en_IE" },
+  // site icon (the WP site icon, 200x200 PNG); /favicon.ico is rewritten to the same file in next.config.ts
+  icons: { icon: [{ url: "/images/favicon.png", type: "image/png", sizes: "200x200" }], apple: "/images/favicon.png" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

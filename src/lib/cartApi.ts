@@ -86,16 +86,36 @@ async function call(path: string, method: "GET" | "POST" | "DELETE" = "GET", bod
   const fresh = res.headers.get("Cart-Token");
   if (fresh) localStorage.setItem(TOKEN_KEY, fresh);
   const json: Raw = await res.json().catch(() => ({ message: "The shop did not answer correctly. Please try again." }));
-  if (!res.ok) throw new Error(decode(String(json.message ?? "Cart error")));
-  return mapCart(json);
+  if (!res.ok) throw new CartError(decode(String(json.message ?? "Cart error")), res.status);
+  const cart = mapCart(json);
+  // batch-add: some items went in, others were refused (stock, limits): the new cart AND the reason
+  const refused: unknown[] = Array.isArray(json.tls_errors) ? json.tls_errors : [];
+  if (refused.length) throw new CartError(decode(String(refused[0])), res.status, cart);
+  return cart;
+}
+
+// status = HTTP status of our cart route; cart = the cart after a batch where only some items went in
+export class CartError extends Error {
+  constructor(message: string, readonly status: number, readonly cart?: Cart) {
+    super(message);
+    this.name = "CartError";
+  }
 }
 
 // A visitor with no cart token and no login has an empty cart: no call (no server run) on every page view
 export const fetchCart = () => (!localStorage.getItem(TOKEN_KEY) && !document.cookie.split("; ").includes("tls_logged_in=1") ? Promise.resolve(emptyCart) : call(""));
 export const addItem = (id: number, quantity = 1, variation?: { attribute: string; value: string }[]) =>
   call("/add-item", "POST", { id, quantity, ...(variation?.length ? { variation } : {}) });
-// Several variations one after the other (Store API adds one item per call); the last answer is the full cart
-export const addItems = async (picks: { id: number; quantity: number; variation: { attribute: string; value: string }[] }[]) => {
+// Several items (variation table, guest items at login) in ONE call: Store API batch (lib/cartBatch.ts). Only some went in =
+// CartError with the new cart. A cart route without batch-add (404, old deploy cache): one call per item as before.
+type Pick = { id: number; quantity: number; variation: { attribute: string; value: string }[] };
+export const addItems = async (picks: Pick[]): Promise<Cart> => {
+  if (picks.length === 1) return addItem(picks[0].id, picks[0].quantity, picks[0].variation);
+  try {
+    return await call("/batch-add", "POST", { items: picks });
+  } catch (e) {
+    if (!(e instanceof CartError) || e.status !== 404) throw e;
+  }
   let cart = emptyCart;
   for (const p of picks) cart = await addItem(p.id, p.quantity, p.variation);
   return cart;

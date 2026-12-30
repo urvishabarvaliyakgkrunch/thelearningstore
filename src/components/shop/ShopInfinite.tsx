@@ -11,7 +11,7 @@ import ShopPagination from "./ShopPagination";
 // Pages already loaded (or loading) in this visit: coming back to a category (or scrolling again) shows them without a server call
 const pageCache = new Map<string, Promise<ReactNode | null>>();
 
-// One shared promise per page: the scroll and the "one page ahead" prefetch never ask the server twice
+// One shared promise per page: a page is never asked from the server twice in one visit
 function fetchPage(input: ShopInput, page: number) {
   const key = JSON.stringify({ ...input, page });
   let p = pageCache.get(key);
@@ -49,8 +49,7 @@ export default function ShopInfinite({ input, base, query, totalPages, children 
           .then((node) => {
             if (stop) return;
             if (node) {
-              // start the page after this one now, so the next scroll finds it ready
-              if (next < totalPages) fetchPage(input, next + 1).catch(() => {});
+              // no page ahead: a page the visitor never scrolls to must not cost a WP call (host 429s); the 1200px margin starts it early enough
               setMore((m) => [...m, <ShopPageChunk key={next}>{node}</ShopPageChunk>]);
               setPage(next);
             } else setFailed(true);

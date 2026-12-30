@@ -9,6 +9,7 @@ import SearchSelect from "@/components/cart/SearchSelect";
 import SubmitButton from "@/components/account/SubmitButton";
 import type { Address, AddressType } from "@/types/account";
 import type { CheckoutCountry } from "@/types/checkout";
+import { inputClass, label as labelClass, REQUIRED, row } from "./guestStyles";
 
 const labels = (country: string) => ({
   state: country === "IE" || country === "GB" ? "County" : "State",
@@ -34,41 +35,41 @@ export default function AddressForm({ type, address, countries, defaultCountry =
   const states = countries.find((c) => c.code === country)?.states ?? null;
   const [missing, setMissing] = useState(false);
   const lab = labels(country);
-  const req = <span className="required" aria-hidden="true">*</span>;
+  const req = <span className={`required ${REQUIRED}`} aria-hidden="true">*</span>;
   return (
     <form action={action} onSubmit={(e) => { if (!country || (states && !state)) { e.preventDefault(); setMissing(true); } }}>
       <input type="hidden" name="type" value={type} />
       <Notice state={formState} />
       <div className="woocommerce-address-fields__field-wrapper">
-        <Field id={`${type}_first_name`} name="first_name" label="First name" half="first" defaultValue={v("first_name")} autoComplete="given-name" />
-        <Field id={`${type}_last_name`} name="last_name" label="Last name" half="last" defaultValue={v("last_name")} autoComplete="family-name" />
-        <div className="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide">
-          <label htmlFor={`${type}_country`}>Country / Region&nbsp;{req}</label>
-          <span className="kg-ss-wrap">
+        <Field look="account" id={`${type}_first_name`} name="first_name" label="First name" half="first" defaultValue={v("first_name")} autoComplete="given-name" />
+        <Field look="account" id={`${type}_last_name`} name="last_name" label="Last name" half="last" defaultValue={v("last_name")} autoComplete="family-name" />
+        <div className={`woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide ${row("account")}`}>
+          <label className={labelClass("account")} htmlFor={`${type}_country`}>Country / Region&nbsp;{req}</label>
+          <span className="kg-ss-wrap box-border block w-[83.3333%] max-w-[83.3333%] max-760:w-full max-760:max-w-full">
             <input type="hidden" name="country" value={country} />
-            <SearchSelect label="Country / Region" value={country} placeholder="Select a country / region…" options={countries.map((c) => ({ value: c.code, label: c.name }))} onChange={(v) => { setCountry(v); setState(""); setMissing(false); }} />
+            <SearchSelect account label="Country / Region" value={country} placeholder="Select a country / region…" options={countries.map((c) => ({ value: c.code, label: c.name }))} onChange={(v) => { setCountry(v); setState(""); setMissing(false); }} />
           </span>
         </div>
-        <Field id={`${type}_address_1`} name="address_1" label="Street address" placeholder="House number and street name" defaultValue={v("address_1")} autoComplete="address-line1" />
-        <Field id={`${type}_address_2`} name="address_2" label="Apartment, suite, unit, etc." hideLabel placeholder="Apartment, suite, unit, etc. (optional)" required={false} defaultValue={v("address_2")} autoComplete="address-line2" />
-        <Field id={`${type}_city`} name="city" label="Town / City" defaultValue={v("city")} autoComplete="address-level2" />
-        <div className="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide">
-          <label htmlFor={`${type}_state`}>{lab.state}&nbsp;{req}</label>
+        <Field look="account" id={`${type}_address_1`} name="address_1" label="Street address" placeholder="House number and street name" defaultValue={v("address_1")} autoComplete="address-line1" />
+        <Field look="account" id={`${type}_address_2`} name="address_2" label="Apartment, suite, unit, etc." hideLabel placeholder="Apartment, suite, unit, etc. (optional)" required={false} defaultValue={v("address_2")} autoComplete="address-line2" />
+        <Field look="account" id={`${type}_city`} name="city" label="Town / City" defaultValue={v("city")} autoComplete="address-level2" />
+        <div className={`woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide ${row("account")}`}>
+          <label className={labelClass("account")} htmlFor={`${type}_state`}>{lab.state}&nbsp;{req}</label>
           {states || !country ? (
-            <span className="kg-ss-wrap">
+            <span className="kg-ss-wrap box-border block w-[83.3333%] max-w-[83.3333%] max-760:w-full max-760:max-w-full">
               <input type="hidden" name="state" value={state} />
-              <SearchSelect label={lab.state} value={states?.[state] ? state : ""} placeholder="Select an option…" options={Object.entries(states ?? {}).map(([code, name]) => ({ value: code, label: name }))} onChange={(v) => { setState(v); setMissing(false); }} />
+              <SearchSelect account label={lab.state} value={states?.[state] ? state : ""} placeholder="Select an option…" options={Object.entries(states ?? {}).map(([code, name]) => ({ value: code, label: name }))} onChange={(v) => { setState(v); setMissing(false); }} />
             </span>
           ) : (
-            <input type="text" className="woocommerce-Input woocommerce-Input--text input-text" id={`${type}_state`} name="state" required value={state} onChange={(e) => setState(e.target.value)} autoComplete="address-level1" />
+            <input type="text" className={`woocommerce-Input woocommerce-Input--text input-text ${inputClass("account", false)}`} id={`${type}_state`} name="state" required value={state} onChange={(e) => setState(e.target.value)} autoComplete="address-level1" />
           )}
         </div>
-        <Field id={`${type}_postcode`} name="postcode" label={lab.postcode} defaultValue={v("postcode")} autoComplete="postal-code" />
-        {billing ? <Field id="billing_phone" name="phone" label="Phone" type="tel" required={false} optionalText defaultValue={v("phone")} autoComplete="tel" /> : null}
-        {billing ? <Field id="billing_email" name="email" label="Email address" type="email" defaultValue={v("email")} autoComplete="email" /> : null}
+        <Field look="account" id={`${type}_postcode`} name="postcode" label={lab.postcode} defaultValue={v("postcode")} autoComplete="postal-code" />
+        {billing ? <Field look="account" id="billing_phone" name="phone" label="Phone" type="tel" required={false} optionalText defaultValue={v("phone")} autoComplete="tel" /> : null}
+        {billing ? <Field look="account" id="billing_email" name="email" label="Email address" type="email" defaultValue={v("email")} autoComplete="email" /> : null}
       </div>
       {missing ? <ul className="woocommerce-error" role="alert"><li>{!country ? "Country / Region is a required field." : `${lab.state} is a required field.`}</li></ul> : null}
-      <p><SubmitButton pending={pending} name="save_address">Save address</SubmitButton></p>
+      <p><SubmitButton mt="mt-[20px]" account pending={pending} name="save_address">Save address</SubmitButton></p>
     </form>
   );
 }

@@ -8,6 +8,7 @@ import type { CheckoutCountry } from "@/types/checkout";
 import CartTable, { type QtyEdits } from "./CartTable";
 import CartTotals from "./CartTotals";
 import EmptyCart from "./EmptyCart";
+import { CART_FORM, COLLATERALS, COUPON, COUPON_BTN, COUPON_INPUT, NEXT_TEXT, NEXT_TITLE, UPDATE } from "./cartStyles";
 import GiftVoucher from "./GiftVoucher";
 
 export default function CartPageClient({ countries = [] }: { countries?: CheckoutCountry[] }) {
@@ -40,17 +41,17 @@ export default function CartPageClient({ countries = [] }: { countries?: Checkou
   return (
     <>
       {error && !fromCoupon && <div className="woocommerce-error" role="alert">{error}</div>}
-      <form className="woocommerce-cart-form" onSubmit={(e) => e.preventDefault()}>
+      <form className={`woocommerce-cart-form ${CART_FORM}`} onSubmit={(e) => e.preventDefault()}>
         <CartTable items={cart.items} edits={edits} onEdit={(key, value) => setEdits((e) => ({ ...e, [key]: value }))} onUpdate={update} />
-        <button type="button" name="update_cart" className="button" aria-label="Update cart" disabled={busy || changed.length === 0} aria-disabled={busy || changed.length === 0} onClick={update}>Update cart</button>
-        <h2>Would You Like Next</h2>
-        <p>Choose if you have discount total</p>
+        <button type="button" name="update_cart" className={`button ${UPDATE}`} aria-label="Update cart" disabled={busy || changed.length === 0} aria-disabled={busy || changed.length === 0} onClick={update}>Update cart</button>
+        <h2 className={NEXT_TITLE}>Would You Like Next</h2>
+        <p className={NEXT_TEXT}>Choose if you have discount total</p>
         <div>
           <div className="actions">
-            <div className="coupon">
+            <div className={`coupon ${COUPON}`}>
               <label htmlFor="coupon_code" className="screen-reader-text">Coupon:</label>
-              <input type="text" className="input-text" id="coupon_code" value={code} placeholder="DISCOUNTCODE" onChange={(e) => { setCode(e.target.value); setFromCoupon(false); setCouponOk(false); }} />
-              <button type="button" className="button" disabled={busy} onClick={() => { if (!code.trim()) return; setCouponOk(false); setHadVoucher(!!cart.voucher); setFromCoupon(true); addCoupon(code.trim()); }}>Apply coupon</button>
+              <input type="text" className={`input-text ${COUPON_INPUT}`} id="coupon_code" value={code} placeholder="DISCOUNTCODE" onChange={(e) => { setCode(e.target.value); setFromCoupon(false); setCouponOk(false); }} />
+              <button type="button" className={`button ${COUPON_BTN}`} disabled={busy} onClick={() => { if (!code.trim()) return; setCouponOk(false); setHadVoucher(!!cart.voucher); setFromCoupon(true); addCoupon(code.trim()); }}>Apply coupon</button>
               {fromCoupon && error && <span className="kg-coupon-error" role="alert">{error}</span>}
               {couponOk && cart.coupons.length > 0 && <span className="kg-coupon-error" role="status">{hadVoucher ? "This gift voucher cannot be used together with other coupons. " : ""}Coupon code applied successfully.</span>}
             </div>
@@ -58,7 +59,7 @@ export default function CartPageClient({ countries = [] }: { countries?: Checkou
         </div>
       </form>
       <GiftVoucher />
-      <div className="cart-collaterals"><CartTotals cart={cart} busy={busy} countries={countries} /></div>
+      <div className={`cart-collaterals ${COLLATERALS}`}><CartTotals cart={cart} busy={busy} countries={countries} /></div>
     </>
   );
 }

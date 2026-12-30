@@ -2,6 +2,7 @@
 // Top of the search results page (same as the WP theme template kg-search-product.php): search field + category + SEARCH button,
 // "Products meeting the search criteria" heading and the "Clear All / By text" chips.
 import Link from "@/components/layout/SkelLink";
+import SearchBoxForm from "./SearchBoxForm";
 import type { Category } from "@/types/shop";
 
 type Props = { sortLabel?: string; term: string; cats: Category[]; roots: string[]; excluded: string[]; selected: string; clearHref: string };
@@ -20,9 +21,9 @@ export default function SearchBox({ sortLabel, term, cats, roots, excluded, sele
   });
   return (
     <div className="kg-search-product-wrap">
-      <form className="kg-search-product-form" method="get" action="/search/">
+      <SearchBoxForm term={term}>
         <div className="kg-search-product-row">
-          <input type="search" name="s" className="kg-search-product-input" defaultValue={term} placeholder="Search products…" autoComplete="off" />
+          <input key={term} type="search" name="s" className="kg-search-product-input" defaultValue={term} placeholder="Search products…" autoComplete="off" />
           <div className="kg-search-product-select-wrap">
             <select name="product_cat" className="kg-search-product-select" aria-label="Shop by category" defaultValue={selected}>
               <option value="">All Categories</option>
@@ -31,7 +32,7 @@ export default function SearchBox({ sortLabel, term, cats, roots, excluded, sele
           </div>
         </div>
         <button type="submit" className="kg-search-product-submit">SEARCH</button>
-      </form>
+      </SearchBoxForm>
       <h2 className="kg-search-product-results-title"><span className="kg-search-product-results-title-text">Products meeting the search criteria</span></h2>
       <div className="kg-search-chips">
         <Link href={clearHref} className="kg-search-chips__clear">Clear All</Link>

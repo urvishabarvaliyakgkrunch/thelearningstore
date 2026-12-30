@@ -6,6 +6,7 @@ import { optimizeHtmlImages } from "@/lib/htmlImages";
 import { useEffect, useState } from "react";
 import type { Reviews } from "@/lib/wpReviews";
 import type { ProductAttribute } from "@/types/shop";
+import { ATTR_LINK, ATTR_P, ATTR_TABLE, ATTR_TD, ATTR_TH, REVIEWS_BOX, TAB_TITLE, TABS, TABS_NAV, TABS_PANELS, tabBtn, tabPanel } from "./productTabsStyles";
 import ReviewForm from "./ReviewForm";
 
 type Props = { description: string; attributes: ProductAttribute[]; reviews: Reviews; productId: number; productName: string };
@@ -26,37 +27,37 @@ export default function SummaryTabs({ description, attributes, reviews, productI
   const tabs: Tab[] = attributes.length ? ["description", "additional", "reviews"] : ["description", "reviews"];
   const label = (t: Tab) => (t === "description" ? "Description" : t === "additional" ? "Additional information" : `Reviews (${reviews.count})`);
   return (
-    <div className="kg-sp-summary-tabs">
-      <div className="kg-sp-summary-tabs__nav" role="tablist" aria-label="Product summary tabs">
+    <div className={`kg-sp-summary-tabs ${TABS}`}>
+      <div className={`kg-sp-summary-tabs__nav ${TABS_NAV}`} role="tablist" aria-label="Product summary tabs">
         {tabs.map((t) => (
-          <button key={t} type="button" className={`kg-sp-summary-tabs__btn${tab === t ? " is-active" : ""}`} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
+          <button key={t} type="button" className={`kg-sp-summary-tabs__btn${tab === t ? " is-active" : ""} ${tabBtn(tab === t)}`} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
             {label(t)}
           </button>
         ))}
       </div>
-      <div className="kg-sp-summary-tabs__panels">
-        <div className={`kg-sp-summary-tabs__panel${tab === "description" ? " is-active" : ""}`} role="tabpanel" hidden={tab !== "description"}>
+      <div className={`kg-sp-summary-tabs__panels ${TABS_PANELS}`}>
+        <div className={`kg-sp-summary-tabs__panel${tab === "description" ? " is-active" : ""} ${tabPanel(tab === "description")}`} role="tabpanel" hidden={tab !== "description"}>
           <div className="woocommerce-Tabs-panel woocommerce-Tabs-panel--description">
-            <h2>Description</h2>
+            <h2 className={TAB_TITLE}>Description</h2>
             {/* Trusted HTML from our own WordPress editor */}
             <div dangerouslySetInnerHTML={{ __html: optimizeHtmlImages(description) }} />
           </div>
         </div>
         {attributes.length > 0 && (
-          <div className={`kg-sp-summary-tabs__panel${tab === "additional" ? " is-active" : ""}`} role="tabpanel" hidden={tab !== "additional"}>
-            <h2>Additional information</h2>
-            <table className="woocommerce-product-attributes shop_attributes" aria-label="Product Details">
+          <div className={`kg-sp-summary-tabs__panel${tab === "additional" ? " is-active" : ""} ${tabPanel(tab === "additional")}`} role="tabpanel" hidden={tab !== "additional"}>
+            <h2 className={TAB_TITLE}>Additional information</h2>
+            <table className={`woocommerce-product-attributes shop_attributes ${ATTR_TABLE}`} aria-label="Product Details">
               <tbody>
                 {attributes.map((a) => (
                   <tr key={a.taxonomy || a.name} className={`woocommerce-product-attributes-item woocommerce-product-attributes-item--attribute_${a.taxonomy}`}>
-                    <th className="woocommerce-product-attributes-item__label" scope="row">{a.name}</th>
-                    <td className="woocommerce-product-attributes-item__value">
-                      <p>
+                    <th className={`woocommerce-product-attributes-item__label ${ATTR_TH}`} scope="row">{a.name}</th>
+                    <td className={`woocommerce-product-attributes-item__value ${ATTR_TD}`}>
+                      <p className={ATTR_P}>
                         {a.terms.map((t, i) => (
                           <span key={t.slug || t.name}>
                             {i > 0 && ", "}
                             {/* same links as WP: brand -> /brand/<slug>/, colour -> /color/<slug>/; an attribute without a page is plain text */}
-                            {termHref(a.taxonomy, t.slug) ? <NavLink href={termHref(a.taxonomy, t.slug)!}>{t.name}</NavLink> : t.name}
+                            {termHref(a.taxonomy, t.slug) ? <NavLink className={ATTR_LINK} href={termHref(a.taxonomy, t.slug)!}>{t.name}</NavLink> : t.name}
                           </span>
                         ))}
                       </p>
@@ -67,10 +68,10 @@ export default function SummaryTabs({ description, attributes, reviews, productI
             </table>
           </div>
         )}
-        <div className={`kg-sp-summary-tabs__panel${tab === "reviews" ? " is-active" : ""}`} role="tabpanel" hidden={tab !== "reviews"}>
-          <div id="reviews" className="woocommerce-Reviews">
+        <div className={`kg-sp-summary-tabs__panel${tab === "reviews" ? " is-active" : ""} ${tabPanel(tab === "reviews")}`} role="tabpanel" hidden={tab !== "reviews"}>
+          <div id="reviews" className={`woocommerce-Reviews ${REVIEWS_BOX}`}>
             <div id="comments">
-              <h2 className="woocommerce-Reviews-title">{reviews.count ? `${reviews.count} review${reviews.count > 1 ? "s" : ""} for ${productName}` : "Reviews"}</h2>
+              <h2 className={`woocommerce-Reviews-title ${TAB_TITLE}`}>{reviews.count ? `${reviews.count} review${reviews.count > 1 ? "s" : ""} for ${productName}` : "Reviews"}</h2>
               {reviews.count === 0 ? (
                 <p className="woocommerce-noreviews">There are no reviews yet.</p>
               ) : (

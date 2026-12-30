@@ -47,6 +47,7 @@
      (.02 so "width < x" matches max-width: x exactly.) Min-width queries use min-[768px]: etc. */
   --breakpoint-*: initial;
   --breakpoint-359: 359.02px;
+  --breakpoint-375: 375.02px;
   --breakpoint-460: 460.02px;
   --breakpoint-480: 480.02px;
   --breakpoint-575: 575.02px;
@@ -60,6 +61,7 @@
   --breakpoint-900: 900.02px;
   --breakpoint-980: 980.02px;
   --breakpoint-991: 991.02px;
+  --breakpoint-992: 992.02px;
   --breakpoint-1024: 1024.02px;
   --breakpoint-1100: 1100.02px;
   --breakpoint-1199: 1199.02px;
@@ -98,6 +100,39 @@
   --color-tls-empty: #666666;
   --color-tls-green: #2e9e3f;
   --color-tls-green-dark: #237d31;
+  /* product page */
+  --color-tls-buy: #1f73b7;
+  --color-tls-buy-dark: #155d98;
+  --color-tls-buy-off: #7eb8dc; /* "Out of stock" button (disabled Add to cart), same as WP */
+  --color-tls-amber: #f39c12;
+  --color-tls-gold: #f5a623;
+  --color-tls-star: #c9c9c9;
+  --color-tls-stock: #4caf50;
+  --color-tls-rule: #e5e5e5;
+  --color-tls-hair: #e8e8e8;
+  --color-tls-box: #e0e0e0;
+  --color-tls-sky: #5ba3d9;
+  --color-tls-mist: #e6e6e6;
+  --color-tls-ribbon: #2c7bbd;
+  --color-tls-faint: #efefef;
+  --color-tls-edge: #d8d8d8;
+  --color-tls-navy: #3d5f8a;
+  /* cart + checkout */
+  --color-tls-hr: #dddddd;
+  --color-tls-zebra: #f9f9f9;
+  --color-tls-deep: #0074c8;
+  --color-tls-deep-dark: #005fa3;
+  --color-tls-gold-dark: #e09000;
+  --color-tls-amber-dark: #e07f0a;
+  --color-tls-error: #b81c23;
+  --color-tls-danger: #e02b20;
+  --color-tls-silver: #cccccc;
+  --color-tls-hint: #888888;
+  --color-tls-honey: #e89400;
+  --color-tls-edge2: #d0d0d0;
+  --color-tls-body: #444444;
+  --color-tls-aaa: #aaaaaa;
+  --color-tls-ink0: #111111;
   --font-site: var(--font-ubuntu), "Ubuntu", system-ui, sans-serif;
   --animate-tls-pulse: tls-pulse 1.4s ease-in-out infinite;
   --animate-mm-slide: mm-slide-in 0.22s cubic-bezier(0.2, 0.7, 0.3, 1);
@@ -115,3 +150,29 @@
     50% { opacity: 0.5; }
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

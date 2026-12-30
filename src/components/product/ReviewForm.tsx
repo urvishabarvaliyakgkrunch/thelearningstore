@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from
 import { useHydrated } from "@/hooks/useHydrated";
 import { reviewAction } from "@/app/actions/forms";
 import { checkEmail } from "@/lib/formValidation";
+import { CHECK, FIELD, LABEL, STAR_BTN, STARS, starSvg, SUBMIT } from "./productTabsStyles";
 
 const SAVED = "tls_review_author"; // "Save my name, email ..." (WP keeps these in a cookie; here the browser's storage)
 const subscribe = () => () => {};
@@ -72,28 +73,28 @@ export default function ReviewForm({ productId, productName, hasReviews }: { pro
           >
             {!loggedIn && <p className="comment-notes"><span id="email-notes">Your email address will not be published.</span> <span className="required-field-message">Required fields are marked <span className="required">*</span></span></p>}
             <input type="hidden" name="product" value={productId} />
-            <input type="text" name="tls_hp" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+            <input className="rounded-[12px]" type="text" name="tls_hp" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
             <div className="comment-form-rating">
-              <label htmlFor="rating">Your rating&nbsp;<span className="required">*</span></label>
+              <label className={LABEL} htmlFor="rating">Your rating&nbsp;<span className="required">*</span></label>
               {/* WooCommerce hides its select and draws 5 clickable stars in its place; same here, with real buttons */}
-              <div className="kg-review-stars" role="radiogroup" aria-label="Your rating" onMouseLeave={() => setHover(0)}>
+              <div className={`kg-review-stars ${STARS}`} role="radiogroup" aria-label="Your rating" onMouseLeave={() => setHover(0)}>
                 {RATING_LABELS.map((label, i) => (
-                  <button key={label} type="button" role="radio" aria-checked={rating === i + 1} aria-label={label} className={`kg-review-star${(hover || rating) > i ? " is-on" : ""}`} onMouseEnter={() => setHover(i + 1)} onFocus={() => setHover(i + 1)} onBlur={() => setHover(0)} onClick={() => { setRating(i + 1); setMsg(null); }}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.6 15.1,8.6 21.8,9.6 16.9,14.3 18.1,21 12,17.8 5.9,21 7.1,14.3 2.2,9.6 8.9,8.6" /></svg>
+                  <button key={label} type="button" role="radio" aria-checked={rating === i + 1} aria-label={label} className={`kg-review-star${(hover || rating) > i ? " is-on" : ""} ${STAR_BTN}`} onMouseEnter={() => setHover(i + 1)} onFocus={() => setHover(i + 1)} onBlur={() => setHover(0)} onClick={() => { setRating(i + 1); setMsg(null); }}>
+                    <svg className={starSvg((hover || rating) > i)} viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.6 15.1,8.6 21.8,9.6 16.9,14.3 18.1,21 12,17.8 5.9,21 7.1,14.3 2.2,9.6 8.9,8.6" /></svg>
                   </button>
                 ))}
               </div>
             </div>
-            <p className="comment-form-comment"><label htmlFor="comment">Your review&nbsp;<span className="required">*</span></label><textarea id="comment" name="comment" cols={45} rows={8} required /></p>
+            <p className="comment-form-comment"><label className={LABEL} htmlFor="comment">Your review&nbsp;<span className="required">*</span></label><textarea className={FIELD} id="comment" name="comment" cols={45} rows={8} required /></p>
             {!loggedIn && (
               <>
-                <p className="comment-form-author"><label htmlFor="author">Name&nbsp;<span className="required">*</span></label><input id="author" name="author" type="text" autoComplete="name" size={30} required ref={author} /></p>
-                <p className="comment-form-email"><label htmlFor="email">Email&nbsp;<span className="required">*</span></label><input id="email" name="email" type="email" autoComplete="email" size={30} required ref={email} /></p>
-                <p className="comment-form-cookies-consent"><input id="wp-comment-cookies-consent" name="wp-comment-cookies-consent" type="checkbox" value="yes" ref={consent} /> <label htmlFor="wp-comment-cookies-consent">Save my name, email, and website in this browser for the next time I comment.</label></p>
+                <p className="comment-form-author"><label className={LABEL} htmlFor="author">Name&nbsp;<span className="required">*</span></label><input className={FIELD} id="author" name="author" type="text" autoComplete="name" size={30} required ref={author} /></p>
+                <p className="comment-form-email"><label className={LABEL} htmlFor="email">Email&nbsp;<span className="required">*</span></label><input className={FIELD} id="email" name="email" type="email" autoComplete="email" size={30} required ref={email} /></p>
+                <p className="comment-form-cookies-consent"><input className={CHECK} id="wp-comment-cookies-consent" name="wp-comment-cookies-consent" type="checkbox" value="yes" ref={consent} /> <label className={LABEL} htmlFor="wp-comment-cookies-consent">Save my name, email, and website in this browser for the next time I comment.</label></p>
               </>
             )}
             {msg && <p role="status" style={{ color: msg.ok ? "#2e7d32" : "#c62828", margin: "0 0 12px" }}>{msg.text}</p>}
-            <p className="form-submit"><input name="submit" type="submit" id="submit" className="submit" value="Submit" disabled={pending || !ready} /></p>
+            <p className="form-submit"><input name="submit" type="submit" id="submit" className={`submit ${SUBMIT}`} value="Submit" disabled={pending || !ready} /></p>
           </form>
         </div>
       </div>

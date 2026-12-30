@@ -6,5 +6,5 @@ import type { VariationRow } from "@/types/shop";
 // Variable product: table of choices (server reads them once, cached)
 export default async function ProductPurchase({ id, inStock, rows: given }: { id: number; inStock: boolean; rows: VariationRow[] | null }) {
   const rows = given ?? (await getVariations(id)) ?? []; // given = from the one-call bundle
-  return <VariationPicker rows={rows} inStock={inStock} />;
+  return <VariationPicker rows={rows} inStock={inStock} page />;
 }

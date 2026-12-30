@@ -19,7 +19,9 @@ async function call(method: "GET" | "POST", body?: object) {
 export const GET = () => call("GET");
 
 export async function POST(req: NextRequest) {
-  const body = (await req.json().catch(() => null)) as { ids?: unknown } | null;
-  const ids = Array.isArray(body?.ids) ? body.ids.filter((n): n is number => typeof n === "number").slice(-100) : [];
-  return call("POST", { ids });
+  const body = (await req.json().catch(() => null)) as { ids?: unknown; add?: unknown; remove?: unknown } | null;
+  const nums = (v: unknown) => (Array.isArray(v) ? v.filter((n): n is number => typeof n === "number").slice(-100) : []);
+  // small changes (add / remove) are safe; a whole list ("ids") is only for old browser code
+  if (Array.isArray(body?.add) || Array.isArray(body?.remove)) return call("POST", { add: nums(body?.add), remove: nums(body?.remove) });
+  return call("POST", { ids: nums(body?.ids) });
 }

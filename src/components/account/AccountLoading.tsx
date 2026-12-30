@@ -7,6 +7,7 @@ import { useSyncExternalStore } from "react";
 import AccountNav, { type AccountTab } from "@/components/account/AccountNav";
 import { AccountSkeleton } from "@/components/skeletons/CartSkeletons";
 import Skeleton from "@/components/ui/Skeleton";
+import { CONTENT, CONTENT_CARD, MAIN, TITLE, WRAP } from "./accountStyles";
 
 const subscribe = () => () => {};
 const loggedIn = () => document.cookie.split("; ").includes("tls_logged_in=1");
@@ -35,12 +36,12 @@ export default function AccountLoading() {
   const tab = tabOf(path);
   return (
     <div className="woocommerce woocommerce-page woocommerce-account logged-in">
-      <main id="content" className="site-main page type-page hentry">
-        <div className="page-header"><h1 className="entry-title">{TITLES[tab]}</h1></div>
-        <div className="page-content">
-          <div className="woocommerce">
+      <main id="content" className={`site-main page type-page hentry ${MAIN}`}>
+        <div className="page-header"><h1 className={`entry-title ${TITLE}`}>{TITLES[tab]}</h1></div>
+        <div className={`page-content ${MAIN}`}>
+          <div className={`woocommerce ${WRAP}`}>
             <AccountNav active={tab} />
-            <div className="woocommerce-MyAccount-content" role="status" aria-label="Loading your account">
+            <div className={`woocommerce-MyAccount-content ${CONTENT}${tab === "dashboard" ? "" : ` ${CONTENT_CARD}`}`} role="status" aria-label="Loading your account">
               <Skeleton style={{ height: 24, width: "45%", marginBottom: 14 }} />
               {[0, 1, 2].map((i) => <Skeleton key={i} style={{ height: 46, marginBottom: 10 }} />)}
               <Skeleton className={SK.btn} />

@@ -7,13 +7,14 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE } from "@/lib/account/session";
 import { EMPTY_STORE_CART } from "@/lib/emptyCart";
+import { BATCH_URL, batchBody, batchRefused, batchResult } from "@/lib/cartBatch";
 import { hideWpUrls } from "@/lib/hideWp";
 import { wpServerFetch } from "@/lib/wpClient";
 import { hostPaused, noteHostBlock } from "@/lib/wpFetch";
 
 const API = `${process.env.WP_URL ?? ""}/wp-json/wc/store/v1/cart`;
 const NONCE_COOKIE = "tls_cart_nonce";
-const ALLOWED = new Set(["", "add-item", "update-item", "remove-item", "apply-coupon", "remove-coupon", "update-customer", "select-shipping-rate", "extensions", "items"]);
+const ALLOWED = new Set(["", "add-item", "batch-add","update-item", "remove-item", "apply-coupon", "remove-coupon", "update-customer", "select-shipping-rate", "extensions", "items"]);
 const nonceOf = (res: Response) => res.headers.get("Nonce") ?? res.headers.get("X-WC-Store-API-Nonce");
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const BUSY = "The shop is busy right now. Please try again in a moment.";
@@ -76,16 +77,20 @@ async function relay(request: Request, sub: string, method: "GET" | "POST" | "DE
   let nonce = session && write ? jar.get(NONCE_COOKIE)?.value : undefined;
   if (session && write && !nonce) nonce = nonceOf(await call(API, { method: "GET" })) ?? undefined;
 
-  const body = method === "POST" ? await request.text() : undefined;
-  const url = `${API}${sub ? `/${sub}` : ""}`;
-  let res = await call(url, { method, body }, nonce);
-  if (session && write && (res.status === 401 || res.status === 403)) { // nonce of another login or expired: ask again once
+  const raw = method === "POST" ? await request.text() : undefined;
+  // batch-add: several items in ONE Store API call (lib/cartBatch.ts); every other path goes to WooCommerce as it is
+  const batch = sub === "batch-add";
+  const url = batch ? BATCH_URL : `${API}${sub ? `/${sub}` : ""}`;
+  const bodyFor = (n?: string) => (batch ? batchBody(raw, { ...identity, ...(n ? { Nonce: n } : {}) }) : raw);
+  let res = await call(url, { method, body: bodyFor(nonce) }, nonce);
+  if (session && write && (res.status === 401 || res.status === 403 || (batch && (await batchRefused(res))))) { // nonce of another login or expired: ask again once
     const fresh = nonceOf(await call(API, { method: "GET" }));
     if (fresh) {
       nonce = fresh;
-      res = await call(url, { method, body }, nonce);
+      res = await call(url, { method, body: bodyFor(nonce) }, nonce);
     }
   }
+  if (batch) res = await batchResult(res);
 
   // DELETE /cart/items answers the (empty) list of items; the page wants the whole cart
   // the WP address (images, links) never goes to the browser

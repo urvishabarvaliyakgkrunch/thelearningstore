@@ -1,7 +1,7 @@
 // src/store/cartStore.ts
 // Tiny external store (no library): one cart for the whole page, shared by header, cards and cart page.
 import * as api from "@/lib/cartApi";
-import { readSavedCart, saveCart } from "@/lib/cartSnapshot";
+import { clearSavedCart, readSavedCart, saveCart } from "@/lib/cartSnapshot";
 import type { Cart, StoreAddressInput } from "@/types/cart";
 import type { VariationPick } from "@/types/shop";
 
@@ -63,6 +63,15 @@ export function receiveCart(cart: Cart): boolean {
   return true;
 }
 
+// Logout: the customer's cart must leave THIS tab at once (the logout redirect stays on /my-account/, so nothing else notices it)
+// and the other open tabs too. No WP call: a logged-out visitor without a cart token has an empty cart.
+export function forgetCart() {
+  api.clearCartToken();
+  clearSavedCart();
+  set({ cart: api.emptyCart, ready: true, busy: false, addingKey: null, notice: null, addError: null, error: null });
+  cartChannel()?.postMessage(api.emptyCart);
+}
+
 // add = { key, id }: key marks the waiting button, id is the product to show in the popup once it is in the cart
 async function run(job: () => Promise<Cart>, add?: { key: string; id: number }) {
   set({ busy: true, addingKey: add?.key ?? null, error: null, ...(add ? { addError: null } : {}) });
@@ -75,7 +84,13 @@ async function run(job: () => Promise<Cart>, add?: { key: string; id: number }) 
     return true;
   } catch (e) {
     const message = e instanceof Error ? e.message : "Cart error";
-    set({ busy: false, addingKey: null, ready: true, error: message, ...(add ? { addError: { seq: ++noticeSeq, message } } : {}) });
+    // a batch where only some items went in: the cart DID change, keep it (and tell the other tabs), show why the rest was refused
+    const partial = e instanceof api.CartError ? e.cart : undefined;
+    if (partial) {
+      saveCart(partial);
+      cartChannel()?.postMessage(partial);
+    }
+    set({ busy: false, addingKey: null, ready: true, error: message, ...(partial ? { cart: partial } : {}), ...(add ? { addError: { seq: ++noticeSeq, message } } : {}) });
     return false;
   }
 }

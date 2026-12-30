@@ -5,7 +5,7 @@ import { listParam } from "@/lib/filterUrl";
 
 // Only these params change the view: anything else (utm_, fbclid ...) must not make a new cache entry.
 // MUST match SHOP_FILTER_KEYS in next.config.ts.
-export const SHOP_QUERY_KEYS = ["s", "orderby", "per_page", "min_price", "max_price", "stock", "brand", "subcat", "product_cat"];
+export const SHOP_QUERY_KEYS = ["s", "orderby", "per_page", "min_price", "max_price", "stock", "brand", "subcat", "product_cat", "type_aws"];
 
 const ORDERBY = ["menu_order", "popularity", "date", "title", "title-desc", "price", "price-desc", "rating", "rating-asc", "model", "model-desc"];
 const PER_PAGE = ["25", "75", "100"]; // 50 is the default: left out
@@ -39,5 +39,7 @@ export function normalizeShopQuery(q: Query, newest = false): Record<string, str
     if (list) sp[k] = list;
   }
   if (raw.product_cat && okSlug(raw.product_cat.toLowerCase())) sp.product_cat = raw.product_cat.toLowerCase();
+  // header (AWS) search, like WP ?type_aws=true: other products and order than the results-page box (WP title-only search)
+  if (raw.type_aws === "true" && sp.s !== undefined) sp.type_aws = "true";
   return sp;
 }

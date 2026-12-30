@@ -1,11 +1,13 @@
 // src/components/product/ReviewLink.tsx
 "use client";
 
+import { R_LINK } from "./productStyles";
+
 // "Write a review" / "N reviews" link: opens the Reviews tab (SummaryTabs listens) and scrolls to it
 export default function ReviewLink({ count }: { count: number }) {
   return (
     <a
-      className="woocommerce-review-link"
+      className={`woocommerce-review-link ${R_LINK}`}
       href="#reviews"
       onClick={(e) => {
         e.preventDefault();

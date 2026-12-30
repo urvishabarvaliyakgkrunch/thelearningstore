@@ -4,6 +4,7 @@ import Link from "@/components/layout/SkelLink";
 import AccountFrame from "@/components/account/AccountFrame";
 import VerifyEmailBox from "@/components/account/VerifyEmailBox";
 import Notice from "@/components/account/Notice";
+import { BTN } from "@/components/account/accountStyles";
 import OrdersTable from "@/components/account/OrdersTable";
 import { checkSession, requireUser } from "@/lib/account/currentUser";
 import { accountCall } from "@/lib/account/wpAccount";
@@ -34,13 +35,13 @@ export default async function Page({ searchParams }: PageProps<"/my-account/orde
       {!res.ok ? <ul className="woocommerce-error"><li>{res.error}</li></ul> : null}
       {res.ok && data.orders.length === 0 ? (
         <div className="woocommerce-Message woocommerce-Message--info woocommerce-info">
-          No order has been made yet. <Link className="woocommerce-Button button" href="/shop/">Browse products</Link>
+          No order has been made yet. <Link className={`woocommerce-Button button ${BTN}`} href="/shop/">Browse products</Link>
         </div>
       ) : <OrdersTable orders={data.orders} />}
       {data.pages > 1 ? (
         <div className="woocommerce-pagination woocommerce-pagination--without-numbers woocommerce-Pagination">
-          {page > 1 ? <Link className="woocommerce-button woocommerce-button--previous button" href={`/my-account/orders/?page=${page - 1}`}>Previous</Link> : null}
-          {page < data.pages ? <Link className="woocommerce-button woocommerce-button--next button" href={`/my-account/orders/?page=${page + 1}`}>Next</Link> : null}
+          {page > 1 ? <Link className={`woocommerce-button woocommerce-button--previous button ${BTN}`} href={`/my-account/orders/?page=${page - 1}`}>Previous</Link> : null}
+          {page < data.pages ? <Link className={`woocommerce-button woocommerce-button--next button ${BTN}`} href={`/my-account/orders/?page=${page + 1}`}>Next</Link> : null}
         </div>
       ) : null}
     </AccountFrame>

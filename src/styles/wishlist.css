@@ -1,5 +1,4 @@
-/* src/styles/wishlist.css - WPC Smart Wishlist plugin CSS (list page) */
-@charset "UTF-8";
+/* src/styles/wishlist.css - WPC Smart Wishlist plugin CSS (list page). No @charset: this file is imported inside @layer legacy, where it is invalid */
 @keyframes wpc-spinner {
   to {
     transform: rotate(360deg);

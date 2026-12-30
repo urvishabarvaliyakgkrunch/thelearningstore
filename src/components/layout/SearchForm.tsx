@@ -4,13 +4,16 @@
 import Image from "next/image";
 import Link from "@/components/layout/SkelLink";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import AddingLabel from "@/components/cart/AddingLabel";
 import { euro } from "@/lib/html";
+import { getPathname, subscribePathname } from "@/lib/pathnameStore";
+import { getSearchTerm, subscribeSearchTerm } from "@/lib/searchTermStore";
 import { suggestCache, type Answer } from "@/lib/suggestClient";
 import { wpImageOr } from "@/lib/wpUrl";
 import { addToCart } from "@/store/cartStore";
 import { AwsSearchIcon } from "./Icons";
+import PathnameSync from "./PathnameSync";
 import { skeletonFor, startNav } from "./navPending";
 
 // Answers kept for the whole visit (shared by the desktop + mobile search boxes and the compare popup), so a word is asked only once
@@ -23,43 +26,52 @@ function Highlight({ text, term }: { text: string; term: string }) {
   return <>{text.split(new RegExp(`(${words.join("|")})`, "i")).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}</>;
 }
 
+// The address as a store: pushState / back / forward (Next calls history itself, popstate covers back / forward)
+const onHistory = (cb: () => void) => {
+  window.addEventListener("popstate", cb);
+  return () => window.removeEventListener("popstate", cb);
+};
+const currentUrl = () => window.location.pathname + window.location.search;
+const urlTerm = (url: string) => (url.startsWith("/search/") ? new URLSearchParams(url.split("?")[1] ?? "").get("s") ?? "" : "");
+
 // Same markup as the AWS plugin search box (and its live result list), so the copied CSS applies
 export default function SearchForm({ id }: { id: string }) {
   const router = useRouter();
+  const pathname = useSyncExternalStore(subscribePathname, getPathname, () => ""); // set by <PathnameSync> below
   const box = useRef<HTMLDivElement>(null);
-  const [term, setTerm] = useState("");
-  const [answer, setAnswer] = useState<Answer | null>(null);
-  const [loading, setLoading] = useState(false);
+  // Like WP: on the search page the box shows the searched word: the one the results page reports (also after a search made
+  // there, which changes only ?s=), else the address (first paint). "" on the server and on other pages.
+  const url = useSyncExternalStore(onHistory, currentUrl, () => "");
+  const pageWord = useSyncExternalStore(subscribeSearchTerm, getSearchTerm, () => "");
+  const shown = pathname.startsWith("/search") ? pageWord || urlTerm(url) : "";
+  // What the visitor types wins, but only while the same search page (or other page) is on screen
+  const at = `${pathname}|${shown}`;
+  const [typed, setTyped] = useState<{ value: string; at: string } | null>(null);
+  const userTyped = !!typed && typed.at === at;
+  const term = userTyped ? typed.value : shown;
+  const setTerm = (value: string) => { setTyped({ value, at }); setActive(-1); };
+  const [got, setGot] = useState<{ key: string; answer: Answer } | null>(null); // last answer from the server (also a failed one)
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const clean = term.replace(/\s+/g, " ").trim();
+  // The word shown from the address is no reason to ask (no live-search call on every search page view), only typing is
+  const key = clean.toLowerCase();
+  const live = userTyped && clean.length >= 2;
+  // a word searched before in this visit shows at once from the browser cache (no API call)
+  const answer = live ? cache.get(key) ?? (got?.key === key ? got.answer : null) : null;
+  const loading = live && !answer;
 
-  // Ask the server 250ms after the last key; an older answer never replaces a newer one
+  // Ask the server 350ms after the last key; an older answer never replaces a newer one
   useEffect(() => {
-    if (clean.length < 2) {
-      setAnswer(null);
-      setLoading(false);
-      return;
-    }
-    const key = clean.toLowerCase();
-    const hit = cache.get(key);
-    if (hit) {
-      // already searched in this browser: show it at once, no API call
-      setAnswer(hit);
-      setActive(-1);
-      setLoading(false);
-      return;
-    }
+    if (!live || cache.has(key)) return;
     const ctl = new AbortController();
-    setLoading(true);
     const t = setTimeout(async () => {
       try {
         const res = await fetch(`/api/search-suggest/?s=${encodeURIComponent(clean)}`, { signal: ctl.signal });
         const data: Answer = res.ok ? ((await res.json()) as Answer) : { items: [], total: 0 };
         if (res.ok) cache.set(key, data); // failed answers are not cached
-        setAnswer(data);
+        setGot({ key, answer: data });
         setActive(-1);
-        setLoading(false);
       } catch {
         /* aborted by a newer key press */
       }
@@ -68,7 +80,7 @@ export default function SearchForm({ id }: { id: string }) {
       clearTimeout(t);
       ctl.abort();
     };
-  }, [clean]);
+  }, [live, key, clean]);
 
   // Click outside closes the list
   useEffect(() => {
@@ -78,7 +90,8 @@ export default function SearchForm({ id }: { id: string }) {
   }, []);
 
   const items = answer?.items ?? [];
-  const more = `/search/?s=${encodeURIComponent(clean)}`;
+  // the header box is the AWS search, like WP (?type_aws=true); the box on the results page is the title-only one
+  const more = `/search/?s=${encodeURIComponent(clean)}&type_aws=true`;
 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") return setOpen(false);
@@ -86,7 +99,7 @@ export default function SearchForm({ id }: { id: string }) {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => (e.key === "ArrowDown" ? (a + 1) % items.length : (a <= 0 ? items.length : a) - 1));
-    } else if (e.key === "Enter" && active >= 0) {
+    } else if (e.key === "Enter" && active >= 0 && active < items.length) {
       e.preventDefault();
       setOpen(false);
       const k = skeletonFor(items[active].path);
@@ -97,7 +110,16 @@ export default function SearchForm({ id }: { id: string }) {
 
   return (
     <div className="aws-container" data-buttons-order="3" ref={box}>
-      <form className={`aws-search-form${term ? " aws-show-clear aws-form-active" : ""}${loading ? " aws-processing" : ""}`} action="/search/" method="get" role="search" onSubmit={() => setOpen(false)}>
+      <Suspense fallback={null}><PathnameSync /></Suspense>
+      <form className={`aws-search-form${term ? " aws-show-clear aws-form-active" : ""}${loading ? " aws-processing" : ""}`} action="/search/" method="get" role="search" onSubmit={(e) => {
+        // like a link: no full page reload (the header, cart and caches stay); without JS the form still goes to /search/
+        e.preventDefault();
+        setOpen(false);
+        if (!clean) return;
+        startNav("shop");
+        window.scrollTo(0, 0);
+        router.push(more);
+      }}>
         <div className="aws-wrapper">
           <label className="aws-search-label" htmlFor={id}>Search here...</label>
           <input type="search" name="s" id={id} className="aws-search-field" placeholder="Search here..." autoComplete="off" value={term} onChange={(e) => { setTerm(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={onKey} />

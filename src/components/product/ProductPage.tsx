@@ -7,6 +7,7 @@ import { ProductCardsSkeleton } from "@/components/shop/ShopSkeleton";
 import ShopBreadcrumb from "@/components/shop/ShopBreadcrumb";
 import { decode, euro, exTax, salePercent } from "@/lib/html";
 import { getProductBundle, getRelatedPool } from "@/lib/wpProductView";
+import { BUY_BOX, EX_TAX, P_SUMMARY, P_TITLE, P_TOP, PRICE, PRICE_NEW, PRICE_OLD, R_ROW, R_STARS, R_STARS_FILL, TAG, TAGS, TAGS_LABEL, TAGS_LIST } from "./productStyles";
 import ProductGallery from "./ProductGallery";
 import ProductJsonLd from "./ProductJsonLd";
 import ProductMeta from "./ProductMeta";
@@ -32,28 +33,28 @@ export default async function ProductPage({ slug }: { slug: string }) {
       <ProductJsonLd product={product} reviews={reviews} />
       <ShopBreadcrumb crumbs={[{ name: decode(product.name) }]} />
       <div id={`product-${product.id}`} className={`product type-product ${product.inStock ? "instock" : "outofstock"} product-type-${product.variable ? "variable" : "simple"}`}>
-        <h1 className="product_title entry-title">{product.name}</h1>
-        <div className="kg-product-top">
+        <h1 className={`product_title entry-title ${P_TITLE}`}>{product.name}</h1>
+        <div className={`kg-product-top ${P_TOP}`}>
           <ProductGallery images={product.images} name={product.name} inStock={product.inStock} sale={salePercent(product)} />
-          <div className="summary entry-summary">
+          <div className={`summary entry-summary ${P_SUMMARY}`}>
             <SummaryTabs description={product.description || product.shortDescription} attributes={product.attributes ?? []} reviews={reviews} productId={product.id} productName={product.name} />
-            <div className="kg-single-product-reviews">
-              <div className="star-rating" role="img" aria-label={reviews.count ? `Rated ${reviews.average.toFixed(1)} out of 5` : "No reviews yet"}><span style={{ width: `${Math.round(reviews.average * 20)}%` }}>Rated {reviews.average.toFixed(1)} out of 5</span></div>
+            <div className={`kg-single-product-reviews ${R_ROW}`}>
+              <div className={`star-rating ${R_STARS}`} role="img" aria-label={reviews.count ? `Rated ${reviews.average.toFixed(1)} out of 5` : "No reviews yet"}><span className={R_STARS_FILL} style={{ width: `${Math.round(reviews.average * 20)}%` }}>Rated {reviews.average.toFixed(1)} out of 5</span></div>
               <ReviewLink count={reviews.count} />
             </div>
-            <div className="kg-single-product-purchase">
-              <p className="price">
+            <div className={`kg-single-product-purchase ${BUY_BOX}`}>
+              <p className={`price ${PRICE}`}>
                 {salePercent(product) ? (
                   <>
-                    <del><span className="woocommerce-Price-amount amount"><bdi>{euro(product.regularPrice)}</bdi></span></del>
-                    <ins><span className="woocommerce-Price-amount amount"><bdi>{euro(product.price)}</bdi></span></ins>
+                    <del className={PRICE_OLD}><span className={`woocommerce-Price-amount amount ${PRICE_OLD}`}><bdi>{euro(product.regularPrice)}</bdi></span></del>
+                    <ins className={PRICE_NEW}><span className="woocommerce-Price-amount amount"><bdi>{euro(product.price)}</bdi></span></ins>
                   </>
                 ) : (
                   <span className="woocommerce-Price-amount amount"><bdi>{euro(product.price)}</bdi></span>
                 )}
               </p>
               {exTax(product.exTax) && (
-                <div className="kg-product__single-ex-tax">
+                <div className={`kg-product__single-ex-tax ${EX_TAX}`}>
                   <span className="kg-product__single-ex-tax-label">Ex Tax:</span> <span className="kg-product__single-ex-tax-value"><span className="woocommerce-Price-amount amount">{exTax(product.exTax)}</span></span>
                 </div>
               )}
@@ -64,10 +65,10 @@ export default async function ProductPage({ slug }: { slug: string }) {
           </div>
         </div>
         {product.tags?.length > 0 && (
-          <div className="kg-product-tags" aria-label="Product tags">
-            <span className="kg-product-tags__label">Tags:</span>
-            <div className="kg-product-tags__list">
-              {product.tags.map((t) => <NavLink key={t.path} className="kg-product-tags__tag" href={t.path}>{t.name}</NavLink>)}
+          <div className={`kg-product-tags ${TAGS}`} aria-label="Product tags">
+            <span className={`kg-product-tags__label ${TAGS_LABEL}`}>Tags:</span>
+            <div className={`kg-product-tags__list ${TAGS_LIST}`}>
+              {product.tags.map((t) => <NavLink key={t.path} className={`kg-product-tags__tag ${TAG}`} href={t.path}>{t.name}</NavLink>)}
             </div>
           </div>
         )}

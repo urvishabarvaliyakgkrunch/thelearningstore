@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { addCoupon } from "@/store/cartStore";
+import { COUPON_BAR, COUPON_BTN, COUPON_FIRST, COUPON_INPUT, COUPON_LABEL, COUPON_LAST, INFO, SHOWCOUPON, TOGGLE } from "./checkoutStyles";
 
 // "Have a coupon?" bar + code field (same markup as WooCommerce, always open like the WP page). Not a <form>, so no nesting.
 export default function CheckoutCoupon() {
@@ -25,16 +26,16 @@ export default function CheckoutCoupon() {
 
   return (
     <>
-      <div className="woocommerce-form-coupon-toggle">
-        <div className="woocommerce-info">Have a coupon? <a href="#coupon" className="showcoupon" onClick={(e) => e.preventDefault()}>Click here to enter your code</a></div>
+      <div className={`woocommerce-form-coupon-toggle ${TOGGLE}`}>
+        <div className={`woocommerce-info ${INFO}`}>Have a coupon? <a href="#coupon" className={`showcoupon ${SHOWCOUPON}`} onClick={(e) => e.preventDefault()}>Click here to enter your code</a></div>
       </div>
-      <div className="checkout_coupon woocommerce-form-coupon">
-        <p className="form-row form-row-first">
-          <label className="screen-reader-text" htmlFor="coupon_code">Coupon:</label>
-          <input type="text" className="input-text" id="coupon_code" placeholder="Coupon code" value={code} onChange={(e) => { setCode(e.target.value); setOk(false); }} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), apply())} />
+      <div className={`checkout_coupon woocommerce-form-coupon ${COUPON_BAR}`}>
+        <p className={`form-row form-row-first ${COUPON_FIRST}`}>
+          <label className={`screen-reader-text ${COUPON_LABEL}`} htmlFor="coupon_code">Coupon:</label>
+          <input type="text" className={`input-text ${COUPON_INPUT}`} id="coupon_code" placeholder="Coupon code" value={code} onChange={(e) => { setCode(e.target.value); setOk(false); }} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), apply())} />
         </p>
-        <p className="form-row form-row-last">
-          <button type="button" className="button" disabled={busy} onClick={apply}>Apply coupon</button>
+        <p className={`form-row form-row-last ${COUPON_LAST}`}>
+          <button type="button" className={`button ${COUPON_BTN}`} disabled={busy} onClick={apply}>Apply coupon</button>
         </p>
       </div>
       {error && !busy && <div className="woocommerce-error kg-gv-error" role="alert">{error}</div>}

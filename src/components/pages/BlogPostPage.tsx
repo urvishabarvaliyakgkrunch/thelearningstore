@@ -17,7 +17,7 @@ export default function BlogPostPage({ post }: { post: BlogPost }) {
       <article className="tls-blog-single__details post type-post">
         <div className="tls-blog-single__image">
           <span className="tls-blog-single__date">{post.day} <em>{post.month}</em></span>
-          {(post.heroImage || post.image) && <Image src={wpImage(post.heroImage || post.image)} alt={post.title} width={1060} height={400} sizes="(max-width: 1100px) 100vw, 1060px" preload fetchPriority="high" />}
+          {(post.heroImage || post.image) && <Image src={wpImage(post.heroImage || post.image)} alt={post.title} width={1060} height={400} sizes="(max-width: 1100px) 100vw, 1060px" preload loading="eager" fetchPriority="high" />}
         </div>
         <div className="tls-blog-single__stats-wrap">
           <div className="tls-blog-single__stats">

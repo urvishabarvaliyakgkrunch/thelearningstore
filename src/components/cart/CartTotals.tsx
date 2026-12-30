@@ -5,9 +5,11 @@ import Link from "@/components/layout/SkelLink";
 import { useState } from "react";
 import { euro } from "@/lib/html";
 import SearchSelect from "./SearchSelect";
+import { CALC_BTN, CALC_FORM, CALC_INPUT } from "./selectStyles";
 import { chooseShipping, dropCoupon, saveCustomer } from "@/store/cartStore";
 import type { Cart } from "@/types/cart";
 import type { CheckoutCountry } from "@/types/checkout";
+import { PROCEED, PROCEED_SIDE, CHECKOUT_BTN, SHOP_BTN, SHIP_CHANGE, SHIP_DEST, SHIP_ITEM, SHIP_LIST, TOT_ROW, TOT_ROW_TAX, TOT_TD, TOT_TD_LAST, TOT_TH, TOT_TH_LAST, TOTALS, TOTALS_TABLE } from "./cartStyles";
 
 type Props = { cart: Cart; busy?: boolean; countries?: CheckoutCountry[]; checkoutLink?: boolean };
 
@@ -27,58 +29,58 @@ export default function CartTotals({ cart, busy = false, countries = [], checkou
   };
 
   return (
-    <div className="cart_totals">
-      <table cellSpacing={0} className="shop_table shop_table_responsive">
+    <div className={`cart_totals ${TOTALS}`}>
+      <table cellSpacing={0} className={`shop_table shop_table_responsive ${TOTALS_TABLE}`}>
         <tbody>
-          <tr className="cart-subtotal"><th>Subtotal</th><td data-title="Subtotal">{euro(cart.subtotal)}</td></tr>
+          <tr className={`cart-subtotal ${TOT_ROW}`}><th className={TOT_TH}>Subtotal</th><td className={TOT_TD} data-title="Subtotal">{euro(cart.subtotal)}</td></tr>
           {cart.coupons.map((c) => (
-            <tr key={c.code} className="cart-discount"><th>Coupon: {c.code}</th><td data-title="Coupon">-{euro(c.discount)} <a href="#remove-coupon" className="woocommerce-remove-coupon" onClick={(e) => { e.preventDefault(); dropCoupon(c.code); }}>[Remove]</a></td></tr>
+            <tr key={c.code} className={`cart-discount ${TOT_ROW}`}><th className={TOT_TH}>Coupon: {c.code}</th><td className={TOT_TD} data-title="Coupon">-{euro(c.discount)} <a href="#remove-coupon" className="woocommerce-remove-coupon" onClick={(e) => { e.preventDefault(); dropCoupon(c.code); }}>[Remove]</a></td></tr>
           ))}
-          {cart.voucher && <tr className="cart-discount kg-gv-row"><th>Gift Voucher ({cart.voucher.code})</th><td data-title="Gift Voucher">-{euro(cart.voucher.amount)}</td></tr>}
+          {cart.voucher && <tr className={`cart-discount kg-gv-row ${TOT_ROW}`}><th className={TOT_TH}>Gift Voucher ({cart.voucher.code})</th><td className={TOT_TD} data-title="Gift Voucher">-{euro(cart.voucher.amount)}</td></tr>}
           {cart.needsShipping && (
-            <tr className="shipping woocommerce-shipping-totals">
-              <th>Shipment</th>
-              <td data-title="Shipment">
+            <tr className={`shipping woocommerce-shipping-totals ${TOT_ROW}`}>
+              <th className={TOT_TH}>Shipment</th>
+              <td className={TOT_TD} data-title="Shipment">
                 {cart.shippingRates.length > 0 ? (
-                  <ul id="shipping_method" className="woocommerce-shipping-methods">
+                  <ul id="shipping_method" className={`woocommerce-shipping-methods ${SHIP_LIST}`}>
                     {cart.shippingRates.map((r) => (
-                      <li key={r.id}>
+                      <li key={r.id} className={SHIP_ITEM}>
                         <input type="radio" className="shipping_method" name="shipping_method" id={`cart_sm_${r.id}`} checked={r.selected} disabled={busy} onChange={() => chooseShipping(r.id, cart.shippingPackage)} />
                         <label htmlFor={`cart_sm_${r.id}`}>{r.name}{r.price > 0 ? `: ${euro(r.price)}` : ""}</label>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="woocommerce-shipping-destination">Enter your address to see the shipping options.</p>
+                  <p className={`woocommerce-shipping-destination ${SHIP_DEST}`}>Enter your address to see the shipping options.</p>
                 )}
-                {destName && <p className="woocommerce-shipping-destination">Shipping to <strong>{destName}</strong>.</p>}
+                {destName && <p className={`woocommerce-shipping-destination ${SHIP_DEST}`}>Shipping to <strong>{destName}</strong>.</p>}
                 {countries.length > 0 && (
-                  <a href="#change-address" className="shipping-calculator-button" onClick={(e) => { e.preventDefault(); setAddr({ ...cart.shipTo, country: countries.some((c) => c.code === cart.shipTo.country) ? cart.shipTo.country : countries[0].code }); setEditing(!editing); }}>Change address</a>
+                  <a href="#change-address" className={`shipping-calculator-button ${SHIP_CHANGE}`} onClick={(e) => { e.preventDefault(); setAddr({ ...cart.shipTo, country: countries.some((c) => c.code === cart.shipTo.country) ? cart.shipTo.country : countries[0].code }); setEditing(!editing); }}>Change address</a>
                 )}
                 {editing && (
-                  <div className="shipping-calculator-form">
+                  <div className={`shipping-calculator-form ${CALC_FORM}`}>
                     <SearchSelect label="Country" value={addr.country} options={countries.map((c) => ({ value: c.code, label: c.name }))} onChange={(v) => setAddr({ ...addr, country: v, state: "" })} />
                     {states ? (
                       <SearchSelect label="County" value={addr.state} placeholder="Select a county…" options={Object.entries(states).map(([code, name]) => ({ value: code, label: name }))} onChange={(v) => setAddr({ ...addr, state: v })} />
                     ) : (
-                      <input type="text" aria-label="State / County" placeholder="State / County" value={addr.state} onChange={(e) => setAddr({ ...addr, state: e.target.value })} />
+                      <input className={CALC_INPUT} type="text" aria-label="State / County" placeholder="State / County" value={addr.state} onChange={(e) => setAddr({ ...addr, state: e.target.value })} />
                     )}
-                    <input type="text" aria-label="Town / City" placeholder="Town / City" value={addr.city} onChange={(e) => setAddr({ ...addr, city: e.target.value })} />
-                    <input type="text" aria-label="Postcode" placeholder="Postcode / Eircode" value={addr.postcode} onChange={(e) => setAddr({ ...addr, postcode: e.target.value })} />
-                    <button type="button" className="button" disabled={busy} onClick={save}>Update</button>
+                    <input className={CALC_INPUT} type="text" aria-label="Town / City" placeholder="Town / City" value={addr.city} onChange={(e) => setAddr({ ...addr, city: e.target.value })} />
+                    <input className={CALC_INPUT} type="text" aria-label="Postcode" placeholder="Postcode / Eircode" value={addr.postcode} onChange={(e) => setAddr({ ...addr, postcode: e.target.value })} />
+                    <button type="button" className={`button ${CALC_BTN}`} disabled={busy} onClick={save}>Update</button>
                   </div>
                 )}
               </td>
             </tr>
           )}
-          {cart.tax > 0 && <tr className="tax-total"><th>{cart.taxLabel}</th><td data-title="VAT">{euro(cart.tax)}</td></tr>}
-          <tr className="order-total"><th>Total</th><td data-title="Total"><strong>{euro(cart.total)}</strong></td></tr>
+          {cart.tax > 0 && <tr className={`tax-total ${TOT_ROW_TAX}`}><th className={TOT_TH}>{cart.taxLabel}</th><td className={TOT_TD} data-title="VAT">{euro(cart.tax)}</td></tr>}
+          <tr className={`order-total ${TOT_ROW}`}><th className={TOT_TH_LAST}>Total</th><td className={TOT_TD_LAST} data-title="Total"><strong>{euro(cart.total)}</strong></td></tr>
         </tbody>
       </table>
       {checkoutLink && (
-        <div className="wc-proceed-to-checkout">
-          <div className="float-start"><Link href="/" className="btn shop-now-btn">Continue Shopping</Link></div>
-          <div className="float-end"><Link href="/checkout/" className="checkout-button button alt wc-forward">Proceed to checkout</Link></div>
+        <div className={`wc-proceed-to-checkout ${PROCEED}`}>
+          <div className={`float-start ${PROCEED_SIDE}`}><Link href="/" className={`btn shop-now-btn ${SHOP_BTN}`}>Continue Shopping</Link></div>
+          <div className={`float-end ${PROCEED_SIDE}`}><Link href="/checkout/" className={`checkout-button button alt wc-forward ${CHECKOUT_BTN}`}>Proceed to checkout</Link></div>
         </div>
       )}
     </div>

@@ -15,8 +15,8 @@ export default async function Page() {
   return (
     <AccountFrame active="wishlist" title="My account">
       <div className="kg-account-wishlist">
-        <h3 className="kg-account-wishlist__title">Wishlist</h3>
-        <WishlistPage />
+        <h3 className="kg-account-wishlist__title mt-0 mb-[30px] text-[16px] leading-[1.2] font-[700] text-tls-text [&::after]:hidden">Wishlist</h3>
+        <WishlistPage account />
       </div>
     </AccountFrame>
   );

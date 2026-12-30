@@ -16,6 +16,7 @@ import { getPageTitle } from "@/lib/wpPageTitle";
 import { getCategoryOrder, getSearchIds } from "@/lib/wpShop";
 import { getShopDataOrThrow, getShopGlobalOrThrow, termInput } from "@/lib/wpShopView";
 import { WpBusyError, orFallback } from "@/lib/keepLastGood";
+import { guardedShopInput, pastEnd } from "@/lib/shopGuard";
 import BrandFilter from "./BrandFilter";
 import SubcatFilter, { type SubcatNode } from "./SubcatFilter";
 import CategorySlider from "./CategorySlider";
@@ -59,15 +60,14 @@ async function readShopView({ segments, page, sp, mode, items }: ShopInput): Pro
   const search = mode.search;
   // the only WP page title this view shows: /shop/ or /new-products/ (category, brand, tag, colour and search have their own)
   const titleSlug = mode.newest ? "new-products" : !segments && !mode.brandSlug && !mode.tagSlug && !mode.attr && search === undefined ? "shop" : "";
-
-  // Shop, category, new-products, brand, search, tag and colour: ONE plugin call gives categories, order, brands, page title, ids,
-  // tag / colour term, grid and price range (null = a sort the route does not do, or the route is missing: the separate reads below).
-  // WP / host busy (429): the call throws, no old reads (more calls into the rate limit)
-  const data = (search === undefined || search !== "") && !["title-desc", "model", "model-desc"].includes(orderby ?? "")
-    ? await getShopDataOrThrow({ path: segments?.join("/") ?? "", s: search ?? "", brandSlug: mode.brandSlug ?? "", productCat: sp.product_cat ?? "", titleSlug, brand: sortedList(sp.brand), subcat: sortedList(sp.subcat), page, perPage, orderby: orderby ?? "", minPrice: minPrice ?? 0, maxPrice: maxPriceQ ?? 0, inStock, ...termInput(mode) })
+  // ONE plugin call: categories, order, brands, title, ids, tag / colour, grid, price range (null = a sort it does not do / old plugin: the
+  // separate reads below). WP busy: throws, no old reads. Bot-made filters / pages are cleaned first with cached reads (lib/shopGuard.ts)
+  const input = (search === undefined || search !== "") && !["title-desc", "model", "model-desc"].includes(orderby ?? "")
+    ? await guardedShopInput({ path: segments?.join("/") ?? "", s: search ?? "", brandSlug: mode.brandSlug ?? "", productCat: sp.product_cat ?? "", titleSlug, brand: sortedList(sp.brand), subcat: sortedList(sp.subcat), page, perPage, orderby: orderby ?? "", minPrice: minPrice ?? 0, maxPrice: maxPriceQ ?? 0, inStock, ...termInput(mode), ...(search && sp.type_aws ? { aws: true as const } : {}) }, !!mode.newest)
     : null;
+  if (input === "past-end") return pastEnd();
+  const data = input ? await getShopDataOrThrow(input) : null;
   const combined = data === "missing" ? null : data;
-
   // no page call (title-desc / model sort, or an old plugin): the site-wide part (ONE cached call) instead of 4 old reads
   const site = combined ?? (await getShopGlobalOrThrow());
   const g = site === "missing" ? null : site;

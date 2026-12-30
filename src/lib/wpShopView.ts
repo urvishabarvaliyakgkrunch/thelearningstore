@@ -19,6 +19,7 @@ export type ShopDataInput = {
   page: number; perPage: number; orderby: string; minPrice: number; maxPrice: number; inStock: boolean;
   // tag / colour page only (left out otherwise, so the other pages keep their cache keys)
   tagSlug?: string; attrTaxonomy?: string; attrSlug?: string;
+  aws?: true; // search from the header box (AWS results, WP ?type_aws=true); left out otherwise
 };
 export type ShopData = {
   cats: Category[]; order: Record<string, number>; brandTerms: BrandTerm[]; brands: Brand[]; title: string;
@@ -93,6 +94,7 @@ export async function getShopDataOrThrow(q: ShopDataInput): Promise<ShopData | "
   if (q.minPrice) params.set("min_price", String(q.minPrice));
   if (q.maxPrice) params.set("max_price", String(q.maxPrice));
   if (q.inStock) params.set("stock", "1");
+  if (q.aws) params.set("aws", "1");
   // the page's own call and the site-wide part run together (the site-wide part is a cache hit after the first page).
   // A busy site-wide part throws on its own (WpBusyError): it goes straight through, nothing is cached here either.
   const [answer, g] = await Promise.all([

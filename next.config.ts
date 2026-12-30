@@ -13,7 +13,7 @@ const hosts = [
 ];
 
 // Query keys that change the shop / category view. MUST match SHOP_QUERY_KEYS in src/lib/shopQuery.ts.
-const SHOP_FILTER_KEYS = ["s", "orderby", "per_page", "min_price", "max_price", "stock", "brand", "subcat", "product_cat"];
+const SHOP_FILTER_KEYS = ["s", "orderby", "per_page", "min_price", "max_price", "stock", "brand", "subcat", "product_cat", "type_aws"];
 
 const nextConfig: NextConfig = {
   // A package-lock.json also exists in F:\Wamp64\www (outside this repo): pin the root to this project
@@ -72,6 +72,8 @@ const nextConfig: NextConfig = {
     const noFilter = SHOP_FILTER_KEYS.map((key) => ({ type: "query" as const, key }));
     return {
       beforeFiles: [
+        // browsers and bots ask /favicon.ico on their own: the same file as the <link> icon, not a 404 page
+        { source: "/favicon.ico", destination: "/images/favicon.png" },
         { source: "/shop", missing: noFilter, destination: "/shop-static" },
         { source: "/shop/page/:n(\\d+)", missing: noFilter, destination: "/shop-static/page/:n" },
         { source: "/product-category/:path+", missing: noFilter, destination: "/product-category-static/:path+" },

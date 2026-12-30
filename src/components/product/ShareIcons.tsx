@@ -1,6 +1,8 @@
 // src/components/product/ShareIcons.tsx
 // Share buttons. In WP the AddToAny script draws them (32px square, white glyph on blue); the same markup and the same
 // glyphs (viewBox 0 0 32 32) are written out here, so all six icons are exactly the same size.
+import { SHARE as SHARE_BOX, SHARE_ICON, SHARE_LINK, SHARE_SVG } from "./productCartStyles";
+
 const enc = encodeURIComponent;
 
 const SHARE: { key: string; href: (u: string, t: string) => string; paths: { d: string; evenodd?: boolean }[] }[] = [
@@ -33,16 +35,16 @@ const SHARE: { key: string; href: (u: string, t: string) => string; paths: { d: 
 
 export default function ShareIcons({ url, title }: { url: string; title: string }) {
   return (
-    <div className="kg-sp-share a2a_kit a2a_kit_size_32 a2a_default_style">
-      <a className="a2a_dd" href={`https://www.addtoany.com/share#url=${enc(url)}&title=${enc(title)}`} target="_blank" rel="noopener noreferrer" aria-label="Share">
-        <span className="a2a_svg a2a_s__default a2a_s_a2a" style={{ backgroundColor: "#0166ff" }}>
-          <svg focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="#FFF"><path d="M14 7h4v18h-4z" /><path d="M7 14h18v4H7z" /></g></svg>
+    <div className={`kg-sp-share a2a_kit a2a_kit_size_32 a2a_default_style ${SHARE_BOX}`}>
+      <a className={`a2a_dd ${SHARE_LINK}`} href={`https://www.addtoany.com/share#url=${enc(url)}&title=${enc(title)}`} target="_blank" rel="noopener noreferrer" aria-label="Share">
+        <span className={`a2a_svg a2a_s__default a2a_s_a2a ${SHARE_ICON}`} style={{ backgroundColor: "#0166ff" }}>
+          <svg className={SHARE_SVG} focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="#FFF"><path d="M14 7h4v18h-4z" /><path d="M7 14h18v4H7z" /></g></svg>
         </span>
       </a>
       {SHARE.map((s) => (
-        <a key={s.key} className={`a2a_button_${s.key}`} href={s.href(url, title)} target="_blank" rel="noopener noreferrer" aria-label={`Share on ${s.key}`}>
-          <span className={`a2a_svg a2a_s__default a2a_s_${s.key}`}>
-            <svg focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+        <a key={s.key} className={`a2a_button_${s.key} ${SHARE_LINK}`} href={s.href(url, title)} target="_blank" rel="noopener noreferrer" aria-label={`Share on ${s.key}`}>
+          <span className={`a2a_svg a2a_s__default a2a_s_${s.key} ${SHARE_ICON}`}>
+            <svg className={SHARE_SVG} focusable="false" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
               {s.paths.map((p) => <path key={p.d.slice(0, 12)} fill="#fff" fillRule={p.evenodd ? "evenodd" : undefined} d={p.d} />)}
             </svg>
           </span>

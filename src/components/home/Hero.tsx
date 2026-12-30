@@ -14,7 +14,7 @@ export default function Hero({ hero }: { hero: HeroData }) {
     <section className="mx-0 w-full max-w-full">
       <div className="grid min-h-[450px] grid-cols-[2fr_1fr] gap-[15px] bg-tls-light max-1300:grid-cols-[1fr]">
         <div className="relative flex min-h-[450px] overflow-hidden bg-tls-blue-dark max-767:min-h-[380px]">
-          {hero.image && <Image className="absolute inset-0 h-full w-full object-cover object-center" src={wpImage(hero.image)} alt="Homepage" width={1370} height={782} sizes="(max-width: 900px) 100vw, 900px" preload fetchPriority="high" />}
+          {hero.image && <Image className="absolute inset-0 h-full w-full object-cover object-center" src={wpImage(hero.image)} alt="Homepage" width={1370} height={782} sizes="(max-width: 900px) 100vw, 900px" preload loading="eager" fetchPriority="high" />}
           <div className="relative z-1 flex min-h-[450px] flex-col items-start justify-center pt-10 pr-[60px] pb-10 pl-[170px] text-left max-1300:px-10 max-1300:py-[30px] max-767:min-h-[380px] max-767:px-5 max-767:py-6">
             <h1 className="m-0 mb-4 text-left text-[length:clamp(40px,calc(75/1200*100vw),75px)] leading-none font-normal text-white">
               {hero.title.map((line, i) => (

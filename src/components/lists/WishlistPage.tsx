@@ -10,21 +10,30 @@ import { useList, useListProducts } from "@/hooks/useList";
 import { euro } from "@/lib/html";
 import { wpImageOr } from "@/lib/wpUrl";
 import { wishlistStore } from "@/store/listStore";
+import WishlistAccountTable from "./WishlistAccountTable";
+import { refreshWishlist } from "./WishlistSync";
 
 // /wishlist/ : table of the saved products (list lives in this browser)
-export default function WishlistPage() {
+export default function WishlistPage({ account = false }: { account?: boolean }) {
   const ids = useList(wishlistStore);
   const { products, loading } = useListProducts(ids);
   const [auth, setAuth] = useState<boolean | null>(null); // null until the browser is known (no server/browser mismatch)
-  useEffect(() => setAuth(isLoggedIn()), []);
+  const [fresh, setFresh] = useState(false); // the list was read from WP just now (a logged-in customer sees WP's list, not an old copy)
+  useEffect(() => {
+    const on = isLoggedIn();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only value (no server / browser mismatch)
+    setAuth(on);
+    if (on) void refreshWishlist(true).finally(() => setFresh(true));
+  }, []);
 
-  if (auth === null) return <div className="woosw-list" role="status" aria-label="Loading wishlist" style={{ minHeight: 200 }} />;
+  if (auth === null || (auth && !fresh && ids.length === 0)) return <div className="woosw-list" role="status" aria-label="Loading wishlist" style={{ minHeight: 200 }} />;
   if (!auth) return <div className="woosw-list"><div className="tls-wishlist-login">Please <Link href="/my-account/">log in</Link> to use Wishlist!</div></div>;
   if (ids.length === 0) {
     return <div className="woosw-list"><div className="tls-wishlist-login">There are no products on the Wishlist!</div></div>;
   }
   if (loading && products.length === 0) return <div className="woosw-list" role="status" aria-label="Loading wishlist" style={{ minHeight: 200 }} />;
 
+  if (account) return <WishlistAccountTable products={products} />;
   return (
     <div className="woosw-list">
       <table className="woosw-items">
