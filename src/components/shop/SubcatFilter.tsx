@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "@/components/layout/SkelLink";
 import { useState } from "react";
 import FilterBox from "./FilterBox";
+import { ITEMS, SUB_ITEM, SUB_LIST, SUB_OPENER, SUB_THUMB, subChildren, subLink } from "./filterStyles";
 
 export type SubcatNode = { id: number; name: string; image: string; href: string; selected: boolean; children: SubcatNode[] };
 
@@ -14,17 +15,17 @@ function Rows({ nodes }: { nodes: SubcatNode[] }) {
   return (
     <>
       {nodes.map((n) => (
-        <li key={n.id} className={`woof_term_${n.id}`}>
-          <Link href={n.href} scroll={false} rel="nofollow" className={`woof_checkbox_label${n.selected ? " woof_checkbox_label_selected" : ""}`} aria-pressed={n.selected}>
-            <Image className="kg-subcat-thumb" alt={n.name} width={38} height={38} sizes="38px" loading="eager" src={n.image || "/filter-placeholder.svg"} />
+        <li key={n.id} className={`woof_term_${n.id} ${SUB_ITEM}`}>
+          <Link href={n.href} scroll={false} rel="nofollow" className={`woof_checkbox_label${n.selected ? " woof_checkbox_label_selected" : ""} ${subLink(n.selected)}`} aria-pressed={n.selected}>
+            <Image className={`kg-subcat-thumb ${SUB_THUMB}`} alt={n.name} width={38} height={38} sizes="38px" loading="eager" src={n.image || "/filter-placeholder.svg"} />
             <span className="kg-subcat-name">{n.name}</span>
           </Link>
           {n.children.length > 0 && (
             <>
-              <button type="button" className="woof_childs_list_opener" aria-expanded={open.has(n.id)} aria-label={`Show ${n.name} subcategories`} onClick={() => flip(n.id)}>
+              <button type="button" className={`woof_childs_list_opener ${SUB_OPENER}`} aria-expanded={open.has(n.id)} aria-label={`Show ${n.name} subcategories`} onClick={() => flip(n.id)}>
                 <span>{open.has(n.id) ? "−" : "+"}</span>
               </button>
-              <ul className="woof_childs_list" hidden={!open.has(n.id)}>
+              <ul className={`woof_childs_list ${subChildren(open.has(n.id))}`} hidden={!open.has(n.id)}>
                 <Rows nodes={n.children} />
               </ul>
             </>
@@ -40,8 +41,8 @@ export default function SubcatFilter({ nodes }: { nodes: SubcatNode[] }) {
   if (nodes.length === 0) return null;
   return (
     <FilterBox title="Subcategories" kind="woof_container_product_cat woof_container_subcategories">
-      <div className="woof_block_html_items">
-        <ul className="woof_list woof_list_checkbox">
+      <div className={`woof_block_html_items ${ITEMS}`}>
+        <ul className={`woof_list woof_list_checkbox ${SUB_LIST}`}>
           <Rows nodes={nodes} />
         </ul>
       </div>

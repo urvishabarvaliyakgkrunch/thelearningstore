@@ -16,14 +16,14 @@ export default function WishlistButton({ productId, name, image, className = "" 
       type="button"
       aria-label={added ? "Remove from wishlist" : "Add to wishlist"}
       aria-pressed={added}
-      className={`woosw-btn woosw-btn-${productId} woosw-btn-has-icon woosw-btn-icon-only${added ? " woosw-btn-added woosw-added" : ""} ${className}`.trim()}
+      className={`woosw-btn woosw-btn-${productId} woosw-btn-has-icon woosw-btn-icon-only inline-flex items-center${added ? " woosw-btn-added woosw-added" : ""} ${className}`.trim()}
       onClick={() => {
         if (!isLoggedIn()) return wishlistPopup.show();
         wishlistStore.toggle(productId);
         if (!added && name) wishlistToast.show(name, image ?? null);
       }}
     >
-      <span className={`woosw-btn-icon ${added ? "woosw-icon-6" : "woosw-icon-5"}`} />
+      <span className={`woosw-btn-icon m-0 ${added ? "woosw-icon-6" : "woosw-icon-5"}`} />
     </button>
   );
 }

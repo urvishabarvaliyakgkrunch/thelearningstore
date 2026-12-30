@@ -5,6 +5,7 @@ import type { Category, CategoryNode } from "@/types/shop";
 import { wpImageOr } from "@/lib/wpUrl";
 import CategoryTree from "./CategoryTree";
 import FilterTips from "./FilterTips";
+import { FILTER_TITLE } from "./filterStyles";
 import { SIDEBAR } from "./shopStyles";
 import { FilterBar, PriceFilter, StockFilter } from "./PriceFilter";
 
@@ -20,7 +21,7 @@ export default function ShopSidebar({ searchTerm, tree, current, activeIds, maxP
         </figure>
       )}
       <div className="kg-shop-cats__title-wrap">
-        <h3 className="kg-filter-title">Category</h3>
+        <h3 className={`kg-filter-title ${FILTER_TITLE}`}>Category</h3>
       </div>
       <CategoryTree tree={tree} activeIds={activeIds} searchTerm={searchTerm} />
       <div className="woof woof_sid">

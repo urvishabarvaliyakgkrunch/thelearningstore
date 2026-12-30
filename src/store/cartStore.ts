@@ -50,7 +50,7 @@ async function irishDefault(cart: Cart): Promise<Cart> {
 
 // A change in this tab (add / remove / quantity) hands the NEW CART to the other tabs of this browser (CartSync listens), so they
 // need no WP call. It was only a "changed" ping and every tab then read the cart itself: one add with 7 tabs open = 7 more calls.
-// Only changes are sent, never a plain cart read or a received cart, so two tabs can not answer each other forever.
+// Sent: changes, and a plain cart read that differs from this tab's copy; never a received cart, so two tabs can not answer each other forever.
 // Opened on first use, in the browser only. null = old browser without it: that tab reads the cart when its copy is old.
 let channel: BroadcastChannel | null | undefined;
 export const cartChannel = () => (channel ??= typeof window !== "undefined" && "BroadcastChannel" in window ? new BroadcastChannel("tls_cart") : null);
@@ -78,7 +78,9 @@ async function run(job: () => Promise<Cart>, add?: { key: string; id: number }) 
   try {
     const cart = await irishDefault(await job());
     saveCart(cart);
-    if (job !== api.fetchCart) cartChannel()?.postMessage(cart);
+    // A change is always handed on. A plain read (cart page open, tab shown again) only when WordPress answered something other than
+    // this tab had (changed in WP / another device): the other tabs then use it instead of their older copy. Same cart = no message.
+    if (job !== api.fetchCart || JSON.stringify(cart) !== JSON.stringify(state.cart)) cartChannel()?.postMessage(cart);
     const item = add ? cart.items.find((i) => i.id === add.id) : undefined;
     set({ cart, ready: true, busy: false, addingKey: null, ...(item ? { notice: { seq: ++noticeSeq, name: item.name, path: item.path, image: item.image } } : {}) });
     return true;

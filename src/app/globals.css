@@ -33,7 +33,6 @@
 @import "../styles/account.css" layer(legacy);
 @import "../styles/quickview.css" layer(legacy);
 @import "../styles/compare.css" layer(legacy);
-@import "../styles/wishlist.css" layer(legacy);
 @import "../styles/site.css" layer(legacy);
 
 /* public/ holds WP JSON + images, not markup: do not scan it for class names */
@@ -133,6 +132,17 @@
   --color-tls-body: #444444;
   --color-tls-aaa: #aaaaaa;
   --color-tls-ink0: #111111;
+  /* shop sidebar filters */
+  --color-tls-fline: #e4e7ea;
+  --color-tls-fbox: #e2e6e7;
+  --color-tls-ftext: #333a41;
+  --color-tls-fborder: #ccd2d6;
+  --color-tls-fsel: #fff7ee;
+  --color-tls-fdark: #2a6ebb;
+  --color-tls-fdark-hover: #21599b;
+  --color-tls-cat: #222222;
+  --color-tls-linkblue: #0d6efd;
+  --color-tls-scroll: #c3c9ce;
   --font-site: var(--font-ubuntu), "Ubuntu", system-ui, sans-serif;
   --animate-tls-pulse: tls-pulse 1.4s ease-in-out infinite;
   --animate-mm-slide: mm-slide-in 0.22s cubic-bezier(0.2, 0.7, 0.3, 1);
@@ -150,6 +160,10 @@
     50% { opacity: 0.5; }
   }
 }
+
+
+
+
 
 
 
