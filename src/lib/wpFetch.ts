@@ -6,10 +6,12 @@
 //  - deadlineMs: the WHOLE call (waiting for a slot + request + retries) must end in time, else WpDeadlineError.
 //    Needed inside "use cache": Next gives a cache fill 50 s while it renders a page, a slower call fails the build.
 //  - "bad request" memory: a public GET answered 400/401/403/404/405/410 is remembered 1 hour (see below)
+//  - the same public GET asked twice at the same moment shares one call (lib/wpInflight.ts)
 // Inside "use cache" no promise of another request may be awaited, so every waiter polls with its OWN timer.
 import { hideWpResponse } from "@/lib/hideWp";
 import { logWpCall } from "@/lib/wpLog";
 import { realStatus, withClientUa } from "@/lib/wpClient";
+import { shareRead } from "@/lib/wpInflight";
 
 const MAX_TRIES = 5;
 const RETRY_READ_STATUS = new Set([500, 502, 504]);
@@ -159,14 +161,21 @@ let lastDetailLog = 0;
 
 async function wpFetchRaw(url: string, init?: WpFetchInit): Promise<Response> {
   const publicGet = isPublicGet(init);
-  const method = (init?.method ?? "GET").toUpperCase();
-  const isRead = method === "GET" || method === "HEAD";
   if (publicGet) {
     const remembered = rememberedAnswer(url);
     if (remembered) return remembered;
   }
   const deadlineMs = init?.deadlineMs ?? (BUILD ? BUILD_DEADLINE_MS : 0);
   const deadline = deadlineMs ? Date.now() + Math.min(deadlineMs, BUILD ? BUILD_DEADLINE_MS : Infinity) : Infinity;
+  // the same public read asked at the same moment (page metadata + page body) = one call to WP (lib/wpInflight.ts)
+  return publicGet
+    ? shareRead(url, deadline, () => sendWp(url, init, deadline, true), () => new WpDeadlineError())
+    : sendWp(url, init, deadline, false);
+}
+
+async function sendWp(url: string, init: WpFetchInit | undefined, deadline: number, publicGet: boolean): Promise<Response> {
+  const method = (init?.method ?? "GET").toUpperCase();
+  const isRead = method === "GET" || method === "HEAD";
   for (let attempt = 1; ; attempt++) {
     await acquire(deadline);
     if (DEV && Date.now() < pausedUntil) {

@@ -6,7 +6,8 @@ import { useEffect } from "react";
 import { addItem, clearCartToken } from "@/lib/cartApi";
 import { clearSavedCart } from "@/lib/cartSnapshot";
 import { readSavedCart } from "@/lib/cartSnapshot";
-import { CART_PING, SNAPSHOT_FRESH_MS, getState, loadCart, needsLiveCart } from "@/store/cartStore";
+import { SNAPSHOT_FRESH_MS, cartChannel, getState, loadCart, receiveCart } from "@/store/cartStore";
+import type { Cart } from "@/types/cart";
 
 type Line = { id: number; qty: number; variation: { attribute: string; value: string }[] };
 
@@ -51,33 +52,26 @@ export default function CartSync() {
     })();
   }, [pathname]);
 
-  // Same browser, other tab changed the cart: a tab on screen reads it again at once, a background tab only when it is shown again
-  // (5 open tabs = 4 more WP calls per cart change otherwise, host 429s)
+  // Same browser, other tab changed the cart: that tab sends the new cart along, so no tab asks WordPress for it (host 429s)
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let outdated = false;
-    const refresh = () => {
-      outdated = false;
+    const tabs = cartChannel();
+    const onCart = (e: MessageEvent<Cart>) => {
+      if (receiveCart(e.data)) return;
+      // both tabs changed the cart at the same moment: which answer is the newer one is unknown, so read it once
       clearTimeout(timer);
-      timer = setTimeout(() => loadCart(true), 150);
+      timer = setTimeout(() => loadCart(true), 1500);
     };
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== CART_PING) return;
-      if (document.visibilityState === "visible") refresh();
-      else outdated = true;
-    };
-    // Changes made in this browser are known (outdated). The age only covers another device: 30 s on the cart / checkout page,
-    // elsewhere the same 5 minutes as a page load (cartStore), so just switching tabs is no WP call each time
+    // Changes made in this browser arrive above. The age only covers another device (same 5 minutes as a page load, cartStore), so
+    // just switching tabs is no WP call. Opening the cart / checkout page still reads the live cart.
     const onShow = () => {
-      if (document.visibilityState !== "visible") return;
-      const age = Date.now() - (readSavedCart()?.at ?? 0);
-      if (outdated || age > (needsLiveCart() ? 30_000 : SNAPSHOT_FRESH_MS)) refresh();
+      if (document.visibilityState === "visible" && Date.now() - (readSavedCart()?.at ?? 0) > SNAPSHOT_FRESH_MS) loadCart(true);
     };
-    window.addEventListener("storage", onStorage);
+    tabs?.addEventListener("message", onCart);
     document.addEventListener("visibilitychange", onShow);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("storage", onStorage);
+      tabs?.removeEventListener("message", onCart);
       document.removeEventListener("visibilitychange", onShow);
     };
   }, []);

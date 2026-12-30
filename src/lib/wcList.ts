@@ -75,11 +75,41 @@ async function getAwsIds(term: string): Promise<number[] | null> {
 export type Suggestion = { id: number; name: string; path: string; image: string | null; price: number; regularPrice: number; onSale: boolean; inStock: boolean; canAdd: boolean };
 const LIMIT = 8;
 
-// Up to 8 products for a search word (title-only ids from the plugin, else Store API search). null = WP did not answer.
+const toSuggestion = (p: Raw): Suggestion => ({
+  id: p.id as number,
+  name: decode(p.name),
+  path: new URL(p.permalink, "http://local").pathname,
+  image: (p.images?.[0]?.thumbnail ?? null) as string | null,
+  price: Number(p.prices?.price ?? 0),
+  regularPrice: Number(p.prices?.regular_price ?? 0),
+  onSale: !!p.on_sale,
+  inStock: !!p.is_in_stock,
+  // only simple products go to the cart straight from the list; the rest open the product page
+  canAdd: p.type === "simple" && !!p.is_purchasable,
+});
+
+// ONE WP call: plugin route tls-shop/v1/suggest (AWS ids + Store API rows inside PHP). null = route missing (old plugin).
+// WP / host busy THROWS: no old 2-call way into a rate limit.
+async function readSuggestRoute(term: string): Promise<{ items: Suggestion[]; total: number } | null> {
+  const res = await wpFetch(`${process.env.WP_URL ?? ""}/wp-json/tls-shop/v1/suggest?s=${encodeURIComponent(term)}&limit=${LIMIT}`, { deadlineMs: 20_000, timeoutMs: 15_000 });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`suggest ${res.status}`);
+  const d = (await res.json()) as { total?: number; products?: Raw[] };
+  const items = (d.products ?? []).map(toSuggestion);
+  return { items, total: Number(d.total ?? items.length) };
+}
+
+// Up to 8 products for a search word. Plugin route = 1 call; old plugin: AWS ids (else title-only ids) + Store API = 2 calls.
+// null = WP did not answer.
 export async function getSuggestions(term: string): Promise<{ items: Suggestion[]; total: number } | null> {
   "use cache: remote";
   cacheTag(SEARCH_TAG, PRODUCTS_TAG);
   try {
+    const one = await readSuggestRoute(term);
+    if (one) {
+      cacheLife("hours");
+      return one;
+    }
     const ids = (await getAwsIds(term)) ?? (await getSearchIds(term));
     const query = ids === null ? `search=${encodeURIComponent(term)}` : ids.length ? `include=${ids.slice(0, LIMIT).join(",")}` : "";
     if (!query) {
@@ -89,18 +119,7 @@ export async function getSuggestions(term: string): Promise<{ items: Suggestion[
     const res = await read(`${query}&per_page=${LIMIT}${ids ? "&orderby=include" : ""}`);
     if (!res.ok) throw new Error(`Store API ${res.status}`);
     const rows: Raw[] = await res.json();
-    const items = rows.map((p) => ({
-      id: p.id as number,
-      name: decode(p.name),
-      path: new URL(p.permalink, "http://local").pathname,
-      image: (p.images?.[0]?.thumbnail ?? null) as string | null,
-      price: Number(p.prices?.price ?? 0),
-      regularPrice: Number(p.prices?.regular_price ?? 0),
-      onSale: !!p.on_sale,
-      inStock: !!p.is_in_stock,
-      // only simple products go to the cart straight from the list; the rest open the product page
-      canAdd: p.type === "simple" && !!p.is_purchasable,
-    }));
+    const items = rows.map(toSuggestion);
     cacheLife("hours");
     return { items, total: ids ? ids.length : Number(res.headers.get("x-wp-total") ?? items.length) };
   } catch {
